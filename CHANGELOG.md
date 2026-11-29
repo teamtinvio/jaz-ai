@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.16.0] - 2026-11-30
+
+**The ChatGPT app gets the everyday books: credits and payments, journals, cash, bank rules and reconciliation, reports, attachments, approvals, Ledger Find & Fix, contacts and employees.**
+
+- In ChatGPT, Jaz can now list and apply credits on invoices and bills, work with customer and supplier credit notes, read and download sale and purchase orders and their lines, list and post journals and opening balances, record cash in, cash out and transfers, handle payments and unapplied payments, manage bank accounts, bank rules and reconciliation, run reports, add attachments, move drafts through approval and read versions, find and fix records across the ledger, and manage contacts, contact groups and employees, as it already can in Claude.
+- That is 114 more actions, each its own tool. ChatGPT offers each one once OpenAI's review of it passes.
+- Changes that delete payments or send to customers still wait for your yes: the assistant asks one plain question and acts only after you answer.
+
 ## [9.15.8] - 2026-11-29
 
 **Clio's answers appear as they are written.**
