@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.15.7] - 2026-11-29
+
+**Reads answer with their dashboard link.**
+
+- A read of one record (an invoice, bill, contact, journal, fixed asset, loan and more) answers with the link to that record's view; a list, search or report answers with its screen's link. The agent can hand the link over without a separate `navigate` call.
+
 ## [9.15.6] - 2026-11-29
 
 **Dashboard links in one step.**
