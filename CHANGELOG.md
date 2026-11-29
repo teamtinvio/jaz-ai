@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.15.6] - 2026-11-29
+
+**Dashboard links in one step.**
+
+- `navigate` answers a search with the matching destinations best first, and the top ones carry their link, so the agent can hand over a screen's link from the search itself.
+- A search with a record's `resourceId` finds that record's view and links it, so linking an invoice, bill or contact takes one call.
+- `clio navigate --query <text> --resource-id <id>` does the same from the terminal, and discovery output is ranked.
+
 ## [9.15.5] - 2026-11-29
 
 **No user-facing changes since v9.15.4.**

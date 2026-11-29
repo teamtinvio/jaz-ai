@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.15.5",
+  "version": "9.15.6",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -2244,7 +2244,7 @@
     },
     {
       "name": "navigate",
-      "description": "Dashboard navigation: discover destinations, then build deep links. Without `destination`: lists valid destinations as { key, label, kind }; filter with `query` (substring over key + label), `resource` (e.g. \"sales\"), or `kind` (\"screen\" | \"modal\"); results are capped, narrow if `truncated`. With `destination`: builds the URL to hand the user, a screen (e.g. \"reports.profit-and-loss\") or a record modal (e.g. \"sales.modal.view-sale\"); pass `resourceId` only for a record-specific modal (view/edit one record), never for screens or create/\"new\" modals. Returns { url, kind, label }; the link opens in the user's current org. Never write dashboard URLs or destination keys from memory; call with no destination to discover keys first."
+      "description": "Dashboard navigation: destinations and deep links. Without `destination`: lists { key, label, kind, url }, best first; filter with `query` (key, label, aliases), `resource` (e.g. \"sales\") or `kind` (\"screen\" | \"modal\"); capped, narrow if `truncated`. Top results needing no record id carry `url`, the link for the user; with `resourceId` too, only record views match, each `url` opening that record. With `destination`: builds { url, kind, label } for a screen (e.g. \"reports.profit-and-loss\") or a record modal (e.g. \"sales.modal.view-sale\"); `resourceId` only for a record-specific modal, never screens or create/\"new\" modals. Links open in the current org. Never write dashboard URLs or keys from memory; discover them first."
     },
     {
       "name": "approve_documents",

@@ -550,9 +550,9 @@ clio navigate reports.profit-and-loss --org-id <orgResourceId>
 
 Omit the destination to SEARCH; give one to BUILD a link. Discovery caps its output and reports the true total, so narrow with `--query`, `--resource` or `--kind` when it says it truncated.
 
-The `--query` search bridges accounting vocabulary to dashboard vocabulary: `invoice` finds the `sale` destinations, `bill` finds `purchase`, `credit note` finds `credit`. Without that, the word an accountant would type returns nothing.
+The `--query` search bridges accounting vocabulary to dashboard vocabulary: `invoice` finds the `sale` destinations, `bill` finds `purchase`, `credit note` finds `credit`, `customer` and `supplier` find `contact`, `p&l` finds `profit and loss`. Without that, the word an accountant would type returns nothing.
 
-`--resource-id` attaches a record and is valid only on a record-modal destination (`<resource>.modal.view-*`); a screen rejects it rather than silently dropping it. An unknown key comes back with near-matches.
+`--resource-id` attaches a record and is valid only on a record-modal destination (`<resource>.modal.view-*`), or with `--query` to find that record's view; a screen rejects it rather than silently dropping it. Discovery is ranked best match first, and its `--json` carries the best results' links (`url`), as the `navigate` tool does. An unknown key comes back with near-matches.
 
 The URL is the only thing on stdout (the label goes to stderr), so `clio nav <key> | pbcopy` copies a link and nothing else. Links carry no `&org=` unless you pass `--org-id`; without it the link opens in whichever organization the reader is already viewing.
 
