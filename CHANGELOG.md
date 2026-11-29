@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.15.8] - 2026-11-29
+
+**Clio's answers appear as they are written.**
+
+- In the dashboard chat, the answer now shows word by word while Clio writes it. It used to appear only once the whole reply had finished, then type itself out over up to 2 seconds, so a typical answer is complete up to about 2.5 seconds sooner.
+- The steps Clio shows while it works ("Searching invoices", "Generating profit and loss") are unchanged, and its progress notes still never show as part of the answer. If text it has started to show turns out not to be the answer, it is taken back before the steps that follow.
+- In the dashboard chat only. No change to email, Telegram, the Claude extension or the ChatGPT app.
+
 ## [9.15.7] - 2026-11-29
 
 **Reads answer with their dashboard link.**
