@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.15.5] - 2026-11-29
+
+**No user-facing changes since v9.15.4.**
+
+- Internal: the hosted chat agent starts its lookups while the model is still finishing its reply. Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+
 ## [9.15.4] - 2026-11-28
 
 **No user-facing changes since v9.15.3.**
