@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.15.4] - 2026-11-28
+
+**No user-facing changes since v9.15.3.**
+
+- Internal: the hosted chat agent prepares each turn faster. Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+
 ## [9.15.3] - 2026-11-28
 
 **Setting up several templates in one ask gets them built in the same reply.**
