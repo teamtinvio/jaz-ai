@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.16.1] - 2026-11-30
+
+Internal update to the Clio service. No user-facing changes since 9.16.0.
+
 ## [9.16.0] - 2026-11-30
 
 **The ChatGPT app gets the everyday books: credits and payments, journals, cash, bank rules and reconciliation, reports, attachments, approvals, Ledger Find & Fix, contacts and employees.**
