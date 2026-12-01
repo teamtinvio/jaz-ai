@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.16.3] - 2026-12-01
+
+Clio widens a record search when the results don't fit, and sets the contact on journals it creates.
+
 ## [9.16.2] - 2026-12-01
 
 Internal update to the Clio service. No user-facing changes since 9.16.1.
