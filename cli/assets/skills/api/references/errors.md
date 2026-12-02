@@ -1038,6 +1038,8 @@ The `repair` field is OMITTED entirely when no high-confidence pattern matches. 
 | `status === 422` mentioning `accountResourceId` | `search_accounts` | (no input requirement) |
 | `status === 422` + `duplicate` / `already exists` on `create_*` | `search_<entity>s` filtered by `reference` | `reference` (string) |
 | `status === 422` + tax-profile direction mismatch | `search_tax_profiles` | (no input requirement) |
+| `status === 404` on `get_cash_in` / `get_cash_out` | `search_cashflow_transactions` with `type` `JOURNAL_DIRECT_CASH_IN,JOURNAL_DIRECT_CASH_OUT` (no direction filter: a cash-out id sent to `get_cash_in` is in the other direction's rows) | any `resourceId`. Each read takes the `resourceId` or `parentEntityResourceId` of its own direction's row, not the row's `businessTransactionResourceId` or a journal id |
+| `status === 404` on `get_journal` | `search_journals` | any `resourceId`. Cash entries are not read as journals: their lines come from `generate_general_ledger` or pseudo-SQL |
 
 Non-API errors (validation, schema, network) do NOT carry a repair suggestion: pattern-matching free-text is too brittle. The existing `hint` field covers those cases.
 

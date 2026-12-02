@@ -165,11 +165,12 @@ org has no such account". `search_accounts` does not normalise; only
 | Field | Valid Values |
 |-------|-------------|
 | `status` | `DRAFT`, `ACTIVE`, `VOID` |
-| `type` | `JOURNAL_MANUAL`, `JOURNAL_DIRECT_CASH_IN`, `JOURNAL_DIRECT_CASH_OUT`, `JOURNAL_CASHFLOW`, `JOURNAL_CASH_TRANSFER`, `JOURNAL_TRANSFER_BALANCE`, `JOURNAL_CASHFLOW_BANK_RECON`, `JOURNAL_CASHFLOW_ADJUSTMENT` |
-| `templateType` | `CASH_TRANSFER`, `DIRECT_CASH_IN`, `DIRECT_CASH_OUT` |
+| `type` | `JOURNAL_MANUAL`, `JOURNAL_CASHFLOW`, `JOURNAL_TRANSFER_BALANCE`, `JOURNAL_CASHFLOW_BANK_RECON`, `JOURNAL_CASHFLOW_ADJUSTMENT` |
 
 **Date fields**: `valueDate`, `createdAt` (DateTime), `updatedAt` (DateTime)
 **String fields**: `reference`, `tags`, `internalNotes`
+
+> **Gotcha**: `JOURNAL_DIRECT_CASH_IN`, `JOURNAL_DIRECT_CASH_OUT` and `JOURNAL_CASH_TRANSFER` are accepted as a `type` (and `CASH_TRANSFER`, `DIRECT_CASH_IN` and `DIRECT_CASH_OUT` as a raw `templateType`) but never match: those entries are not in the journals search (staging, 2026-12-01: none returned, while the cashflow search held them). Find them with `POST /cashflow-transactions/search` and `businessTransactionType`.
 
 > **Gotcha**: Journal status uses `ACTIVE` (not `APPROVED` or `POSTED`). Use `type` to distinguish manual journals from system-generated ones.
 

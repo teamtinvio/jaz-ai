@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.16.7] - 2026-12-02
+
+Clio finds a contact's cash entries in the cash ledger by contact name, tries a name's most distinctive word when the full name finds nothing, and points a wrong cash entry id at the right read. A journal search that asks for cash-in, cash-out or transfer entries (in `type`, a raw `templateType`, or inside `and` / `or`) no longer reads as "none": a part that asks only for them is dropped with a note, and a search that asks only for them is refused with the cashflow search to run (type, dates, contact name and reference carried over; `clio cashflow search` on the CLI). `search_journals` no longer has a `templateType` param. The cash-entries policy line now says direct cash entries are found only in the cashflow ledger, for a name's entries, payments or spend.
+
 ## [9.16.6] - 2026-12-02
 
 Clio now gets the query rules for the data-question tool in a short form it can read in full, and a clear next step when a query is refused, so it stops giving up on questions that need two separate lookups.

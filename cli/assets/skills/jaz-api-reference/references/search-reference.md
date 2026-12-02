@@ -330,8 +330,8 @@ Filter dates (`DateExpression`: `valueDate`, `dueDate`, `startDate`, `endDate`, 
 | `createdAt` | DateTimeExpression | |
 | `updatedAt` | DateTimeExpression | |
 | `valueDate` | DateExpression | |
-| `type` | StringExpression | JOURNAL_MANUAL, JOURNAL_DIRECT_CASH_IN, etc. |
-| `templateType` | StringExpression | |
+| `type` | StringExpression | JOURNAL_MANUAL, JOURNAL_CASHFLOW, JOURNAL_TRANSFER_BALANCE, JOURNAL_CASHFLOW_BANK_RECON, JOURNAL_CASHFLOW_ADJUSTMENT. Cash-in, cash-out and cash-transfer types never match here: search `/cashflow-transactions` |
+| `templateType` | StringExpression | Never matches `CASH_TRANSFER`, `DIRECT_CASH_IN` or `DIRECT_CASH_OUT`: those entries are only in `/cashflow-transactions` |
 | `internalNotes` | StringExpression | |
 
 **Logical**: `and`, `or`, `andGroup`, `orGroup`
