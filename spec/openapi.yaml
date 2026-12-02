@@ -6613,7 +6613,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Claim status, e.g. DRAFT | SUBMITTED | APPROVED | CONVERTED | REJECTED | CANCELLED."
+          "description": "Claim status, e.g. DRAFT | FOR_APPROVAL | PROCESSED | FINALIZED | REJECTED | CANCELLED."
         },
         "totalAmount": {
           "allOf": [
@@ -7154,7 +7154,7 @@
           "type": "array"
         },
         "claimResourceIds": {
-          "description": "Claims to convert (UUIDv4 each). Only APPROVED claims are convertible.",
+          "description": "Claims to convert (UUIDv4 each). Only PROCESSED claims are convertible.",
           "items": {
             "type": "string"
           },
@@ -8690,6 +8690,10 @@
           },
           "type": "array"
         },
+        "approvalEmailEnabled": {
+          "description": "\"Email employee when claim is approved\": the setting a new claim on this profile starts with. Each claim can change its own. Omitted means false.",
+          "type": "boolean"
+        },
         "approverUserResourceId": {
           "description": "Default approver user (UUIDv4).",
           "type": "string"
@@ -8775,6 +8779,10 @@
     },
     "CreateClaimRequest": {
       "properties": {
+        "approvalEmailEnabled": {
+          "description": "Email the employee when the claim is approved. Omitted: the claim profile's \"Email employee when claim is approved\" setting (off without a profile). Only an Admin or Claims Manager may send it.",
+          "type": "boolean"
+        },
         "approverUserResourceId": {
           "description": "Approver user (UUIDv4).",
           "type": "string"
@@ -8847,7 +8855,7 @@
         },
         "saveAsDraft": {
           "default": true,
-          "description": "Save as a DRAFT (default true) with relaxed line validation. false validates fully and submits in one call (lands SUBMITTED).",
+          "description": "Save as a DRAFT (default true) with relaxed line validation. false validates fully and submits in one call (lands FOR_APPROVAL).",
           "type": "boolean"
         },
         "tags": {
@@ -24485,7 +24493,7 @@
           "type": "array"
         },
         "claimResourceIds": {
-          "description": "Claims to preview (UUIDv4 each). Non-APPROVED claims come back under erroredClaims.",
+          "description": "Claims to preview (UUIDv4 each). Claims that are not PROCESSED come back under erroredClaims.",
           "items": {
             "type": "string"
           },
@@ -39236,6 +39244,10 @@
           },
           "type": "array"
         },
+        "approvalEmailEnabled": {
+          "description": "\"Email employee when claim is approved\". Null means no change. Applies to claims created afterwards; existing claims keep their own setting.",
+          "type": "boolean"
+        },
         "approverUserResourceId": {
           "description": "Default approver user (UUIDv4).",
           "type": "string"
@@ -39372,6 +39384,10 @@
     },
     "UpdateClaimRequest": {
       "properties": {
+        "approvalEmailEnabled": {
+          "description": "Email the employee when the claim is approved. Null means no change. Only an Admin or Claims Manager may send it.",
+          "type": "boolean"
+        },
         "approverUserResourceId": {
           "description": "Approver user resource ID (UUIDv4). Null = no change.",
           "type": "string"
@@ -51272,7 +51288,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create an employee expense claim directly (without the Magic attachment flow). With saveAsDraft=true (default) the claim lands in DRAFT with relaxed line validation; with saveAsDraft=false it is fully validated and submitted in one call (lands in SUBMITTED). The posting account (CoA) for each line is derived and frozen from its claim type server-side and cannot be supplied. A claim's vendor is satisfied by either contactResourceId or vendorName, never both.",
+        "description": "Create an employee expense claim directly (without the Magic attachment flow). With saveAsDraft=true (default) the claim lands in DRAFT with relaxed line validation; with saveAsDraft=false it is fully validated and submitted in one call (lands in FOR_APPROVAL). The posting account (CoA) for each line is derived and frozen from its claim type server-side and cannot be supplied. A claim's vendor is satisfied by either contactResourceId or vendorName, never both.",
         "operationId": "create-claim",
         "parameters": [
           {
@@ -51412,7 +51428,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job to cancel many DRAFT/SUBMITTED claims with one shared reason (1-1000 chars). Returns a job handle (jobId + Firebase subscription path).",
+        "description": "Dispatch a background job to cancel many DRAFT/FOR_APPROVAL claims with one shared reason (1-1000 chars). Returns a job handle (jobId + Firebase subscription path).",
         "operationId": "create-claim-bulk-cancel",
         "parameters": [
           {
@@ -51552,7 +51568,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job to reject many SUBMITTED/APPROVED claims with one shared reason (1-1000 chars). Returns a job handle (jobId + Firebase subscription path).",
+        "description": "Dispatch a background job to reject many FOR_APPROVAL/PROCESSED claims with one shared reason (1-1000 chars). Returns a job handle (jobId + Firebase subscription path).",
         "operationId": "create-claim-bulk-reject",
         "parameters": [
           {
@@ -51622,7 +51638,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job that sends many submitted claims back to their employees with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Claims in any other state are skipped and reported on the job tasks.",
+        "description": "Dispatch a background job that sends many FOR_APPROVAL claims back to their employees with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Claims in any other state are skipped and reported on the job tasks.",
         "operationId": "create-claim-bulk-request-change",
         "parameters": [
           {
@@ -51774,7 +51790,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Atomically convert an APPROVED claim batch into journals (and, when includeReimbursementPayout=true, reimbursement DCEs). Only APPROVED claims convert. Supply a stable idempotencyKey and reuse it on retries; it MUST NOT start with \"CONV:\" or \"CONV-\" (reserved). valueDate is the journal header date (YYYY-MM-DD).",
+        "description": "Atomically convert a PROCESSED claim batch into journals (and, when includeReimbursementPayout=true, reimbursement DCEs); each converted claim becomes FINALIZED. Only PROCESSED claims convert. Supply a stable idempotencyKey and reuse it on retries; it MUST NOT start with \"CONV:\" or \"CONV-\" (reserved). valueDate is the journal header date (YYYY-MM-DD).",
         "operationId": "create-claim-conversion-commit",
         "parameters": [
           {
@@ -51844,7 +51860,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Preview the journals a claim batch would produce when converted, without writing anything. APPROVED claims are aggregated by the chosen (or organization-default) posting rule; non-APPROVED claims are returned under erroredClaims rather than failing the request. Set includeReimbursementPayout to see per-employee payout lines and DCE counts.",
+        "description": "Preview the journals a claim batch would produce when converted, without writing anything. PROCESSED claims are aggregated by the chosen (or organization-default) posting rule; claims in any other status are returned under erroredClaims rather than failing the request. Set includeReimbursementPayout to see per-employee payout lines and DCE counts.",
         "operationId": "create-claim-conversion-preview",
         "parameters": [
           {
@@ -52139,7 +52155,7 @@
     },
     "/api/v1/claims/{resourceId}": {
       "delete": {
-        "description": "Soft-delete a DRAFT, REJECTED, or CANCELLED claim (and its items). SUBMITTED, APPROVED, and CONVERTED claims are rejected (CLAIM_NOT_REMOVABLE_ERROR).",
+        "description": "Soft-delete a DRAFT, REJECTED, or CANCELLED claim (and its items). FOR_APPROVAL, PROCESSED, and FINALIZED claims are rejected (CLAIM_NOT_REMOVABLE_ERROR).",
         "operationId": "delete-claim",
         "parameters": [
           {
@@ -52262,7 +52278,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Edit a DRAFT claim's header and items. Non-DRAFT claims are rejected (CLAIM_NOT_EDITABLE_ERROR). Items: omit the field for no change, send an empty array to clear all, or send a non-empty array to replace the set (omitted items are soft-deleted). With saveAsDraft=false the edited claim is validated and submitted in one call. CoA is derived from claim type and cannot be supplied.",
+        "description": "Edit a DRAFT claim's header and items. Non-DRAFT claims, an un-posted PROCESSED claim included, are rejected (CLAIM_NOT_EDITABLE_ERROR). Items: omit the field for no change, send an empty array to clear all, or send a non-empty array to replace the set (omitted items are soft-deleted). With saveAsDraft=false the edited claim is validated and submitted in one call. CoA is derived from claim type and cannot be supplied.",
         "operationId": "update-claim",
         "parameters": [
           {
@@ -52336,7 +52352,7 @@
     },
     "/api/v1/claims/{resourceId}/approve": {
       "post": {
-        "description": "Move a SUBMITTED claim to APPROVED, stamping the approver from the caller. Non-SUBMITTED claims are rejected (CLAIM_NOT_APPROVABLE_ERROR); the per-period cap is hard-enforced here.",
+        "description": "Move a FOR_APPROVAL claim to PROCESSED, stamping the approver from the caller. Claims in any other status are rejected (CLAIM_NOT_APPROVABLE_ERROR); the per-period cap is hard-enforced here.",
         "operationId": "create-claim-approve",
         "parameters": [
           {
@@ -52470,7 +52486,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Move a DRAFT or SUBMITTED claim to CANCELLED. A reason (1-1000 chars) is required. Other states are rejected (CLAIM_NOT_CANCELLABLE_ERROR).",
+        "description": "Move a DRAFT or FOR_APPROVAL claim to CANCELLED. A reason (1-1000 chars) is required. Other states are rejected (CLAIM_NOT_CANCELLABLE_ERROR).",
         "operationId": "create-claim-cancel",
         "parameters": [
           {
@@ -52547,7 +52563,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Move a SUBMITTED or APPROVED claim to REJECTED. A reason (1-1000 chars) is required. Other states are rejected (CLAIM_NOT_REJECTABLE_ERROR).",
+        "description": "Move a FOR_APPROVAL or PROCESSED claim to REJECTED. A reason (1-1000 chars) is required. Other states are rejected (CLAIM_NOT_REJECTABLE_ERROR).",
         "operationId": "create-claim-reject",
         "parameters": [
           {
@@ -52624,7 +52640,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Send a submitted claim back to the employee for edits. The claim returns to draft, the approver task is cleared, and the message is posted as the first comment on a new collaboration thread. Claims in any other state are skipped and reported in the response. Use reject or cancel for the final outcomes.",
+        "description": "Send a FOR_APPROVAL claim back to the employee for edits. The claim returns to DRAFT, the approver task is cleared, and the message is posted as the first comment on a new collaboration thread. Claims in any other state are skipped and reported in the response. Use reject or cancel for the final outcomes.",
         "operationId": "create-claim-request-change",
         "parameters": [
           {
@@ -52710,7 +52726,7 @@
     },
     "/api/v1/claims/{resourceId}/submit": {
       "post": {
-        "description": "Move a DRAFT claim to SUBMITTED, running full validation (employee + vendor mandatory, line completeness, profile allowlists, per-period cap, tax-mode). Non-DRAFT claims are rejected (CLAIM_NOT_SUBMITTABLE_ERROR).",
+        "description": "Move a DRAFT claim to FOR_APPROVAL, running full validation (employee + vendor mandatory, line completeness, profile allowlists, per-period cap, tax-mode). Non-DRAFT claims are rejected (CLAIM_NOT_SUBMITTABLE_ERROR).",
         "operationId": "create-claim-submit",
         "parameters": [
           {
@@ -52769,7 +52785,7 @@
     },
     "/api/v1/claims/{resourceId}/unpost": {
       "post": {
-        "description": "Un-post a CONVERTED claim: voids its accrual journal and reverts the claim to APPROVED so it can be fixed and re-converted. Other states are rejected (CLAIM_NOT_UNPOSTABLE_ERROR). The one exception is an already-un-posted claim (APPROVED with unposted true), where re-calling un-post is a deliberate no-op that returns the claim unchanged with 200. Claim and payout lifecycles are decoupled: un-posting voids only this claim's accrual and never checks for a linked payout, so a payout that already drew the employee balance down simply leaves it negative until the claim is re-converted or the payout is reversed independently. Aggregated claims un-post as a whole group, since one accrual journal can back many claims.",
+        "description": "Un-post a FINALIZED claim: voids its accrual journal and reverts the claim to PROCESSED so it can be re-converted or rejected; Update Claim still refuses it, as it does any claim that is not a DRAFT. Other states are rejected (CLAIM_NOT_UNPOSTABLE_ERROR). The one exception is an already-un-posted claim (PROCESSED with unposted true), where re-calling un-post is a deliberate no-op that returns the claim unchanged with 200. Claim and payout lifecycles are decoupled: un-posting voids only this claim's accrual and never checks for a linked payout, so a payout that already drew the employee balance down simply leaves it negative until the claim is re-converted or the payout is reversed independently. Aggregated claims un-post as a whole group, since one accrual journal can back many claims.",
         "operationId": "create-claim-unpost",
         "parameters": [
           {

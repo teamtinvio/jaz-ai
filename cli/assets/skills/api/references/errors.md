@@ -928,8 +928,12 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Fix**: Set `reference` (e.g. `update_claim`), then submit. Don't pre-validate; surface the 422.
 
 ### "CLAIM_NOT_SUBMITTABLE" (422)
-**Cause**: A lifecycle transition was attempted from an illegal status, e.g. submitting a non-DRAFT claim ("Only DRAFT claims can be submitted (current status: APPROVED)").
+**Cause**: A lifecycle transition was attempted from an illegal status, e.g. submitting a non-DRAFT claim ("Only DRAFT claims can be submitted (current status: PROCESSED)"). Match on the code, never the message text: the messages name the current status.
 **Fix**: Check the current status (`get_claim`) and use the legal transition. Don't pre-check; surface the error.
+
+### "CLAIM_NOT_EDITABLE" (422)
+**Cause**: `update_claim` on a claim that is not a DRAFT ("Claim with status PROCESSED is not editable (only DRAFT claims can be edited)"). An un-posted claim (PROCESSED with `unposted: true`) is refused too.
+**Fix**: Read its status (`get_claim`). FOR_APPROVAL: `request_document_changes` (entity `claims`, with a message) sends it back to DRAFT, then edit it. PROCESSED (approved, or un-posted): convert it again (`preview_claims_conversion`, then `convert_claims_to_journal`) or reject it (`reject_claim`), never edit. FINALIZED: `unpost_claim` first, then convert again or reject. REJECTED or CANCELLED: it cannot be edited.
 
 ### "CLAIM_SUBMIT_TAX_REQUIRED_INCLUSIVE" (422)
 **Cause**: A claim was submitted under a claim profile whose `taxMode` is `INCLUSIVE`, but a line carries no tax ("The claim profile is INCLUSIVE — the claim must be tax-inclusive and every line item must carry a tax profile"). Lines inherit tax from their **claim type's** `taxProfileResourceId`; a claim type created without one yields tax-less lines that can't submit under an INCLUSIVE profile. (A `NO_TAX` profile has no such requirement.)

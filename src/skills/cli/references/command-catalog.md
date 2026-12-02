@@ -253,10 +253,10 @@ Every `<id>` is a payment record ID (from an invoice or bill paymentRecords, or 
 ### `clio claims`: Employee-expense claims
 | Subcommand | Key flags |
 |------------|-----------|
-| `search` | `--status`, `--employee-resource-id`, `--contact-resource-id`, `--reference`, `--from`, `--to`, `--sort`, `--order` |
+| `search` | `--status` (DRAFT, FOR_APPROVAL, PROCESSED, FINALIZED, REJECTED, CANCELLED), `--employee-resource-id`, `--contact-resource-id`, `--reference`, `--from`, `--to`, `--sort`, `--order` |
 | `get <id>` | `--json` |
-| `create` | `--value-date`*, `--currency`*, `--employee`, `--contact` / `--vendor-name` (XOR), `--items <json>`, `--custom-fields <json>`, `--tags`, `--submit` |
-| `update <id>` | partial; `--items` non-empty REPLACES all lines, `--submit` |
+| `create` | `--value-date`*, `--currency`*, `--employee`, `--contact` / `--vendor-name` (XOR), `--items <json>`, `--custom-fields <json>`, `--tags`, `--submit`, `--approval-email` / `--no-approval-email` |
+| `update <id>` | DRAFT only; partial; `--items` non-empty REPLACES all lines, `--submit`, `--approval-email` / `--no-approval-email` (omitted: no change) |
 | `submit` / `approve` / `unpost <id>` | lifecycle (server-enforced transitions) |
 | `reject` / `cancel <id>` | `--reason` (1-1000), required |
 | `bulk-submit` / `bulk-approve` / `bulk-delete` | `--ids <csv>` (1-500): async, returns jobId |
@@ -296,8 +296,8 @@ EmploymentType: `FULL_TIME` · `PART_TIME` · `CONTRACTOR` · `INTERN` · `TEMPO
 | Subcommand | Key flags |
 |------------|-----------|
 | `list` / `get <id>` / `search` | `--limit`, `--offset`, `--all`, `--json` |
-| `create` | `--name` (+ approval / limit / account options) |
-| `update <id>` / `delete <id>` | partial update; cannot delete the org default |
+| `create` | `--name` (+ approval / limit / account options), `--approval-email` / `--no-approval-email` (omitted: off) |
+| `update <id>` / `delete <id>` | partial update (`--approval-email` / `--no-approval-email`; omitted: no change); cannot delete the org default |
 
 ### `clio posting-rules`: Claim→journal grouping (master data)
 | Subcommand | Key flags |

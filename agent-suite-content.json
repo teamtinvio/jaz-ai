@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.17.1+aa7833d57",
+  "contentVersion": "9.18.0+de04d9502",
   "counts": {
     "tools": 562,
     "namespaces": 66,
@@ -138,15 +138,15 @@
     },
     {
       "name": "posting_rules",
-      "description": "Claim posting rules (expense claims only, not payroll; payrun posting rules are in payrun_settings): how approved employee-expense claims group into journals at conversion (outer/inner grouping axes, line templates, default reimbursement bank). Full CRUD + search."
+      "description": "Claim posting rules (expense claims only, not payroll; payrun posting rules are in payrun_settings): how PROCESSED employee-expense claims group into journals at conversion (outer/inner grouping axes, line templates, default reimbursement bank). Full CRUD + search."
     },
     {
       "name": "claims",
-      "description": "Employee-expense claims (the Claims area / Employees). Search, get, update DRAFT claims (line items, employee, vendor), and drive the lifecycle: submit, approve, reject, cancel, unpost (reverse conversion), delete. Status flow DRAFT → SUBMITTED → APPROVED → CONVERTED (\"Processed\"), or REJECTED / CANCELLED. Claims are born via create_claim, document attachment or conversion; the server enforces legal transitions."
+      "description": "Employee-expense claims (the Claims area / Employees). Search, get, update DRAFT claims (line items, employee, vendor), and drive the lifecycle: submit, approve, reject, cancel, unpost (reverse conversion), delete. Status flow DRAFT → FOR_APPROVAL → PROCESSED (approved, not posted) → FINALIZED (posted), or REJECTED / CANCELLED. Claims are born via create_claim, document attachment or conversion; the server enforces legal transitions."
     },
     {
       "name": "claim_processing",
-      "description": "Process employee-expense claims (not payroll, see payrun_processing): convert APPROVED claims into journal entries (preview + commit, books-only, no real-money disburse), record books-only employee payouts (reimbursements / advances) and search them, run bulk claim actions (submit / approve / reject / cancel / delete many at once; asynchronous, returns a background-job handle to poll), plus the claim tracking-tag and custom-field-value pickers."
+      "description": "Process employee-expense claims (not payroll, see payrun_processing): convert PROCESSED claims into journal entries (preview + commit, books-only, no real-money disburse), record books-only employee payouts (reimbursements / advances) and search them, run bulk claim actions (submit / approve / reject / cancel / delete many at once; asynchronous, returns a background-job handle to poll), plus the claim tracking-tag and custom-field-value pickers."
     },
     {
       "name": "employees",
@@ -3284,7 +3284,7 @@
     {
       "name": "create_posting_rule",
       "namespace": "posting_rules",
-      "description": "Create a claim posting rule (how approved claims group into journals at conversion; a payrun uses create_payrun_posting_rule). outerAxis + innerAxis + lineDescriptionTemplate required. Dedups by name. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Create a claim posting rule (how PROCESSED claims group into journals at conversion; a payrun uses create_payrun_posting_rule). outerAxis + innerAxis + lineDescriptionTemplate required. Dedups by name. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": false
     },
@@ -3326,7 +3326,7 @@
     {
       "name": "search_claims",
       "namespace": "claims",
-      "description": "Search/list employee-expense claims. Status: DRAFT|SUBMITTED|APPROVED|CONVERTED|REJECTED|CANCELLED (CONVERTED = \"Processed\"). Claims are born via create_claim, attachment, or conversion (no bare list; use search).",
+      "description": "Search/list employee-expense claims. Status: DRAFT|FOR_APPROVAL|PROCESSED (approved, not posted)|FINALIZED (posted)|REJECTED|CANCELLED. Claims are born via create_claim, attachment, or conversion (no bare list; use search).",
       "readOnly": true,
       "destructive": false
     },
@@ -3340,14 +3340,14 @@
     {
       "name": "create_claim",
       "namespace": "claims",
-      "description": "Create a claim directly (no attachment). saveAsDraft true (default) lands DRAFT with relaxed line validation; false validates and submits (SUBMITTED), which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Create a claim directly (no attachment). saveAsDraft true (default) lands DRAFT with relaxed line validation; false validates and submits (FOR_APPROVAL), which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": false
     },
     {
       "name": "update_claim",
       "namespace": "claims",
-      "description": "Update a DRAFT claim (omitted fields unchanged; only DRAFT is editable). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Update a DRAFT claim (omitted fields unchanged). Only DRAFT is editable: an un-posted PROCESSED claim is refused too (CLAIM_NOT_EDITABLE). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3368,35 +3368,35 @@
     {
       "name": "submit_claim",
       "namespace": "claims",
-      "description": "Submit a DRAFT claim for approval (DRAFT → SUBMITTED). Server enforces the transition. The claim must carry a reference; a referenceless DRAFT returns 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT (set it via update_claim first). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Submit a DRAFT claim for approval (DRAFT → FOR_APPROVAL). Server enforces the transition. The claim must carry a reference; a referenceless DRAFT returns 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT (set it via update_claim first). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "approve_claim",
       "namespace": "claims",
-      "description": "Approve a SUBMITTED claim (SUBMITTED → APPROVED). Approved claims become convertible to journals. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Approve a FOR_APPROVAL claim (FOR_APPROVAL → PROCESSED). PROCESSED claims become convertible to journals. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "reject_claim",
       "namespace": "claims",
-      "description": "Reject a SUBMITTED/APPROVED claim with a reason (→ REJECTED). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Reject a FOR_APPROVAL/PROCESSED claim with a reason (→ REJECTED). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "cancel_claim",
       "namespace": "claims",
-      "description": "Cancel a DRAFT/SUBMITTED claim with a reason (→ CANCELLED). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Cancel a DRAFT/FOR_APPROVAL claim with a reason (→ CANCELLED). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "unpost_claim",
       "namespace": "claims",
-      "description": "Unpost a CONVERTED claim: voids its journal, back to APPROVED. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again or reject, never edit. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3410,7 +3410,7 @@
     {
       "name": "bulk_approve_claims",
       "namespace": "claim_processing",
-      "description": "Bulk-approve SUBMITTED claims (ASYNC). Returns the final job if done, else a handle to poll with search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Bulk-approve FOR_APPROVAL claims (ASYNC). Returns the final job if done, else a handle to poll with search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3452,14 +3452,14 @@
     {
       "name": "preview_claims_conversion",
       "namespace": "claim_processing",
-      "description": "Preview the journals an APPROVED claim batch would produce at conversion, no write. Returns expenseSubTotal, previewJournals, and reimbursement DCE counts; non-APPROVED claims come back under erroredClaims (check it is empty before converting). Needs a default posting rule or an explicit postingRuleResourceId.",
+      "description": "Preview the journals a PROCESSED claim batch would produce at conversion, no write. Returns expenseSubTotal, previewJournals, and reimbursement DCE counts; non-PROCESSED claims come back under erroredClaims (check it is empty before converting). Needs a default posting rule or an explicit postingRuleResourceId.",
       "readOnly": true,
       "destructive": false
     },
     {
       "name": "convert_claims_to_journal",
       "namespace": "claim_processing",
-      "description": "Convert an APPROVED claim batch into journals (atomic write). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

@@ -30,25 +30,27 @@ document attachment, or conversion, then mutated. No bare list; `search_claims` 
 
 ### Status flow (server-enforced; surface the 422, don't pre-validate)
 
-`DRAFT → SUBMITTED → APPROVED → CONVERTED` (CONVERTED = the customer-facing
-**"Processed"**), with `REJECTED` / `CANCELLED` branches.
+`DRAFT → FOR_APPROVAL → PROCESSED → FINALIZED`, with `REJECTED` / `CANCELLED` branches.
+Labels: `FOR_APPROVAL` "For Approval", `PROCESSED` "Processed" (approved, not posted yet),
+`FINALIZED` "Finalized" (posted to the journal). A search or filter with any other value
+(the old SUBMITTED / APPROVED / CONVERTED included) finds nothing; Clio refuses it.
 
 | Action | Tool | Legal from | Body |
 |--------|------|-----------|------|
-| Create | `create_claim` | n/a | `valueDate` + `currencyCode` required; vendor = `contactResourceId` XOR `vendorName`; `saveAsDraft` defaults true (→ DRAFT), false validates + submits (→ SUBMITTED); **`reference` required when submitting** |
-| Edit | `update_claim` | DRAFT | partial; `claimItems` non-empty REPLACES all, `[]` clears |
+| Create | `create_claim` | n/a | `valueDate` + `currencyCode` required; vendor = `contactResourceId` XOR `vendorName`; `saveAsDraft` defaults true (→ DRAFT), false validates + submits (→ FOR_APPROVAL); **`reference` required when submitting** |
+| Edit | `update_claim` | DRAFT only (an un-posted PROCESSED claim is refused: `CLAIM_NOT_EDITABLE`) | partial; `claimItems` non-empty REPLACES all, `[]` clears |
 | Submit | `submit_claim` (or `update_claim` saveAsDraft=false) | DRAFT | none (the claim must already carry a `reference`) |
-| Approve | `approve_claim` | SUBMITTED | none |
-| Reject | `reject_claim` | SUBMITTED / APPROVED | `rejectionReason` (1-1000) |
-| Cancel | `cancel_claim` | DRAFT / SUBMITTED | `cancellationReason` (1-1000) |
-| Unpost | `unpost_claim` | CONVERTED | none (reverses conversion → APPROVED) |
+| Approve | `approve_claim` | FOR_APPROVAL (→ PROCESSED) | none |
+| Reject | `reject_claim` | FOR_APPROVAL / PROCESSED | `rejectionReason` (1-1000) |
+| Cancel | `cancel_claim` | DRAFT / FOR_APPROVAL | `cancellationReason` (1-1000) |
+| Unpost | `unpost_claim` | FINALIZED | none (reverses conversion → PROCESSED with `unposted: true`; convert again or reject, never edit) |
 | Delete | `delete_claim` | DRAFT / REJECTED / CANCELLED | none |
 
 Single lifecycle ops are **SYNC** and return the updated claim. Illegal transitions
 return `422` with a clear code, e.g. `CLAIM_NOT_SUBMITTABLE` ("Only DRAFT claims can
-be submitted (current status: APPROVED)"). Don't pre-check; call and surface the error.
+be submitted (current status: PROCESSED)"). Don't pre-check; call and surface the error. Match on the code, never the message text.
 
-**`reference` is mandatory at submit.** Any path that lands a claim in SUBMITTED (
+**`reference` is mandatory at submit.** Any path that lands a claim in FOR_APPROVAL (
 `create_claim`/`update_claim` with `saveAsDraft:false`, `submit_claim`, or
 `bulk_submit_claims`) requires a non-empty `reference`; omitting it returns
 `422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT`. A DRAFT (the default) saves without one; set
@@ -70,7 +72,7 @@ saves without tax; only submit enforces it. A `NO_TAX` profile has no such requi
 - **Manager sees the whole org**: `search_employees` / `search_claims` for a manager span
   the full organisation; `get_employee` is visible to **INDIVIDUAL+** access.
 - **Un-post reverts the whole group**: `unpost_claim` reverses the entire aggregation
-  group the claim converted in (back to APPROVED), not just the one claim.
+  group the claim converted in (back to PROCESSED), not just the one claim.
 
 ### Bulk actions are ASYNC
 
@@ -85,7 +87,7 @@ shared reason for the batch.
 `create_claim` is the bare create (no attachment). `valueDate` + `currencyCode` are
 required; `contactResourceId` / `vendorName` are mutually exclusive (vendor is optional;
 the server accepts a vendorless draft). `saveAsDraft` defaults **true** → DRAFT with relaxed
-line validation; pass **false** to fully validate + submit in one call (→ SUBMITTED). Line
+line validation; pass **false** to fully validate + submit in one call (→ FOR_APPROVAL). Line
 items and custom fields use the same shape as `update_claim`; `tags` is the claim's list.
 
 ### Update semantics (verified live)
@@ -98,6 +100,16 @@ add, `deleted:true` = remove); `delete_claim_attachment` removes one and returns
 `{ add, remove }`: the tool reads the claim and sends its tags with the change applied,
 because a list sent on the PUT replaces every tag.
 
+### Approval email (`approvalEmailEnabled`)
+
+The employee is emailed when their claim is approved, if the claim's `approvalEmailEnabled` is on.
+`create_claim` / `update_claim` take it (Admin or Claims Manager only; a refusal comes from the
+platform): omitted on create means the claim profile's setting (off without a profile), omitted on
+update means no change, so never send `false` as a default. `create_claim_profile` /
+`update_claim_profile` take it as the setting new claims on the profile start with (create omitted =
+false, update omitted = no change; existing claims keep their own). An employee with no email address
+gets none; the approval still goes through. Claims and claim profiles return it on get and search.
+
 ### Pickers (bare arrays)
 
 `get_claim_tracking_tags` and `get_claim_custom_field_values` return a **bare array**,
@@ -105,17 +117,17 @@ not a `{data}` envelope.
 
 ### Conversion + payouts (`claim_processing`)
 
-Turn APPROVED claims into journal entries, and record books-only employee payouts.
+Turn PROCESSED claims into journal entries, and record books-only employee payouts.
 
 - **`preview_claims_conversion`** (read) shows the journals a batch would produce:
   `{ expenseSubTotal, previewJournals, reimbursementDceCount, skippedDceCount }`, with
-  non-APPROVED claims under `erroredClaims`. **Always preview and confirm `erroredClaims`
+  non-PROCESSED claims under `erroredClaims`. **Always preview and confirm `erroredClaims`
   is empty before converting.** Needs a default posting rule or an explicit
   `postingRuleResourceId` (else `422 AGGREGATION_RULE_NOT_FOUND`).
 - **`convert_claims_to_journal`** (write, atomic): `valueDate` (YYYY-MM-DD) required;
   `idempotencyKey` auto-generated (pass your own to dedup across calls; it must NOT start
   with `CONV:` / `CONV-`). Returns `{ committedJournalResourceIds, convertedClaimResourceIds,
-  expenseSubTotal, idempotencyKey }`; the claim moves to **CONVERTED** ("Processed").
+  expenseSubTotal, idempotencyKey }`; the claim moves to **FINALIZED**.
   Reverse with `unpost_claim`.
 - **Payout flow**: `POST` (journals only) or `POST_AND_RECORD` (+ a books-only
   reimbursement DCE). The real-money **disburse** path (PayMongo) is **not exposed**; this
@@ -215,8 +227,8 @@ One MCP namespace wraps all three: **`claim_settings`**. CLI: `clio claim-types 
 | Entity | What it is | Key fields |
 |--------|-----------|-----------|
 | **Claim Type** | An expense category (e.g. "Travel", "Meals"). | `name` (unique/org), `expenseAccountResourceId`, `taxProfileResourceId`, `classifierConfig` |
-| **Claim Profile** | A per-employee policy bundle (who approves, spend limits, which types are visible, the liability account). | `name` (unique/org), `approverUserResourceId`, `visibleClaimTypeIds[]`, `visibleTaxProfileIds[]`, `visibleClassifierIds[]`, `visibleVendorResourceIds[]`, `allowedCurrencies[]`, `minClaimAmount`, `maxClaimAmount`, `maxPerPeriodAmount`, `perPeriod`, `employeeBalanceAccountResourceId`, `taxMode` |
-| **Posting Rule** | How approved claims group into journals at conversion (the "Posting Rules" tab). | `name` (unique/org), `outerAxis`, `innerAxis`, `lineDescriptionTemplate`, `journalReferenceTemplate`, `defaultBankAccountResourceId`, `defaultIncludeReimbursementPayout`, `isDefault` |
+| **Claim Profile** | A per-employee policy bundle (who approves, spend limits, which types are visible, the liability account). | `name` (unique/org), `approverUserResourceId`, `visibleClaimTypeIds[]`, `visibleTaxProfileIds[]`, `visibleClassifierIds[]`, `visibleVendorResourceIds[]`, `allowedCurrencies[]`, `minClaimAmount`, `maxClaimAmount`, `maxPerPeriodAmount`, `perPeriod`, `employeeBalanceAccountResourceId`, `taxMode`, `approvalEmailEnabled` |
+| **Posting Rule** | How PROCESSED claims group into journals at conversion (the "Posting Rules" tab). | `name` (unique/org), `outerAxis`, `innerAxis`, `lineDescriptionTemplate`, `journalReferenceTemplate`, `defaultBankAccountResourceId`, `defaultIncludeReimbursementPayout`, `isDefault` |
 
 ## Enums (use EXACT values)
 

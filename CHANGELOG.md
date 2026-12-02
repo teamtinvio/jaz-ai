@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.18.0] - 2026-12-02
+
+**Claims use Jaz's new claim statuses, and claims can email the employee when they are approved.**
+
+- Claim statuses are now For Approval (was Submitted), Processed (approved, not posted yet; was Approved) and Finalized (posted; was Converted). Draft, Rejected and Cancelled are unchanged. Searches, the CLI and the claim tools all use the new names.
+- A claim search that asks for an old status name is refused with the new name to use, instead of quietly finding nothing.
+- Only a draft claim can be edited. When an edit is refused, Clio says what to do for the claim's status: request changes on a claim waiting for approval, post again or reject a processed claim, unpost a finalized one first.
+- New setting on claims and claim profiles: email the employee when their claim is approved (`--approval-email` / `--no-approval-email` on the CLI). Leaving it out never changes it.
+- Rejected claims show in red in the CLI.
+
 ## [9.17.1] - 2026-12-02
 
 Clio can now say who created or changed records. When search results do not carry a detail it needs, it checks the export columns (Created By, Updated By, Created On, Updated On) before saying it cannot answer, and it reads manual journals as well as invoices, bills, credit notes and cash entries. It also knows the organisation's time zone from its country, including on the day the clocks change, so "today" starts at local midnight, not UTC midnight. A refused export no longer sends Clio to the tax profile search.

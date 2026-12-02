@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.17.1",
+  "version": "9.18.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1784,7 +1784,7 @@
     },
     {
       "name": "create_posting_rule",
-      "description": "Create a claim posting rule (how approved claims group into journals at conversion; a payrun uses create_payrun_posting_rule). outerAxis + innerAxis + lineDescriptionTemplate required. Dedups by name. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a claim posting rule (how PROCESSED claims group into journals at conversion; a payrun uses create_payrun_posting_rule). outerAxis + innerAxis + lineDescriptionTemplate required. Dedups by name. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_posting_rule",
@@ -1808,7 +1808,7 @@
     },
     {
       "name": "search_claims",
-      "description": "Search/list employee-expense claims. Status: DRAFT|SUBMITTED|APPROVED|CONVERTED|REJECTED|CANCELLED (CONVERTED = \"Processed\"). Claims are born via create_claim, attachment, or conversion (no bare list; use search)."
+      "description": "Search/list employee-expense claims. Status: DRAFT|FOR_APPROVAL|PROCESSED (approved, not posted)|FINALIZED (posted)|REJECTED|CANCELLED. Claims are born via create_claim, attachment, or conversion (no bare list; use search)."
     },
     {
       "name": "get_claim",
@@ -1816,11 +1816,11 @@
     },
     {
       "name": "create_claim",
-      "description": "Create a claim directly (no attachment). saveAsDraft true (default) lands DRAFT with relaxed line validation; false validates and submits (SUBMITTED), which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a claim directly (no attachment). saveAsDraft true (default) lands DRAFT with relaxed line validation; false validates and submits (FOR_APPROVAL), which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_claim",
-      "description": "Update a DRAFT claim (omitted fields unchanged; only DRAFT is editable). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a DRAFT claim (omitted fields unchanged). Only DRAFT is editable: an un-posted PROCESSED claim is refused too (CLAIM_NOT_EDITABLE). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_claim",
@@ -1832,23 +1832,23 @@
     },
     {
       "name": "submit_claim",
-      "description": "Submit a DRAFT claim for approval (DRAFT → SUBMITTED). Server enforces the transition. The claim must carry a reference; a referenceless DRAFT returns 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT (set it via update_claim first). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Submit a DRAFT claim for approval (DRAFT → FOR_APPROVAL). Server enforces the transition. The claim must carry a reference; a referenceless DRAFT returns 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT (set it via update_claim first). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "approve_claim",
-      "description": "Approve a SUBMITTED claim (SUBMITTED → APPROVED). Approved claims become convertible to journals. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Approve a FOR_APPROVAL claim (FOR_APPROVAL → PROCESSED). PROCESSED claims become convertible to journals. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "reject_claim",
-      "description": "Reject a SUBMITTED/APPROVED claim with a reason (→ REJECTED). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Reject a FOR_APPROVAL/PROCESSED claim with a reason (→ REJECTED). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "cancel_claim",
-      "description": "Cancel a DRAFT/SUBMITTED claim with a reason (→ CANCELLED). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Cancel a DRAFT/FOR_APPROVAL claim with a reason (→ CANCELLED). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "unpost_claim",
-      "description": "Unpost a CONVERTED claim: voids its journal, back to APPROVED. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again or reject, never edit. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_submit_claims",
@@ -1856,7 +1856,7 @@
     },
     {
       "name": "bulk_approve_claims",
-      "description": "Bulk-approve SUBMITTED claims (ASYNC). Returns the final job if done, else a handle to poll with search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Bulk-approve FOR_APPROVAL claims (ASYNC). Returns the final job if done, else a handle to poll with search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_reject_claims",
@@ -1880,11 +1880,11 @@
     },
     {
       "name": "preview_claims_conversion",
-      "description": "Preview the journals an APPROVED claim batch would produce at conversion, no write. Returns expenseSubTotal, previewJournals, and reimbursement DCE counts; non-APPROVED claims come back under erroredClaims (check it is empty before converting). Needs a default posting rule or an explicit postingRuleResourceId."
+      "description": "Preview the journals a PROCESSED claim batch would produce at conversion, no write. Returns expenseSubTotal, previewJournals, and reimbursement DCE counts; non-PROCESSED claims come back under erroredClaims (check it is empty before converting). Needs a default posting rule or an explicit postingRuleResourceId."
     },
     {
       "name": "convert_claims_to_journal",
-      "description": "Convert an APPROVED claim batch into journals (atomic write). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "record_employee_payout",

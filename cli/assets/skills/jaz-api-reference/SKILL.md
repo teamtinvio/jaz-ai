@@ -16,7 +16,7 @@ description: >-
 license: MIT
 compatibility: Uses Jaz OAuth by default; organization API keys remain supported. Works with Claude Code, Google Antigravity, OpenAI Codex, GitHub Copilot, Cursor, and any agent that reads markdown. Load the jaz-api skill alongside this one.
 metadata:
-  version: "9.17.1"
+  version: "9.18.0"
 ---
 
 # Jaz API Reference Skill
