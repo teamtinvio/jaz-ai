@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.16.5",
+  "version": "9.16.6",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -900,7 +900,7 @@
     },
     {
       "name": "preview_pseudo_sql",
-      "description": "Run a read-only pseudo-SQL SELECT against the curated reporting schema. SYNC: returns up to 100 rows + typed columns. For canonical reports (anomaly/audit/aging/P&L/BS/GL/statement-of-account) use download_export instead. DELETE/UPDATE/INSERT and multi-statement input are rejected (PSEUDOSQL_PARSE_ERROR). Query max 16384 chars (over → 422 validation_error). `truncated:true` means \"more rows matched than were returned\", NOT \"you hit the cap\"; inspect rowCount vs preview cap or your LIMIT. Curated tables include invoices, bills, journals, payments, contacts, accounts and more; see jaz-pseudo-sql skill for full inventory + query patterns."
+      "description": "Run a read-only pseudo-SQL SELECT against the curated reporting schema. SYNC: returns up to 100 rows + typed columns. For canonical reports (anomaly/audit/aging/P&L/BS/GL/statement-of-account) use download_export instead. DELETE/UPDATE/INSERT and multi-statement input are rejected (PSEUDOSQL_PARSE_ERROR). One SELECT; no subqueries, CTEs, UNION/INTERSECT/EXCEPT, window functions or self-joins; joins only along catalog join edges (get_pseudo_sql_schema with table lists them). Query max 16384 chars (over → 422 validation_error). `truncated:true` means \"more rows matched than were returned\", NOT \"you hit the cap\"; inspect rowCount vs preview cap or your LIMIT. Curated tables include invoices, bills, journals, payments, contacts, accounts and more; see jaz-pseudo-sql skill for full inventory + query patterns."
     },
     {
       "name": "export_pseudo_sql",
@@ -920,7 +920,7 @@
     },
     {
       "name": "get_pseudo_sql_syntax",
-      "description": "The pseudo-SQL syntax guide (canonical jaz-pseudo-sql.md). Static (identical for every organization), so fetch it once and cache on `version`. Skip it entirely if the jaz-pseudo-sql skill is already loaded. Table and column names come from get_pseudo_sql_schema."
+      "description": "The pseudo-SQL syntax guide. Static (identical for every organization), so fetch it once and cache on `version`. Skip it entirely if the jaz-pseudo-sql skill is already loaded. Table and column names come from get_pseudo_sql_schema."
     },
     {
       "name": "calculate",

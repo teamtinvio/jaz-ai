@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.16.6] - 2026-12-02
+
+Clio now gets the query rules for the data-question tool in a short form it can read in full, and a clear next step when a query is refused, so it stops giving up on questions that need two separate lookups.
+
 ## [9.16.5] - 2026-12-02
 
 Clio now always knows how to read all of a list: every list and search result says how many rows came back, the total, which page it is and the exact offset for the next call, and a result cut for size says how to read the rest without skipping or repeating rows.

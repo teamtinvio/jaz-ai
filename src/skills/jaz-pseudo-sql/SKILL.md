@@ -7,13 +7,12 @@ description: >-
   filters). Pseudo-SQL is a read-only DSL against Jaz's curated reporting
   schema: single SELECT statement, ≤100 row sync preview or full async CSV
   export. Tools: get_pseudo_sql_schema (live catalog, optional `table` filter),
-  get_pseudo_sql_syntax (the static syntax guide),
-  downloadable jaz-pseudo-sql.md skill body), preview_pseudo_sql,
+  get_pseudo_sql_syntax (the static syntax guide), preview_pseudo_sql,
   export_pseudo_sql, get_pseudo_sql_export, run_pseudo_sql_and_download.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, load the jaz-api skill alongside this one.
 metadata:
-  version: "9.16.5"
+  version: "9.16.6"
 ---
 
 # Jaz Pseudo-SQL Skill
@@ -30,7 +29,7 @@ You are running ad-hoc data queries against the **curated reporting schema** in 
 
 **Call `get_pseudo_sql_schema` first for the live curated catalog** (~70 tables, 91 join edges, 47 functions). Pass `table` to scope it to one table and its joins; the whole catalog is ~18k tokens, one table is ~1k.
 
-The syntax guide is a SEPARATE call, `get_pseudo_sql_syntax`, returning the canonical `jaz-pseudo-sql.md` body in `agentSkillsDoc.content`. It is static (identical for every organization), so fetch it once, cache on `version`, and skip it entirely if you already have this skill loaded. The two were one response until 2026-09-03; combined they cost ~35k tokens on a call documented as "before any query", of which 42% was the unchanging guide.
+The syntax guide is a SEPARATE call, `get_pseudo_sql_syntax`, returning the syntax rules, worked examples and functions in `agentSkillsDoc.content`; the per-table columns and joins are `get_pseudo_sql_schema` with `table`. It is static (identical for every organization), so fetch it once, cache on `version`, and skip it entirely if you already have this skill loaded. The two were one response until 2026-09-03; combined they cost ~35k tokens on a call documented as "before any query", of which 42% was the unchanging guide.
 
 The `version` field is a stable 16-char hex hash; cache by it. If you've already called the tool this session and the version is unchanged on a re-call, the schema and skill body are identical to your cached copy; no need to re-read.
 
@@ -49,7 +48,7 @@ Don't write a pseudo-SQL query from memory. The catalog grows; column names chan
 ## Tool selection within pseudo-SQL
 
 - **`get_pseudo_sql_schema`**: call FIRST. Returns the live curated catalog (tables/columns/joins/functions). Optional `table` scopes it to one table plus the joins touching it. Use the response's `version` (16-char hex) as a session-stable cache key. Org-agnostic.
-- **`get_pseudo_sql_syntax`**: the canonical `jaz-pseudo-sql.md` body in `agentSkillsDoc.content`. Static across organizations; fetch once, cache on `version`, or skip it if this skill is already in context.
+- **`get_pseudo_sql_syntax`**: the syntax rules, worked examples and functions in `agentSkillsDoc.content`. Static across organizations; fetch once, cache on `version`, or skip it if this skill is already in context.
 - **`preview_pseudo_sql`**: sync, ≤100 rows. Use for any agent-loop question where you need to look at the data quickly.
 - **`export_pseudo_sql` + `get_pseudo_sql_export`**: async kickoff + polling. Use when you want explicit job control (manual retry, parallel jobs, polling at your own cadence) or when the result set is too big for preview's 100-row cap.
 - **`run_pseudo_sql_and_download`**, one-shot composite: kickoff + poll + fetch CSV. Use for "give me the file" flows. Default returns the CSV buffer; pass `downloadToFile=true` to write to `~/Downloads/`.
