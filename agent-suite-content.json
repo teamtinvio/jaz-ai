@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.16.4+3ac68c26d",
+  "contentVersion": "9.16.5+0e0763af6",
   "counts": {
     "tools": 562,
     "namespaces": 66,
@@ -778,7 +778,7 @@
     {
       "name": "generate_general_ledger",
       "namespace": "financial_reports",
-      "description": "General ledger report, 50 rows per call; if _paging is present, call again with offset = _paging.nextOffset.",
+      "description": "General ledger report, 50 rows per call; if _paging.nextOffset is present, call again with offset = _paging.nextOffset.",
       "readOnly": true,
       "destructive": false
     },

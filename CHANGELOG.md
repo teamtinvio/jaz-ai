@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.16.5] - 2026-12-02
+
+Clio now always knows how to read all of a list: every list and search result says how many rows came back, the total, which page it is and the exact offset for the next call, and a result cut for size says how to read the rest without skipping or repeating rows.
+
 ## [9.16.4] - 2026-12-01
 
 Clio's searches stop failing on filters the platform refuses: an "or" list of one field is converted, and other wrong shapes are refused with the right form. A plain word the platform cannot read in a bills, invoices, journals or cashflow search is retried once as a reference or contact name, and the reply says so. A refused field names the fields the search takes and the pseudo-SQL route to any other column.
