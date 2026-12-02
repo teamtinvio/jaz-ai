@@ -209,6 +209,18 @@ Claims members and payrun employees. CLI: `clio employees`. `list = search_emplo
   sync-validates rows with row-level 422s, then queues an async job; poll
   `search_background_jobs`). Create rows need `name` + `claimProfileResourceId`;
   `userResourceId` is optional (omit for an offline employee).
+  **Pay in the import** (rows take `payProfileResourceId` + `payFromDate`, `YYYY-MM-DD`): a new Payruns row
+  (`isEligiblePayruns: true`), or an update turning Payruns on for an employee with no pay, needs both (an ACTIVE profile from
+  `search_pay_profiles`); any other row may leave both out, never one alone. Ignored on claims-only rows. Refused for an archived
+  employee. An employee who already has pay: the same profile with another day moves that pay's
+  first day; another profile is refused, use `create_employee_pay_detail`. A profile that leaves a
+  figure blank imports, and payruns skip the employee until `update_employee_pay_detail` sets it.
+  `preprocess_employees_file` rows show `payChange` (`NEW`, `PAY_FROM_MOVED`, `null`),
+  `payProfileResourceId`, `payProfileName` and `payFromDate` in epoch ms: send the UTC day back as
+  `YYYY-MM-DD`. Clio refuses only a `payFromDate` that is not a real `YYYY-MM-DD` day before sending;
+  the platform refuses a row missing pay or sending one field alone, naming row and column. After the job, a failed pay reads `<name> was saved, but their pay wasn't (...)`: the
+  employee is saved. **Employee writes** (create, update, delete, bind user, import, preview) need the
+  Employees Admin role for the signed-in user or the API key in use; a Claims Manager gets `NOT_HAVE_ENOUGH_PERMISSION`.
 
 ---
 

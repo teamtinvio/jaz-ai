@@ -16190,6 +16190,14 @@
           "maxLength": 255,
           "type": "string"
         },
+        "payFromDate": {
+          "description": "First day of the pay, YYYY-MM-DD. Give with payProfileResourceId or neither.",
+          "type": "string"
+        },
+        "payProfileResourceId": {
+          "description": "Pay profile (ACTIVE) the employee is paid on from payFromDate. Needed for a new Payruns employee; ignored on a claims-only row.",
+          "type": "string"
+        },
         "phone": {
           "description": "Phone number of the employee.",
           "maxLength": 50,
@@ -16496,6 +16504,14 @@
         "name": {
           "description": "Employee display name. Null means no change.",
           "maxLength": 255,
+          "type": "string"
+        },
+        "payFromDate": {
+          "description": "First day of the pay, YYYY-MM-DD. Give with payProfileResourceId or neither.",
+          "type": "string"
+        },
+        "payProfileResourceId": {
+          "description": "Pay profile (ACTIVE) the employee is paid on from payFromDate. Needed for a new Payruns employee; ignored on a claims-only row.",
           "type": "string"
         },
         "phone": {

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.18.0",
+  "version": "9.19.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1924,11 +1924,11 @@
     },
     {
       "name": "preprocess_employees_file",
-      "description": "Preview an uploaded employee sheet (CSV/XLSX) as parsed rows before import_employees. Provide fileUrl."
+      "description": "Preview an uploaded employee sheet (CSV/XLSX) as parsed rows before import_employees. Provide fileUrl. Rows show payChange (NEW, PAY_FROM_MOVED, null), payProfileResourceId, payProfileName, payFromDate (epoch ms: import as YYYY-MM-DD, UTC)."
     },
     {
       "name": "import_employees",
-      "description": "Bulk create/update/delete employees (max 100 rows per array). Rows validate first (422 row errors), then queue as a job: the result is the final job if done, else poll search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. A create row needs name and a claim profile or isEligiblePayruns. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Bulk create/update/delete employees (max 100 rows per array). Rows validate first (422 row errors), then queue as a job: the result is the final job if done, else poll search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. A create row needs name and a claim profile or isEligiblePayruns. Pay is payProfileResourceId (an ACTIVE pay profile's id, from the pay profiles search) with payFromDate (YYYY-MM-DD), never one alone. A new isEligiblePayruns row needs both, as does one turning Payruns on for an employee with no pay, else the whole import is refused; ignored on claims-only rows, refused on archived ones. A different profile for an employee who already has pay is a new pay detail, not the import; a figure the profile leaves blank is set on the employee's pay detail, and payruns skip the employee until then. A preview's payFromDate (epoch ms) goes back as its UTC date. Needs the Employees Admin role. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "list_inventory_items",

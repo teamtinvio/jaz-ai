@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.18.0+de04d9502",
+  "contentVersion": "9.19.0+59659c290",
   "counts": {
     "tools": 562,
     "namespaces": 66,
@@ -3529,14 +3529,14 @@
     {
       "name": "preprocess_employees_file",
       "namespace": "employees",
-      "description": "Preview an uploaded employee sheet (CSV/XLSX) as parsed rows before import_employees. Provide fileUrl.",
+      "description": "Preview an uploaded employee sheet (CSV/XLSX) as parsed rows before import_employees. Provide fileUrl. Rows show payChange (NEW, PAY_FROM_MOVED, null), payProfileResourceId, payProfileName, payFromDate (epoch ms: import as YYYY-MM-DD, UTC).",
       "readOnly": true,
       "destructive": false
     },
     {
       "name": "import_employees",
       "namespace": "employees",
-      "description": "Bulk create/update/delete employees (max 100 rows per array). Rows validate first (422 row errors), then queue as a job: the result is the final job if done, else poll search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. A create row needs name and a claim profile or isEligiblePayruns. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Bulk create/update/delete employees (max 100 rows per array). Rows validate first (422 row errors), then queue as a job: the result is the final job if done, else poll search_background_jobs by jobId. If the result says it runs in the background, do not poll: its result arrives by itself. A create row needs name and a claim profile or isEligiblePayruns. Pay is payProfileResourceId (an ACTIVE pay profile's id, from the pay profiles search) with payFromDate (YYYY-MM-DD), never one alone. A new isEligiblePayruns row needs both, as does one turning Payruns on for an employee with no pay, else the whole import is refused; ignored on claims-only rows, refused on archived ones. A different profile for an employee who already has pay is a new pay detail, not the import; a figure the profile leaves blank is set on the employee's pay detail, and payruns skip the employee until then. A preview's payFromDate (epoch ms) goes back as its UTC date. Needs the Employees Admin role. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

@@ -281,7 +281,7 @@ Every `<id>` is a payment record ID (from an invoice or bill paymentRecords, or 
 | `bind-user <id> <userId>` | bind a login user to an offline employee (no user yet); relink or unlink via `update` |
 | `delete <id>` | only if settled (no outstanding balance) |
 | `preprocess <fileUrl>` | `--file-type` (CSV / XLS / XLSX): preview rows before import |
-| `import` | `--create` / `--update` / `--delete` (JSON arrays): async, returns jobId |
+| `import` | `--create` / `--update` / `--delete` (JSON arrays): async, returns jobId. A row may carry `payProfileResourceId` + `payFromDate` (`YYYY-MM-DD`); a new Payruns row, or one turning Payruns on for an employee with no pay, needs both; never send one alone. Needs the Employees Admin role (signed-in user or key) |
 
 EmploymentType: `FULL_TIME` · `PART_TIME` · `CONTRACTOR` · `INTERN` · `TEMPORARY` · `CONSULTANT`
 

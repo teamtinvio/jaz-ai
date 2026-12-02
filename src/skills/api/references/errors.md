@@ -979,6 +979,14 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Cause**: A `preprocess_employees_file` row has no Eligible For value ("Choose Claims, Payruns or Both in Eligible For") or an unknown one ("Use Claims, Payruns or Both, or leave it blank"). Blank is allowed on an existing employee only.
 **Fix**: Set the Eligible For column to Claims, Payruns or Both. If the file has no such column, download the template again. A JSON create row that ends with both flags off is refused whole with `EMPLOYEE_IMPORT_VALIDATION_FAILED`.
 
+### "EMPLOYEE_IMPORT_VALIDATION_FAILED" pay lines (422)
+**Cause**: One line per refused row, `row <n> [Pay Profile|Pay From]: <message>`, and nothing is saved: a new Payruns row (or one turning Payruns on for an employee with no pay) without pay; only one of `payProfileResourceId` / `payFromDate`; an unknown or `INACTIVE` profile; an employee who already has pay given another profile ("already has pay set up; change the profile with New Pay on the Pay tab"); a moved first day at or before the previous pay's, or after an ended pay's last day; pay on an archived employee.
+**Fix**: A new Payruns row, or one turning Payruns on for an employee with no pay, needs both fields (profile from `search_pay_profiles`, ACTIVE; day as `YYYY-MM-DD`). Any other row gives both or leaves both out, never one alone. Another profile for an employee with pay goes through `create_employee_pay_detail`, not the import. Clio refuses only a `payFromDate` that is not a real `YYYY-MM-DD` day before sending; the platform names every other refused row. After the job, `<name> was saved, but their pay wasn't (<reason>)` fails that row only: set the pay on their Pay tab or with `create_employee_pay_detail`.
+
+### "NOT_HAVE_ENOUGH_PERMISSION" on an employee write (403)
+**Cause**: Employee writes (create, update, delete, bind user, import, preview import) need the Employees Admin role in the Employees module, for the signed-in user or the API key in use; a Claims Manager is refused. Get and search are unchanged.
+**Fix**: An organization admin grants the Employees Admin role (or a key that has it is used). Retrying as the same user or key fails again.
+
 ### "DUPLICATE_REPORT_TEMPLATE_EXISTS" (422)
 **Cause**: A report template of the same report type already has this name. Names are unique per report type, ignoring case and treating space and `_` alike ("My P&L" and "my_p&l" collide); the same name on another report type is fine.
 **Fix**: Pick another name, or update the existing template. The Clio tools refuse this before sending and name the existing template's resourceId.

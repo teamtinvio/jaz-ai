@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.19.0] - 2026-12-03
+
+**An employee import can set up each employee's pay.**
+
+- Import rows take a pay profile and the day pay starts from (Payruns). A new Payruns employee, or one switched to Payruns with no pay yet, needs both; any other row may leave both out, never one alone.
+- The import preview shows each row's pay change (new, a moved start day, or none), the pay profile and the start day.
+- A start day that is not a real date is refused before anything is sent, naming the row. Every other refused row comes back from Jaz with its row and column, and nothing is saved.
+- An employee who already has pay keeps it: a different profile is set up as new pay on the employee's Pay tab, not through the import. When an import saves an employee but not their pay, Clio says so and where to set it.
+- Adding, changing, removing or importing employees needs the Employees Admin role, for the signed-in user or the API key. Clio says so when it is missing.
+
 ## [9.18.0] - 2026-12-02
 
 **Claims use Jaz's new claim statuses, and claims can email the employee when they are approved.**
