@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.17.0] - 2026-12-02
+
+**The ChatGPT app gets the company's setup: items and inventory, the chart of accounts, tags, custom fields, tracking categories, transaction groups, currencies and tax profiles.**
+
+- In ChatGPT, Jaz can now list, add, change and remove items, catalogs, tags, custom fields, tracking categories and transaction groups, read inventory balances and purchased items, manage ledger accounts and mark deposit accounts, add currencies and set their exchange rates, and read, add and change tax profiles, as it already can in Claude.
+- It can also read tax return filings, keep the company's bookmarks, move transactions between transaction groups, and give you a link to any screen or record in the Jaz app.
+- That is 68 more actions, each its own tool. ChatGPT offers each one once OpenAI's review of it passes.
+- Deleting a custom field still waits for your yes: the assistant asks one plain question and acts only after you answer.
+- No change for Claude users, and no change to the actions ChatGPT already had.
+
 ## [9.16.7] - 2026-12-02
 
 Clio finds a contact's cash entries in the cash ledger by contact name, tries a name's most distinctive word when the full name finds nothing, and points a wrong cash entry id at the right read. A journal search that asks for cash-in, cash-out or transfer entries (in `type`, a raw `templateType`, or inside `and` / `or`) no longer reads as "none": a part that asks only for them is dropped with a note, and a search that asks only for them is refused with the cashflow search to run (type, dates, contact name and reference carried over; `clio cashflow search` on the CLI). `search_journals` no longer has a `templateType` param. The cash-entries policy line now says direct cash entries are found only in the cashflow ledger, for a name's entries, payments or spend.
