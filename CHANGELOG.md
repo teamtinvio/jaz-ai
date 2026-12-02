@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.17.1] - 2026-12-02
+
+Clio can now say who created or changed records. When search results do not carry a detail it needs, it checks the export columns (Created By, Updated By, Created On, Updated On) before saying it cannot answer, and it reads manual journals as well as invoices, bills, credit notes and cash entries. It also knows the organisation's time zone from its country, including on the day the clocks change, so "today" starts at local midnight, not UTC midnight. A refused export no longer sends Clio to the tax profile search.
+
 ## [9.17.0] - 2026-12-02
 
 **The ChatGPT app gets the company's setup: items and inventory, the chart of accounts, tags, custom fields, tracking categories, transaction groups, currencies and tax profiles.**

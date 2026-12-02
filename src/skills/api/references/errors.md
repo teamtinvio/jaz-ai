@@ -1043,6 +1043,8 @@ The `repair` field is OMITTED entirely when no high-confidence pattern matches. 
 
 Non-API errors (validation, schema, network) do NOT carry a repair suggestion: pattern-matching free-text is too brittle. The existing `hint` field covers those cases.
 
+Every pattern reads the error message with any list of allowed values (`must be one of [...]`) taken out: such a list names every value whatever was wrong, so an export refusal listing `TAX_PROFILE` among its record types does not read as a tax-profile mismatch.
+
 ### Recommended agent consumption
 
 ```

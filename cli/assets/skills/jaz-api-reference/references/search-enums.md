@@ -520,6 +520,8 @@ Available on: journals only (not `createdBy`; journals use `creator`).
 | `creator.lastName` | StringExpression |
 | `creator.resourceId` | StringExpression |
 
+These filter by who created a record; no search result carries it. To read who created or changed records, preview the export with the Created By / Updated By columns (`get_export_columns`, then `preview_export_records` with a `filter` on `createdAt` or `updatedAt` as full timestamps at the organisation's offset, e.g. `{"createdAt":{"gte":"2026-12-02T00:00:00+08:00"}}`; a bare date starts at UTC midnight). The `CASHFLOW_TRANSACTION` export holds invoices, bills, credit notes and cash entries but no manual journals: read those from the `JOURNAL` export with `type` `{"eq":"JOURNAL_MANUAL"}`.
+
 ---
 
 ## Response Field Mapping
