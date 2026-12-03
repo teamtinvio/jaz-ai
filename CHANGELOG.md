@@ -1,5 +1,17 @@
 # Changelog
 
+## [9.20.0] - 2026-12-03
+
+**Payruns follow Jaz's new approval flow: a run is approved, then finalized.**
+
+- A payrun goes from draft to approved (Processed, locked) to finalized (its journal posted). New: approve one run or several (`clio payruns approve`, `clio payruns bulk-approve`). Only an approved run can be finalized.
+- A payrun can be created with only its currency. The reference, name, pay frequency, period and payment date can follow; approving needs them all.
+- The posting rule is chosen when a run is finalized, not on the run or the pay profile. Leaving it out uses the organization's default rule.
+- Before posting, Clio shows the journal (each account and amount, its date and posting rule) and asks again, then posts with that same rule and date, so a default rule changed in the meantime cannot change it. Approving and posting each wait for your yes. `clio payruns preview-journal` prints the lines, date and rule to pass to `finalize`.
+- Checking a draft lists everything that would stop it being approved and posted.
+- Unposting takes a finalized run back to approved. Only an approved run can be voided, and Clio leaves voiding to the web app. A draft or void run can be deleted.
+- Recording payouts: if an answer from Jaz is lost, Clio names the key to send again with and says to check the payouts first, so a payout is not recorded twice. The same goes for creating a payrun.
+
 ## [9.19.0] - 2026-12-03
 
 **An employee import can set up each employee's pay.**

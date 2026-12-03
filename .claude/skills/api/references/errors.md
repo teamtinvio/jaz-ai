@@ -956,8 +956,8 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Fix**: Set `isEligiblePayruns: true`, or give a claim profile for Claims.
 
 ### "EMPLOYEE_PAYRUNS_ELIGIBILITY_LOCKED" (422)
-**Cause**: `update_employee` turned Eligible for Payruns off while the employee is in a draft payrun ("The employee is in 1 draft payrun. Remove them from it before turning off Eligible for Payruns.").
-**Fix**: Remove the employee from the draft payrun (`remove_payrun_employees`), then retry. Relay the message as is.
+**Cause**: `update_employee` turned Eligible for Payruns off while the employee is in a draft or approved (PROCESSED) payrun; the message names the runs.
+**Fix**: Remove the employee from a draft run (`remove_payrun_employees`), then retry; an approved run is locked: if that payroll is not going ahead, the person voids it in the web app (the agent never voids a payrun) and the others are paid in a new run; never finalize a run only to free the employee, since finalizing posts its journal. Relay the message as is.
 
 ### "EMPLOYEE_CLAIMS_ELIGIBILITY_LOCKED" (422)
 **Cause**: `update_employee` turned Eligible for Claims off while a claim awaits approval or posting, or a claims balance is left (owed, or an advance not yet claimed). The message names everything open ("The employee is still owed SGD 45.00 in claims. Record a payout for the balance before turning off Eligible for Claims.").
@@ -974,6 +974,34 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 ### "PAYRUN_EMPLOYEE_NOT_ELIGIBLE" (422)
 **Cause**: `add_payrun_employees` named an employee who is not eligible for payruns ("Raj Kumar is not eligible for payruns"). Fill and create-with-populate skip such employees silently.
 **Fix**: Pick the employee with `search_employees` `isEligiblePayruns` true, or turn Eligible for Payruns on with `update_employee` (ask the user first).
+
+### "PAYRUN_NOT_PROCESSED" (422, or a `validate_payrun` error)
+**Cause**: The step takes an approved (PROCESSED) run: `finalize_payrun` on a DRAFT or VOID run, `void_payrun` on a FINALIZED one (unpost it first; a VOID run comes back unchanged). `validate_payrun` and `preview_payrun_journal` on such a run list it first, then every other problem (on a DRAFT: missing fields, no payslips, payslips with no lines).
+**Fix**: Read the run's status (`get_payrun`). DRAFT: fix what the check lists, then approve it (`approve_payrun`, after a yes). FINALIZED, to void: unpost it first (`unpost_payrun`). VOID: it cannot be checked or approved; create a new run if one is still needed.
+
+### "PAYRUN_NOT_DRAFT" / "PAYRUN_NOT_VOID" (422)
+**Cause**: `PAYRUN_NOT_DRAFT`: a change only a DRAFT takes (a header field, payslips, approve, delete) sent to a PROCESSED, FINALIZED or VOID run. A PROCESSED or FINALIZED run takes only its payslip template and attachments. `PAYRUN_NOT_VOID`: `voidReason` sent to a run that is not VOID.
+**Fix**: Read the run's status (`get_payrun`). An approve: a FINALIZED run is already approved and posted (nothing to do); a VOID run cannot be approved (a new run if one is still needed). A delete: void it first (a FINALIZED run is unposted, then voided). Anything else on a posted run: unpost, void, then a new run. Leave `voidReason` out unless the run is VOID.
+
+### "PAYRUN_VOID_NEVER_POSTED" (422)
+**Cause**: `void_payrun` on a DRAFT.
+**Fix**: Delete it instead (`delete_payrun`).
+
+### "PAYRUN_FREQUENCY_CANNOT_CHANGE" (422)
+**Cause**: `update_payrun` sent `payFrequency` to a run that already has one: it is set once.
+**Fix**: Create a new run with the other frequency.
+
+### "PAYRUN_POSTING_RULE_MISSING" (422)
+**Cause**: `finalize_payrun` with no `payrunPostingRuleResourceId` in an organization with no payrun posting rule (its first rule is always the default, which cannot be unset or deleted).
+**Fix**: Create one with the person (`create_payrun_posting_rule`), then finalize again.
+
+### "PAYRUN_NAME_REQUIRED" / "PAYRUN_FREQUENCY_REQUIRED" / "PAYRUN_DATE_REQUIRED" (422)
+**Cause**: `approve_payrun` (or filling, for the frequency) on a run missing its name, pay frequency, period dates or payment date. A run is created with only `currencyCode`; approving also needs a `reference`.
+**Fix**: Set the field with `update_payrun`, then approve again.
+
+### "PAYRUN_IDEMPOTENCY_KEY_IN_USE" (422)
+**Cause**: The `idempotencyKey` was used by a create that asked for a different run.
+**Fix**: For the run that key made, send that create again unchanged with the key: it returns that run. For a new run, send a new key or leave it out (one is made).
 
 ### "EMPLOYEE_IMPORT_ELIGIBILITY_REQUIRED" / "EMPLOYEE_IMPORT_ELIGIBILITY_INVALID" (preprocess row error)
 **Cause**: A `preprocess_employees_file` row has no Eligible For value ("Choose Claims, Payruns or Both in Eligible For") or an unknown one ("Use Claims, Payruns or Both, or leave it blank"). Blank is allowed on an existing employee only.

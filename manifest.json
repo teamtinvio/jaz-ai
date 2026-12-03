@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.19.0",
+  "version": "9.20.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1296,7 +1296,7 @@
     },
     {
       "name": "get_payrun_posting_rule",
-      "description": "Get one payrun posting rule with its net pay account and inUse (so it cannot be deleted). Not a claim posting rule."
+      "description": "Get one payrun posting rule with its net pay account and whether it is the default. Not a claim posting rule."
     },
     {
       "name": "create_payrun_posting_rule",
@@ -1308,19 +1308,19 @@
     },
     {
       "name": "delete_payrun_posting_rule",
-      "description": "Delete a payrun posting rule. The default, and one whose record shows inUse true, are refused: make another the default first. Not a claim posting rule (delete_posting_rule). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete a payrun posting rule. The default is refused: make another the default first. Runs posted with it keep their journals. Not a claim posting rule (delete_posting_rule). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_pay_profiles",
-      "description": "Search pay profiles (shared pay templates: frequency, currency, posting rule, lines), active or not. No query: use the filters."
+      "description": "Search pay profiles (shared pay templates: frequency, currency, lines), active or not. No query: use the filters."
     },
     {
       "name": "get_pay_profile",
-      "description": "Get one pay profile with its pay type lines, posting rule and inUse (so it cannot be deleted)."
+      "description": "Get one pay profile with its pay type lines and inUse (so it cannot be deleted)."
     },
     {
       "name": "create_pay_profile",
-      "description": "Create a pay profile: a pay template shared by employees. A payrun takes the employees whose profile has its frequency and currency.\n- A line with no amount means the figure is set per employee on their pay detail (a base salary, say).\n- No payrunPostingRuleResourceId means the organization's default rule.\n- prorationType: WORKING_DAYS needs workWeek; FIXED_DAYS (MONTHLY only) needs workWeek and daysPerMonth. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a pay profile: a pay template shared by employees. A payrun takes the employees whose profile has its frequency and currency.\n- A line with no amount means the figure is set per employee on their pay detail (a base salary, say).\n- prorationType: WORKING_DAYS needs workWeek; FIXED_DAYS (MONTHLY only) needs workWeek and daysPerMonth. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_pay_profile",
@@ -1356,19 +1356,19 @@
     },
     {
       "name": "create_payrun",
-      "description": "Create a DRAFT payrun: a run for one period, pay frequency and currency, with a payslip per employee. Those three and the type cannot change later.\n- REGULAR is the run for a period; OFF_CYCLE is an extra one (bonus, correction). Several drafts per period are fine; only one REGULAR run per frequency, currency and period can be finalized (finalize_payrun, after validate_payrun).\n- populate true fills it from pay profiles now; skipped in the result lists who was left out; else it starts empty. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a DRAFT payrun: a run for one period, pay frequency and currency, with a payslip per employee. Type, currency and a frequency once set cannot change.\n- Flow: create, fill, approve_payrun (PROCESSED, locked), validate_payrun and preview_payrun_journal, finalize_payrun (posts the journal).\n- Only currencyCode is needed now, but approving also needs a reference (get_next_reference PAYRUN), so give it here; filling needs the frequency and period, approving every field (update_payrun adds them).\n- REGULAR is the run for a period; OFF_CYCLE is an extra one (bonus, correction). Several REGULAR drafts may share a period; only one can be approved.\n- populate true fills it from pay profiles now; skipped in the result lists who was left out; else it starts empty. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_payrun",
-      "description": "Edit a DRAFT payrun's header. Partial; a clear flag true empties that field. A finalized run takes only its payslip template, sent alone; generate_payslips remakes the PDFs. Any other change, or any to a void run, is refused (PAYRUN_NOT_DRAFT): unpost_payrun first. Changing the period leaves existing payslips as they are: refresh_payslips rebuilds them for it. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Edit a DRAFT payrun's header. Partial; a clear flag true empties that field.\n- A new period rebuilds the payslips in the same call. One it could not (no pay in the new period, say) keeps its old amounts and is listed first in payslipsNotRefreshed: name each employee and the reason.\n- PROCESSED or FINALIZED: payslip template and attachments only (generate_payslips remakes a FINALIZED run's PDFs). Name, notes, reference, dates and all else are refused (PAYRUN_NOT_DRAFT): never send them; say so (the fix is a new run once this one is voided in the web app; a FINALIZED one is unposted first).\n- VOID: voidReason alone. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_payrun",
-      "description": "Delete a new DRAFT payrun and its payslips. A finalized run is refused (PAYRUN_NOT_DRAFT), so is one finalized then unposted (PAYRUN_ALREADY_POSTED): void_payrun it. A finalized run: unpost_payrun then edit. Several: bulk_delete_payruns. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete a DRAFT or VOID payrun and its payslips. A PROCESSED run is refused (PAYRUN_NOT_DRAFT): void it first; a FINALIZED one is unposted, then voided. Several: bulk_delete_payruns. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_delete_payruns",
-      "description": "Delete several new DRAFT payruns, each on its own (ASYNC): one that cannot go (finalized, posted before: void_payrun, not found) fails in errorDetails, the rest are deleted. A run listed twice is refused (PAYRUN_DUPLICATE). If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete several DRAFT or VOID payruns, each on its own (ASYNC): one that cannot go (PROCESSED or FINALIZED, not found) fails in errorDetails, the rest are deleted. A run listed twice is refused (PAYRUN_DUPLICATE). If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "add_payrun_employees",
@@ -1411,28 +1411,36 @@
       "description": "Make the payslip PDFs of a FINALIZED payrun again (ASYNC), for payslips named or all: one that failed, or after a template change. finalize_payrun makes them once itself. A new link replaces the old in generatedDocuments (get_payslip). If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
+      "name": "approve_payrun",
+      "description": "Approve ONE DRAFT payrun (several: bulk_approve_payruns): it becomes PROCESSED, locked but for payslip template and attachments, ready for validate_payrun, preview_payrun_journal and finalize_payrun. Refused with the first problem's code: a missing name, reference, frequency or date; no payslips, or one with no lines or negative net pay; an employee with no pay in the period; another approved REGULAR run for the period. A PROCESSED run comes back unchanged. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+    },
+    {
+      "name": "bulk_approve_payruns",
+      "description": "Approve several DRAFT payruns, each on its own as approve_payrun does (ASYNC): one refused fails in errorDetails with its code, the rest are approved; a PROCESSED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+    },
+    {
       "name": "validate_payrun",
-      "description": "Check a DRAFT payrun as finalize_payrun would, listing every problem at once; writes nothing. valid true: finalize would go ahead. errors (absent when none): each has a code (PAYSLIP_NO_LINES, PAYRUN_NET_PAY_NEGATIVE, PAYRUN_PERIOD_LOCKED), a message and what it is about."
+      "description": "Check a payrun as finalize_payrun would, listing every problem at once; writes nothing. What is stopping a run: on a DRAFT, PAYRUN_NOT_PROCESSED first, then every other blocker, which are fixed before approve_payrun. valid true: finalize would go ahead. errors (absent when none): each has a code (PAYRUN_PERIOD_LOCKED, PAYRUN_POSTING_RULE_MISSING...), a message and what it is about."
     },
     {
       "name": "preview_payrun_journal",
-      "description": "Preview the journal finalize_payrun would post for a DRAFT payrun, with validate_payrun's errors; writes nothing. Debits first, one net pay credit last: totals must match and valid be true."
+      "description": "Preview the journal finalize_payrun would post for a PROCESSED payrun, with validate_payrun's errors; writes nothing. Answers the posting rule and journal date it used (payrunPostingRule: the one sent, else the default; valueDate), which the finalize sends, and the lines, debits first, one net pay credit last: totals must match and valid be true."
     },
     {
       "name": "finalize_payrun",
-      "description": "Finalize ONE DRAFT payrun (several: bulk_finalize_payruns): posts ONE balanced journal and makes the payslip PDFs. A ledger write: validate_payrun and preview_payrun_journal first. Blocked by a payslip with no lines, negative net pay, a journal date on or before the lock date, or another finalized REGULAR run for its frequency, currency and period. A FINALIZED run comes back unchanged. A mistake: unpost_payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Finalize ONE PROCESSED payrun (several: bulk_finalize_payruns): posts ONE balanced journal with the posting rule given, else the organization's default, and makes the payslip PDFs. A DRAFT is refused (PAYRUN_NOT_PROCESSED): approve_payrun first. A ledger write: preview_payrun_journal first and show its lines, then send the rule and journal date it answered with (payrunPostingRule, valueDate as YYYY-MM-DD). Blocked by a journal date on or before the lock date or no rule (PAYRUN_POSTING_RULE_MISSING). A FINALIZED run comes back unchanged. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_finalize_payruns",
-      "description": "Finalize several DRAFT payruns, each as finalize_payrun does and on its own (ASYNC): one that cannot go fails in errorDetails, the rest are finalized (PARTIAL_SUCCESS). A run listed twice is refused (PAYRUN_DUPLICATE). Validate each first. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Finalize several PROCESSED payruns, each as finalize_payrun does and on its own (ASYNC): one that cannot go (a DRAFT: PAYRUN_NOT_PROCESSED) fails in errorDetails, the rest are finalized (PARTIAL_SUCCESS). A run listed twice is refused (PAYRUN_DUPLICATE). Preview each first; send each the rule and journal date its preview answered with. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "unpost_payrun",
-      "description": "Unpost a FINALIZED payrun to correct it: its journal is voided and it goes back to DRAFT; finalize_payrun again posts a new one. Refused while a payout is live (PAYRUN_PAYOUT_LINKED: void_payrun_payout first) and into a locked period. Wrong amount, not paid: unpost, fix, finalize. Employee got too much: deduct in a later run; too little: an off-cycle run. Cancel for good: void_payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Unpost a FINALIZED payrun: its journal is voided and it goes back to PROCESSED, still locked; finalize_payrun posts it again (another posting rule or journal date). Refused while a payout is live (PAYRUN_PAYOUT_LINKED: void_payrun_payout first) and into a locked period. A figure keyed wrong, paid or not, is corrected through the run: unpost, void, then a new run; never a top-up run. Employee really got too much: deduct in a later run. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "void_payrun",
-      "description": "Void a payrun for good, with a reason: a FINALIZED run's journal is voided and its period is free for a new REGULAR run. Same refusals as unpost_payrun (live payouts, locked period). A draft never posted is refused (PAYRUN_VOID_NEVER_POSTED): delete_payrun it. A run unposted earlier cannot be deleted: void it. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Void a PROCESSED payrun for good, with a reason: its period is free for a new REGULAR run, and a VOID run can be deleted. A FINALIZED run is refused (PAYRUN_NOT_PROCESSED): unpost_payrun first. A DRAFT is refused (PAYRUN_VOID_NEVER_POSTED): delete_payrun it. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "preview_payrun_payouts",
@@ -1444,7 +1452,7 @@
     },
     {
       "name": "void_payrun_payout",
-      "description": "Void one recorded payrun payout, with a reason: the payslip owes that amount again. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun or void_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Void one recorded payrun payout, with a reason: the payslip owes that amount again. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_loans",
@@ -1900,7 +1908,7 @@
     },
     {
       "name": "update_employee",
-      "description": "Update an employee (omitted or null = no change). Clear only via clearFields (userResourceId = unlink). Turning an eligibility off while in use is refused, saying what to settle first. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update an employee (omitted or null = no change). Clear only via clearFields (userResourceId = unlink). Turning an eligibility off while in use is refused, saying what to settle first: Payruns while in a DRAFT or PROCESSED payrun (EMPLOYEE_PAYRUNS_ELIGIBILITY_LOCKED). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_employees",
@@ -1916,7 +1924,7 @@
     },
     {
       "name": "delete_employee",
-      "description": "Delete an employee (must be settled). Prefer update_employee active=false (reversible). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete an employee (must be settled; a payslip in a PROCESSED payrun refuses it, naming the run). Prefer update_employee active=false (reversible). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bind_employee_user",

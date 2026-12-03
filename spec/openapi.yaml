@@ -1895,6 +1895,22 @@
       ],
       "type": "object"
     },
+    "BulkApprovePayrunsRequest": {
+      "properties": {
+        "resourceIds": {
+          "description": "Resource IDs of the DRAFT payruns to approve, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "type": "object"
+    },
     "BulkApproveRequest": {
       "properties": {
         "resourceIds": {
@@ -2142,7 +2158,7 @@
           "type": "string"
         },
         "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule to post this payrun's journal with, ahead of the payrun's own rule, its payslips' pay profiles' rule and the organization's default. Finalizing saves it as the payrun's posting rule. Omitted means that order.",
+          "description": "Resource ID of the payrun posting rule to post this payrun's journal with. Omitted means the organization's default rule. Finalizing saves the rule it used on the payrun, as the rule the payrun was posted with.",
           "type": "string"
         },
         "payrunResourceId": {
@@ -11324,10 +11340,6 @@
           },
           "type": "array"
         },
-        "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule the profile's payruns use. Omitted means the organization's default rule.",
-          "type": "string"
-        },
         "prorationType": {
           "description": "How populating a payrun counts days when it pro-rates a line: CALENDAR_DAYS (every day, out of the period's calendar days), WORKING_DAYS (the days of the work week, out of the period's working days) or FIXED_DAYS (the days of the work week, out of daysPerMonth; MONTHLY profiles only). Omitted means CALENDAR_DAYS.",
           "enum": [
@@ -11501,7 +11513,7 @@
         "journalReferenceTemplate": {
           "description": "The journal reference, up to 255 characters (PAYRUN_POSTING_RULE_REFERENCE_TOO_LONG), with the tokens {payrunName}, {payrunReference} (the payrun's reference, else its name), {period}, {periodStart}, {periodEnd} and {paymentDate}; any other token is refused (PAYRUN_POSTING_RULE_TEMPLATE_UNKNOWN_TOKEN). Omitted or blank means \"PAYRUN-{period}-{payrunName}\".",
           "example": "PAYRUN-{period}-{payrunName}",
-          "maxLength": 500,
+          "maxLength": 255,
           "type": "string"
         },
         "lineDescriptionTemplate": {
@@ -11556,7 +11568,7 @@
           "type": "array"
         },
         "idempotencyKey": {
-          "description": "Key that makes the create safe to retry, up to 255 characters: a create repeated with the same key returns the payrun already created and does not populate it again. The repeat must ask for the same payrun (name, type, frequency, period, payment date, and currency, and the reference and posting rule when given); any other create with a key already used is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE.",
+          "description": "Key that makes the create safe to retry, up to 255 characters: a create repeated with the same key returns the payrun already created and does not populate it again. The repeat must ask for the same payrun (name, type, frequency, period, payment date, and currency, and the reference when given); any other create with a key already used is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE. With saveAsDraft false, a key whose payrun is still a DRAFT is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE too: that draft was created without approving.",
           "example": "payrun-2026-09-sgd",
           "maxLength": 255,
           "type": "string"
@@ -11567,13 +11579,13 @@
           "type": "string"
         },
         "name": {
-          "description": "Display name of the payrun, up to 255 characters.",
+          "description": "Display name of the payrun, up to 255 characters. A DRAFT may leave it out or empty; Approve Payrun needs it (PAYRUN_NAME_REQUIRED).",
           "example": "September 2026 Salaries",
           "maxLength": 255,
           "type": "string"
         },
         "payFrequency": {
-          "description": "Pay frequency of the payrun. Only employees whose pay profile has this frequency join it.",
+          "description": "Pay frequency of the payrun. Only employees whose pay profile has this frequency join it. A DRAFT may leave it out and take it later through Update Payrun; populating and approving need it (PAYRUN_FREQUENCY_REQUIRED).",
           "enum": [
             "WEEKLY",
             "FORTNIGHTLY",
@@ -11583,16 +11595,12 @@
           "type": "string"
         },
         "paymentDate": {
-          "description": "Payment date, in YYYY-MM-DD format (organization timezone). It is the default date of the payrun's journal.",
+          "description": "Payment date, in YYYY-MM-DD format (organization timezone). It is the default date of the payrun's journal. A DRAFT may leave it out; approving needs it (PAYRUN_DATE_REQUIRED).",
           "example": "2026-09-30",
           "type": "string"
         },
-        "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule used when the payrun is finalized. Omitted means the rule its payslips' pay profiles use.",
-          "type": "string"
-        },
         "payrunType": {
-          "description": "Kind of payrun: REGULAR (the run for a pay frequency, currency and period) or OFF_CYCLE (an extra run beside it, such as a bonus or a correction to a locked period). Several REGULAR drafts may share a frequency, currency and period, but only one of them can be finalized. Omitted means REGULAR.",
+          "description": "Kind of payrun: REGULAR (the run for a pay frequency, currency and period) or OFF_CYCLE (an extra run beside it, such as a bonus or a correction to a locked period). Several REGULAR drafts may share a frequency, currency and period, but only one of them can be approved. Omitted means REGULAR.",
           "enum": [
             "REGULAR",
             "OFF_CYCLE"
@@ -11600,12 +11608,12 @@
           "type": "string"
         },
         "periodEndDate": {
-          "description": "Last day of the period the payrun pays for, in YYYY-MM-DD format (organization timezone). On or after periodStartDate.",
+          "description": "Last day of the period the payrun pays for, in YYYY-MM-DD format (organization timezone). On or after periodStartDate. A DRAFT may leave it out; populating and approving need it (PAYRUN_DATE_REQUIRED).",
           "example": "2026-09-30",
           "type": "string"
         },
         "periodStartDate": {
-          "description": "First day of the period the payrun pays for, in YYYY-MM-DD format (organization timezone).",
+          "description": "First day of the period the payrun pays for, in YYYY-MM-DD format (organization timezone). A DRAFT may leave it out; populating and approving need it (PAYRUN_DATE_REQUIRED).",
           "example": "2026-09-01",
           "type": "string"
         },
@@ -11619,18 +11627,17 @@
           "maxLength": 255,
           "type": "string"
         },
+        "saveAsDraft": {
+          "description": "When false, the new payrun is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. Send populate true with it: a payrun without payslips is refused. Omitted or true means the payrun is created as a DRAFT.",
+          "type": "boolean"
+        },
         "templateResourceId": {
           "description": "Resource ID of the payslip PDF template. Omitted means the organization's default payslip template.",
           "type": "string"
         }
       },
       "required": [
-        "currencyCode",
-        "name",
-        "payFrequency",
-        "paymentDate",
-        "periodEndDate",
-        "periodStartDate"
+        "currencyCode"
       ],
       "type": "object"
     },
@@ -17267,7 +17274,7 @@
           "type": "string"
         },
         "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule to post the journal with, ahead of the payrun's own rule, its payslips' pay profiles' rule and the organization's default. Finalizing saves it as the payrun's posting rule. Omitted means that order.",
+          "description": "Resource ID of the payrun posting rule to post the journal with. Omitted means the organization's default rule. Finalizing saves the rule it used on the payrun, as the rule the payrun was posted with.",
           "type": "string"
         }
       },
@@ -22530,14 +22537,6 @@
           ],
           "description": "Filter by pay frequency, for example MONTHLY."
         },
-        "payrunPostingRuleResourceId": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/StringExpression"
-            }
-          ],
-          "description": "Filter by payrun posting rule resource ID."
-        },
         "resourceId": {
           "allOf": [
             {
@@ -23236,7 +23235,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by payrun posting rule resource ID."
+          "description": "Filter by the resource ID of the posting rule the payrun was last posted with."
         },
         "payrunType": {
           "allOf": [
@@ -23284,7 +23283,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by status: DRAFT, FINALIZED or VOID."
+          "description": "Filter by status: DRAFT, PROCESSED, FINALIZED or VOID."
         },
         "totalNetPayAmount": {
           "allOf": [
@@ -23647,7 +23646,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by the payrun's status: DRAFT, FINALIZED or VOID."
+          "description": "Filter by the payrun's status: DRAFT, PROCESSED, FINALIZED or VOID."
         }
       },
       "type": "object"
@@ -41388,10 +41387,6 @@
           "description": "When true, clears the profile's description.",
           "type": "boolean"
         },
-        "clearPayrunPostingRuleResourceId": {
-          "description": "When true, puts the profile back on the organization's default posting rule.",
-          "type": "boolean"
-        },
         "currencyCode": {
           "description": "Currency of the profile's payruns (ISO 4217). Null means no change.",
           "type": "string"
@@ -41429,10 +41424,6 @@
           },
           "type": "array"
         },
-        "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule the profile's payruns use. Null means no change.",
-          "type": "string"
-        },
         "prorationType": {
           "description": "How populating counts days when it pro-rates a line. A move to WORKING_DAYS or FIXED_DAYS must bring the settings that type needs unless the profile has them. Null means no change.",
           "enum": [
@@ -41467,7 +41458,7 @@
           "type": "string"
         },
         "category": {
-          "description": "New category, as on create. A category change must set the account the new category posts to and clear the one it no longer uses, in the same edit; a pay type on a draft or finalized payrun's lines can't change category (PAY_TYPE_IN_USE). Null means no change.",
+          "description": "New category, as on create. A category change must set the account the new category posts to and clear the one it no longer uses, in the same edit; a pay type on a draft, processed, or finalized payrun's lines can't change category (PAY_TYPE_IN_USE). Null means no change.",
           "enum": [
             "EARNING",
             "OVERTIME",
@@ -41557,7 +41548,7 @@
         },
         "journalReferenceTemplate": {
           "description": "The journal reference, up to 255 characters, with the tokens of Create Payrun Posting Rule; any other token is refused (PAYRUN_POSTING_RULE_TEMPLATE_UNKNOWN_TOKEN). Blank goes back to the default; null means no change.",
-          "maxLength": 500,
+          "maxLength": 255,
           "type": "string"
         },
         "lineDescriptionTemplate": {
@@ -41597,10 +41588,6 @@
           "description": "When true, clears the internal notes.",
           "type": "boolean"
         },
-        "clearPayrunPostingRuleResourceId": {
-          "description": "When true, puts the payrun back on the rule its payslips' pay profiles use.",
-          "type": "boolean"
-        },
         "clearReference": {
           "description": "When true, clears the payrun's reference.",
           "type": "boolean"
@@ -41626,13 +41613,19 @@
           "maxLength": 255,
           "type": "string"
         },
+        "payFrequency": {
+          "description": "Pay frequency for a DRAFT payrun created without one. A payrun that has one keeps it: the same value is no change, and another is refused with PAYRUN_FREQUENCY_CANNOT_CHANGE. Null means no change.",
+          "enum": [
+            "WEEKLY",
+            "FORTNIGHTLY",
+            "SEMI_MONTHLY",
+            "MONTHLY"
+          ],
+          "type": "string"
+        },
         "paymentDate": {
           "description": "Payment date, in YYYY-MM-DD format (organization timezone). Null means no change.",
           "example": "2026-09-30",
-          "type": "string"
-        },
-        "payrunPostingRuleResourceId": {
-          "description": "Resource ID of the payrun posting rule used when the payrun is finalized. Null means no change.",
           "type": "string"
         },
         "periodEndDate": {
@@ -41650,8 +41643,18 @@
           "maxLength": 255,
           "type": "string"
         },
+        "saveAsDraft": {
+          "description": "When false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. A PROCESSED payrun is returned as it is. Omitted or true means the update alone.",
+          "type": "boolean"
+        },
         "templateResourceId": {
-          "description": "Resource ID of the payslip PDF template. A finalized payrun takes it when it is the only change sent; its payslips keep their PDFs until Generate Payslips makes them again. Null means no change.",
+          "description": "Resource ID of the payslip PDF template. A PROCESSED or FINALIZED payrun takes it when it is sent alone or with attachment changes only: a FINALIZED payrun's payslips keep their PDFs until Generate Payslips makes them again with it, and a PROCESSED payrun's PDFs are made with it when it is finalized. Null means no change.",
+          "type": "string"
+        },
+        "voidReason": {
+          "description": "A VOID payrun's void reason, sent alone, replaces it: not blank, up to 500 characters (PAYRUN_VOID_REASON_REQUIRED, PAYRUN_VOID_REASON_TOO_LONG). Refused on a payrun that isn't VOID (PAYRUN_NOT_VOID), and with any other change to a VOID payrun (PAYRUN_NOT_DRAFT). Null means no change.",
+          "example": "Duplicate of ",
+          "maxLength": 500,
           "type": "string"
         }
       },
@@ -82704,7 +82707,7 @@
         ]
       },
       "get": {
-        "description": "Get a pay profile by its resource ID, with its lines, posting rule, and whether it is in use. Returns PAY_PROFILE_NOT_FOUND when it is not the organization's.",
+        "description": "Get a pay profile by its resource ID, with its lines and whether it is in use. Returns PAY_PROFILE_NOT_FOUND when it is not the organization's.",
         "operationId": "get-pay-profile",
         "parameters": [
           {
@@ -82984,7 +82987,7 @@
     },
     "/api/v1/pay-types/{resourceId}": {
       "delete": {
-        "description": "Delete a pay type. A pay type that a pay profile, an employee pay detail, or a draft or finalized payrun's payslip uses is refused with PAY_TYPE_IN_USE; set its status to INACTIVE instead.",
+        "description": "Delete a pay type. A pay type that a pay profile, an employee pay detail, or a draft, processed, or finalized payrun's payslip uses is refused with PAY_TYPE_IN_USE; set its status to INACTIVE instead.",
         "operationId": "delete-pay-type",
         "parameters": [
           {
@@ -83107,7 +83110,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update a pay type. Omitted fields keep their values, and the clear flags empty an optional field. A pay type on a draft or finalized payrun's lines can't change category (PAY_TYPE_IN_USE).",
+        "description": "Update a pay type. Omitted fields keep their values, and the clear flags empty an optional field. A pay type on a draft, processed, or finalized payrun's lines can't change category (PAY_TYPE_IN_USE).",
         "operationId": "update-pay-type",
         "parameters": [
           {
@@ -83848,7 +83851,7 @@
     },
     "/api/v1/payrun-posting-rules/{resourceId}": {
       "delete": {
-        "description": "Delete a payrun posting rule. The default rule can't be deleted (PAYRUN_POSTING_RULE_DEFAULT), and a rule that a pay profile or a payrun names is refused with PAYRUN_POSTING_RULE_IN_USE.",
+        "description": "Delete a payrun posting rule. The default rule can't be deleted (PAYRUN_POSTING_RULE_DEFAULT); any other rule can be, and payruns already posted with it keep their journals.",
         "operationId": "delete-payrun-posting-rule",
         "parameters": [
           {
@@ -83905,7 +83908,7 @@
         ]
       },
       "get": {
-        "description": "Get a payrun posting rule by its resource ID, with its net pay account and whether it is in use. Returns PAYRUN_POSTING_RULE_NOT_FOUND when it is not the organization's.",
+        "description": "Get a payrun posting rule by its resource ID, with its net pay account. Returns PAYRUN_POSTING_RULE_NOT_FOUND when it is not the organization's.",
         "operationId": "get-payrun-posting-rule",
         "parameters": [
           {
@@ -84048,7 +84051,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a DRAFT payrun for a pay frequency, currency, and period. It has no payslips unless populate is true; Populate Payrun fills it later. Several REGULAR drafts may share a frequency, currency, and period, but only one of them can be finalized. A create repeated with the same idempotencyKey returns the payrun already created; the same key with a different request is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE.",
+        "description": "Create a DRAFT payrun for a pay frequency, currency, and period. A DRAFT may be created with only its currency and reference, the name, pay frequency, period, and payment date left out, and take them later through Update Payrun; populating needs the pay frequency and the period, and approving needs them all. With saveAsDraft false it is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. It has no payslips unless populate is true; Populate Payrun fills it later. Several REGULAR drafts may share a frequency, currency, and period, but only one of them can be approved. A create repeated with the same idempotencyKey returns the payrun already created; the same key with a different request is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE.",
         "operationId": "create-payrun",
         "parameters": [
           {
@@ -84113,12 +84116,82 @@
         ]
       }
     },
+    "/api/v1/payruns/bulk/approve": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Approve several DRAFT payruns in a background job, each as Approve Payrun does and on its own, so one that can't be approved fails with its code and leaves the others approved; a PROCESSED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-approve",
+        "parameters": [
+          {
+            "description": "The payruns to approve.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkApprovePayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Approve Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
     "/api/v1/payruns/bulk/delete": {
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Delete several DRAFT payruns in a background job, each as Delete Payrun does and on its own, so one that can't be deleted fails with its code (PAYRUN_NOT_DRAFT, PAYRUN_ALREADY_POSTED, PAYRUN_NOT_FOUND) and the others are still deleted. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Delete several DRAFT or VOID payruns in a background job, each as Delete Payrun does and on its own, so one that can't be deleted fails with its code (PAYRUN_NOT_DRAFT, PAYRUN_NOT_FOUND) and the others are still deleted. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-delete",
         "parameters": [
           {
@@ -84188,7 +84261,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Finalize several payruns in a background job, each as Finalize Payrun does and on its own, so one that can't be finalized fails with its code and leaves the others finalized. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Finalize several payruns in a background job, each as Finalize Payrun does and on its own, so one that can't be finalized fails with its code and leaves the others finalized. Each payrun posts with its own payrun posting rule given, else the organization's default rule. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-finalize",
         "parameters": [
           {
@@ -84402,7 +84475,7 @@
     },
     "/api/v1/payruns/{resourceId}": {
       "delete": {
-        "description": "Delete a DRAFT payrun with its payslips, their lines, and its attachments. A payrun unposted earlier keeps its voided journal, so it is refused with PAYRUN_ALREADY_POSTED; void it instead.",
+        "description": "Delete a DRAFT or VOID payrun, whatever it was before, with its payslips, their lines, and its attachments; a payrun posted once leaves its voided journal in the ledger. A PROCESSED or FINALIZED payrun is refused with PAYRUN_NOT_DRAFT; void it first.",
         "operationId": "delete-payrun",
         "parameters": [
           {
@@ -84525,7 +84598,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update a DRAFT payrun's header. Omitted fields keep their values, and the clear flags empty an optional field. The pay frequency, currency, and payrun type can't change: they decide who joins the payrun, so delete it and create another. A finalized payrun takes one change, its payslip template (templateResourceId or clearTemplateResourceId sent alone); Generate Payslips then makes its PDFs with it. Any other change to a finalized payrun, and any change to a void one, is refused with PAYRUN_NOT_DRAFT.",
+        "description": "Update a DRAFT payrun's header. Omitted fields keep their values, and the clear flags empty an optional field. The currency, the payrun type, and a pay frequency once set can't change: they decide who joins the payrun, so delete it and create another. A PROCESSED or FINALIZED payrun takes only its payslip template (templateResourceId or clearTemplateResourceId) and attachment changes: a FINALIZED payrun's PDFs are made with the new template by Generate Payslips, which refuses a PROCESSED payrun, and a PROCESSED payrun's when it is finalized. Any other change to a PROCESSED or FINALIZED payrun is refused with PAYRUN_NOT_DRAFT. A VOID payrun takes only voidReason, sent alone, which replaces its void reason; any other change to it is refused with PAYRUN_NOT_DRAFT, and voidReason on a payrun that isn't VOID with PAYRUN_NOT_VOID. With saveAsDraft false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. A DRAFT created without a pay frequency takes one through payFrequency; a payrun that has one keeps it (PAYRUN_FREQUENCY_CANNOT_CHANGE). A new period makes each payslip built from the employees' pay details again for the new dates, in the same call, as Refresh Payslips does; one that cannot be refreshed (its employee has no pay in the new period, for one) keeps its amounts and is listed in payslipsNotRefreshed with its errorCode and errorMessage. payslipsNotRefreshed is left out when every payslip was refreshed or the period did not change.",
         "operationId": "update-payrun",
         "parameters": [
           {
@@ -84592,6 +84665,65 @@
           }
         ],
         "summary": "Update Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/approve": {
+      "post": {
+        "description": "Approve a DRAFT payrun: it becomes PROCESSED, with processedAt and processedBy saying when and by whom, and from then on only its payslip template and attachments change, until Finalize Payrun posts its journal or Void Payrun ends it. The first problem with the payrun itself refuses the call with its code: a missing reference, no payslips, a payslip without lines or with negative net pay, a deleted employee or pay type, an employee with no pay in the period, or another PROCESSED or FINALIZED REGULAR payrun of its frequency and currency sharing a day of its period (PAYRUN_REGULAR_PERIOD_EXISTS). The journal's checks, such as the posting rule and the accounts' lock dates, wait for Finalize Payrun. Approving a PROCESSED payrun returns it unchanged, so a retry is safe; any other payrun is refused with PAYRUN_NOT_DRAFT.",
+        "operationId": "create-payrun-approve",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Approve Payrun",
         "tags": [
           "Payruns"
         ]
@@ -84756,7 +84888,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Post a DRAFT payrun's journal, the one Preview Payrun Journal shows, and mark the payrun FINALIZED. The first problem Validate Payrun would list refuses the call with its code. Finalizing a FINALIZED payrun returns it unchanged, so a retry never posts a second journal. Payslip PDFs are made in the background afterwards.",
+        "description": "Post a PROCESSED payrun's journal, the one Preview Payrun Journal shows, and mark the payrun FINALIZED. The journal posts with the payrun posting rule given, else the organization's default rule (PAYRUN_POSTING_RULE_MISSING when it has none), and the payrun keeps that rule as the one it was posted with. The first problem Validate Payrun would list refuses the call with its code, so a DRAFT payrun is refused with PAYRUN_NOT_PROCESSED until Approve Payrun approves it. Finalizing a FINALIZED payrun returns it unchanged, so a retry never posts a second journal. Payslip PDFs are made in the background afterwards.",
         "operationId": "create-payrun-finalize",
         "parameters": [
           {
@@ -85339,7 +85471,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Preview the journal Finalize Payrun would post for a DRAFT payrun, with Validate Payrun's errors; nothing is written. Each payslip line posts to its pay type's accounts, lines merge by the posting rule, debits come first, and net pay is one credit to the net pay account, last.",
+        "description": "Preview the journal Finalize Payrun would post for a PROCESSED payrun, with Validate Payrun's errors; nothing is written. Each payslip line posts to its pay type's accounts, lines merge by the posting rule, debits come first, and net pay is one credit to the net pay account, last.",
         "operationId": "create-payrun-preview-journal",
         "parameters": [
           {
@@ -85412,7 +85544,7 @@
     },
     "/api/v1/payruns/{resourceId}/unpost": {
       "post": {
-        "description": "Unpost a FINALIZED payrun to correct it: its journal is voided and the payrun goes back to DRAFT, so its payslips can change; finalizing again posts a new journal. Refused while the payrun has payouts (PAYRUN_PAYOUT_LINKED) or payouts on their way through the payment gateway (PAYRUN_PAYOUT_DISBURSING: wait for them to finish, or cancel them), and when the journal date is on or before an account's lock date (PAYRUN_PERIOD_LOCKED). An unposted payrun comes back unchanged.",
+        "description": "Unpost a FINALIZED payrun to correct its journal: the journal is voided and the payrun goes back to PROCESSED, still locked; finalizing it again posts a new journal, and Void Payrun ends it. Refused while the payrun has payouts (PAYRUN_PAYOUT_LINKED) or payouts on their way through the payment gateway (PAYRUN_PAYOUT_DISBURSING: wait for them to finish, or cancel them), and when the journal date is on or before an account's lock date (PAYRUN_PERIOD_LOCKED). An unposted payrun comes back unchanged.",
         "operationId": "create-payrun-unpost",
         "parameters": [
           {
@@ -85474,7 +85606,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Check a DRAFT payrun as Finalize Payrun would, returning every problem at once; nothing is written. valid is true when errors is empty. Each error has a code, a message, and what it is about: the payslip, the employees, the pay types, or the account. An account's error lists the employees and pay types whose payslip lines post to it, and netPay is true when the account takes the payrun's net pay. PAYRUN_EMPLOYEE_PAY_STARTS_LATER carries payStartDate, the day the employee's pay starts (epoch milliseconds). PAYRUN_REGULAR_PERIOD_EXISTS carries contextualAttributes naming the finalized payrun in the way, and PAYRUN_PERIOD_LOCKED carries them naming the locked account and the dates.",
+        "description": "Check a PROCESSED payrun as Finalize Payrun would, returning every problem at once; nothing is written. Any other payrun has PAYRUN_NOT_PROCESSED among them. valid is true when errors is empty. Each error has a code, a message, and what it is about: the payslip, the employees, the pay types, or the account. An account's error lists the employees and pay types whose payslip lines post to it, and netPay is true when the account takes the payrun's net pay. PAYRUN_EMPLOYEE_PAY_STARTS_LATER carries payStartDate, the day the employee's pay starts (epoch milliseconds). PAYRUN_REGULAR_PERIOD_EXISTS carries contextualAttributes naming the PROCESSED or FINALIZED payrun in the way, and PAYRUN_PERIOD_LOCKED carries them naming the locked account and the dates.",
         "operationId": "create-payrun-validate",
         "parameters": [
           {
@@ -85550,7 +85682,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Void a payrun for good, with a reason. A FINALIZED payrun's journal is voided, with the same refusals as Unpost Payrun. A void payrun frees its period for a new REGULAR payrun and comes back unchanged if voided again. A draft never finalized is refused with PAYRUN_VOID_NEVER_POSTED; delete it instead.",
+        "description": "Void a PROCESSED payrun for good, with a reason, whether it was never finalized or was unposted. A FINALIZED payrun is refused with PAYRUN_NOT_PROCESSED: unpost it first. A draft never finalized is refused with PAYRUN_VOID_NEVER_POSTED: delete it instead. A VOID payrun frees its period for a new REGULAR payrun and comes back unchanged if voided again.",
         "operationId": "create-payrun-void",
         "parameters": [
           {
@@ -85759,7 +85891,7 @@
     },
     "/api/v1/payslips/{resourceId}/refresh": {
       "post": {
-        "description": "Make a DRAFT payrun's payslip again from the employee's current pay details, as Populate Payrun would now: its pay profile lines are replaced, pro-rated the same way, and lines added by hand keep their place. Refused, with the payslip unchanged, for the reasons Populate Payrun skips an employee. Returns the payslip, with a warning when days of the period are on a pay profile of another frequency or currency.",
+        "description": "Make a DRAFT payrun's payslip again from the employee's current pay details, as Populate Payrun would now: its pay profile lines are made again, pro-rated the same way, and they replace any imported or hand-added line of the same pay type, so no pay type is paid twice. Lines of other pay types keep their place. Refused, with the payslip unchanged, for the reasons Populate Payrun skips an employee. Returns the payslip, with a warning when days of the period are on a pay profile of another frequency or currency.",
         "operationId": "create-payslip-refresh",
         "parameters": [
           {
