@@ -45,7 +45,7 @@ Resolve a name to its id on its own with `clio resolve report-template <name>`.
 | `AGED_RECEIVABLES_DETAILS` | Aged receivables, per document | `ar-details-report` | as at a date | no |
 | `AGED_PAYABLES_SUMMARY` | Aged payables | `ap-report` | as at a date | no |
 | `AGED_PAYABLES_DETAILS` | Aged payables, per document | `ap-details-report` | as at a date | no |
-| `REPORT_PACK` | Several reports in one document | `download_report_pack_pdf` (PDF only) | range | no |
+| `REPORT_PACK` | Several reports in one document | `download_report_pack_pdf` (PDF or Word) | range | no |
 
 - Bank balance summary and the two bank reconciliation reports have a fixed layout. No template applies to them.
 - **`framework`** takes `IAS_1`, `IFRS_18`, `GAAP`, `IND_AS` or `IFRS_SME`, and defaults to `IAS_1`.
@@ -292,10 +292,11 @@ clio report-templates create --name "Board pack" --type REPORT_PACK \
 
 **A pack renders through `download_report_pack_pdf` / `clio report-templates download-pack`**, never through an export:
 - It takes the pack by name or resourceId (checked to be a `REPORT_PACK` first), or none for the default pack, and `startDate` / `endDate` (CLI `--start-date` / `--end-date`). Dates left out take the period saved on the pack; a pack saved with a custom period needs both.
-- The answer is `{ data: { fileId, fileName, fileType, fileUrl }, expiresAt }`. `fileName` is the pack name plus `.pdf`; the link opens for 30 minutes.
-- The PDF is built while the call waits, which can take minutes. The API ends a render still running at 5 minutes with a plain-text 503, which Clio reports as a pack too large to render (make it smaller; a retry stops at the same limit). A call that cannot wait that long (an agent tool call is cut off at 25 to 55 seconds) gets no link: `download_report_pack_pdf` then answers `rendered: false` with `whereToSee`, the report packs screen in the app, where the person downloads it. Asking again does not help, because each request renders the whole pack again from the start.
+- `outputFormat` (CLI `--output-format`) is `PDF`, the default, or `DOCX` for a Word document. A pack too large for Word is refused (413 `WORD_TOO_LARGE`), and one that cannot be made as Word is 422 `WORD_NOT_AVAILABLE`: download the PDF instead. A file of another format than the one asked for is refused, never handed on as the one asked.
+- The answer is `{ data: { fileId, fileName, fileType, fileUrl }, expiresAt }`. `fileName` is the pack name plus `.pdf` or `.docx`; the link opens for 30 minutes.
+- The file is built while the call waits, which can take minutes. The API ends a render still running at 5 minutes with a plain-text 503, which Clio reports as a pack too large to render (make it smaller; a retry stops at the same limit). A call that cannot wait that long (an agent tool call is cut off at 25 to 55 seconds) gets no link: `download_report_pack_pdf` then answers `rendered: false` with `whereToSee`, the report packs screen in the app, where the person downloads it. Asking again does not help, because each request renders the whole pack again from the start.
 - It is sent **once**: a re-send renders the whole pack again, and a pack that failed fails the same way.
-- **A section that fails to render is left out of the PDF and the call still succeeds.** The answer does not say which section; open the PDF to check.
+- **A section that cannot be produced refuses the whole pack** (422 `report_pack_section_failed`): fix that section in the pack template, or change the dates. The renderer being busy is a 503 `BODY_BUSY`, worth one later retry.
 
 ### Search
 

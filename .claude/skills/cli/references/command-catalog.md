@@ -582,7 +582,7 @@ The saved layout of each report (title, fonts, rows, columns, period), one defau
 | `update <template>` | `--name`; layout flags below; `--report <template>` (repeat: replaces a pack's reports) |
 | `set-default <template>` | Makes it the default for every export and dashboard view of that report; prints the undo |
 | `delete <template>` | Refused for a type's default and a pack's last report |
-| `download-pack [pack]` | Renders a pack (default: the default pack) as one PDF and prints a 30-minute link; `--start-date`, `--end-date` (default: the pack's saved period). Can take minutes; a section that fails is left out of the PDF |
+| `download-pack [pack]` | Renders a pack (default: the default pack) as one PDF, or a Word document with `--output-format DOCX`, and prints a 30-minute link; `--start-date`, `--end-date` (default: the pack's saved period). Can take minutes; a section that cannot be produced refuses the whole pack |
 
 Layout flags on `create` / `update`:
 - `--set path=value`: change one value; the value is read as JSON when it parses, else as text (repeatable).

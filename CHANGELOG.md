@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.21.0] - 2026-12-05
+
+**Report packs can be downloaded as Word documents.**
+
+- Ask for a report pack as a Word document, or run `clio report-templates download-pack --output-format DOCX`. PDF stays the default.
+- A pack too large for Word, or one that cannot be made as Word, is refused with a note to download the PDF instead. Clio never hands over a PDF in place of the Word document asked for.
+
 ## [9.20.0] - 2026-12-03
 
 **Payruns follow Jaz's new approval flow: a run is approved, then finalized.**

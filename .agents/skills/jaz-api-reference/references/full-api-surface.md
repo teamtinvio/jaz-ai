@@ -454,7 +454,7 @@ Body for all three: `{ items: [{btResourceId: "<uuid>", btType: "SALE|PURCHASE|S
 ### Report Packs
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/generate-report-packs-pdf` | Render a report pack as one PDF; answers a 30-minute link (can take minutes) |
+| POST | `/generate-report-packs-pdf` | Render a report pack as one PDF or Word document; answers a 30-minute link (can take minutes) |
 
 ### Statement of Account
 | Method | Path | Description |

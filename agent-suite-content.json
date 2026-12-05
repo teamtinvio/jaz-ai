@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.20.0+0bc94d546",
+  "contentVersion": "9.21.0+8f9fd2f55",
   "counts": {
     "tools": 564,
     "namespaces": 66,
@@ -70,7 +70,7 @@
     },
     {
       "name": "report_templates",
-      "description": "Report templates: the saved layout of a report (title, fonts, rows, columns, period) and report packs: several reports in one PDF, with cover, contents, signature and appendix pages and a saved period. Customize or rename a P&L, balance sheet, cash flow, trial balance, GL, GST/VAT ledger or aging layout; change which template a report uses by default. Render a template with download_export, a report pack as one PDF with download_report_pack_pdf. No plan first: build what was asked; only a delete or a write that sends to customers is held for their yes. Ask first only to pick between close matches; build what can be done and say what cannot. Read one before writing; never write to learn a shape or create documents to preview: say where it is in the app. Asked to change it back in the same chat: send the update's undo, no question. End a handover with, leaving out empty parts: done; differs from the ask (the closest match used); not possible, said plainly (\"There is no setting for it.\"); held for their yes (its statement, quoted). Say typeName to people, not the code."
+      "description": "Report templates: the saved layout of a report (title, fonts, rows, columns, period) and report packs: several reports in one PDF or Word document, with cover, contents, signature and appendix pages and a saved period. Customize or rename a P&L, balance sheet, cash flow, trial balance, GL, GST/VAT ledger or aging layout; change which template a report uses by default. Render a template with download_export, a report pack with download_report_pack_pdf. No plan first: build what was asked; only a delete or a write that sends to customers is held for their yes. Ask first only to pick between close matches; build what can be done and say what cannot. Read one before writing; never write to learn a shape or create documents to preview: say where it is in the app. Asked to change it back in the same chat: send the update's undo, no question. End a handover with, leaving out empty parts: done; differs from the ask (the closest match used); not possible, said plainly (\"There is no setting for it.\"); held for their yes (its statement, quoted). Say typeName to people, not the code."
     },
     {
       "name": "pdf_templates",
@@ -1240,7 +1240,7 @@
     {
       "name": "download_report_pack_pdf",
       "namespace": "report_templates",
-      "description": "Render a report pack as one PDF; fileUrl opens for 30 minutes (expiresAt). No template: the default pack; no dates: its saved period. A big pack can take longer than a call may wait: then rendered is false, with no link, and whereToSee is where to download it in the app; each call renders it again. A section that fails to render is left out without an error.",
+      "description": "Render a report pack as one PDF, or a Word document with outputFormat DOCX; fileUrl opens for 30 minutes (expiresAt). No template: the default pack; no dates: its saved period. A big pack can take longer than a call may wait: then rendered is false, with no link, and whereToSee is where to download it in the app; each call renders it again. A section that cannot be produced refuses the whole pack.",
       "readOnly": true,
       "destructive": false
     },

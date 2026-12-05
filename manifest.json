@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.20.0",
+  "version": "9.21.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -616,7 +616,7 @@
     },
     {
       "name": "download_report_pack_pdf",
-      "description": "Render a report pack as one PDF; fileUrl opens for 30 minutes (expiresAt). No template: the default pack; no dates: its saved period. A big pack can take longer than a call may wait: then rendered is false, with no link, and whereToSee is where to download it in the app; each call renders it again. A section that fails to render is left out without an error."
+      "description": "Render a report pack as one PDF, or a Word document with outputFormat DOCX; fileUrl opens for 30 minutes (expiresAt). No template: the default pack; no dates: its saved period. A big pack can take longer than a call may wait: then rendered is false, with no link, and whereToSee is where to download it in the app; each call renders it again. A section that cannot be produced refuses the whole pack."
     },
     {
       "name": "create_organization_report_template",
