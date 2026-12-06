@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.22.0] - 2026-12-06
+
+**The statement of changes in equity can compare any periods you choose.**
+
+- Ask for the equity movement report against periods of your own: each one, a start and an end date, becomes a column after the main period, in the order given. Comparing with previous months, days, quarters or years works as before.
+- Jaz refuses custom periods asked for without their dates, and dates sent without asking for custom periods.
+
 ## [9.21.0] - 2026-12-05
 
 **Report packs can be downloaded as Word documents.**

@@ -983,6 +983,22 @@
       ],
       "type": "object"
     },
+    "BTFeeTaxCurrency": {
+      "properties": {
+        "exchangeRate": {
+          "description": "Exchange rate between the organization's tax currency and the payment currency, as payment-currency units per 1 unit of the tax currency. When omitted, the rate for the payment date is used.",
+          "type": "number"
+        },
+        "sourceCurrency": {
+          "description": "Payment currency code (ISO 4217). Where it is used depends on where the payment is recorded. On a payment inside an invoice or a credit note, on Reconcile Bank Records with One Transaction, on a scheduled invoice or subscription, and on a bill or scheduled bill without a tax rate, the fee's tax currency is ignored, whatever its code or rate. Elsewhere it is applied: without exchangeRate, the rate for the payment date is used (on a bill, the bill's own tax rate). On a recorded payment, a payment update, or a new payment on a bill that has a tax rate (its own taxCurrency or, on an update, the one it was saved with), a code other than the payment currency and the currency of the payment's bank or cash account is rejected with 422, unless the organization's functional currency is its tax currency. On bulk and batch payments, a scheduled bill with its own taxCurrency, and a payment already saved on the transaction being updated, it is sent as given; a bulk or batch record that fails is reported on its own in the job's error details.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceCurrency"
+      ],
+      "type": "object"
+    },
     "BTShipping": {
       "properties": {
         "accountResourceId": {
@@ -999,6 +1015,22 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "BTTaxCurrency": {
+      "properties": {
+        "exchangeRate": {
+          "description": "Exchange rate between the organization's tax currency and the transaction currency, as transaction-currency units per 1 unit of the tax currency. When omitted on create, the rate for the transaction date is used; a draft uses the rate for the day it is saved until it is finalized. When omitted on update, the saved rate is kept, except that the rate for the transaction date is used when the date or transaction currency changes, when the saved rate is a placeholder or cannot be verified, or, on a draft, when the saved rate was for another day. On a recurring schedule, a saved rate in the transaction currency is kept.",
+          "type": "number"
+        },
+        "sourceCurrency": {
+          "description": "Transaction currency code (ISO 4217). When exchangeRate is set, this must be the transaction currency; any other code is rejected with 422, unless the organization's functional currency is its tax currency, where the tax rate follows the transaction rate.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceCurrency"
+      ],
       "type": "object"
     },
     "BackgroundJobFilter": {
@@ -2480,7 +2512,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details for this record. Omit when the transaction is in the payment account's currency."
+          "description": "Payment currency and exchange rate details for this record. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId), and a different currency is rejected."
         },
         "paymentAmount": {
           "description": "Amount recorded against the bank or cash account, in that account's currency.",
@@ -3638,12 +3670,20 @@
           "description": "Resource ID of the customer credit note email template.",
           "type": "string"
         },
+        "customerCreditNoteTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type CUSTOMER_CREDIT, the contact's customer credit notes print with, as on Create Contact. Takes the place of customerCreditPdfResourceId.",
+          "type": "string"
+        },
         "customerCreditPdfResourceId": {
-          "description": "Resource ID of the customer credit note PDF template.",
+          "description": "Earlier name of customerCreditNoteTemplateResourceId, still accepted. Sent with it, both must name the same template.",
           "type": "string"
         },
         "customerInvoiceNotes": {
           "description": "Default invoice notes for this customer.",
+          "type": "string"
+        },
+        "customerInvoiceTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type INVOICE, the contact's invoices print with, as on Create Contact. Takes the place of invoicePdfResourceId.",
           "type": "string"
         },
         "customerPaymentAccount": {
@@ -3675,20 +3715,32 @@
           ],
           "description": "Default payment terms for invoices to this customer."
         },
+        "customerReceiptTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type RECEIPT, the contact's invoice payment receipts print with, as on Create Contact. Takes the place of invoicePaymentPdfResourceId.",
+          "type": "string"
+        },
         "customerRefundEmailTemplateResourceId": {
           "description": "Resource ID of the customer refund email template.",
           "type": "string"
         },
         "customerRefundPdfResourceId": {
-          "description": "Resource ID of the customer refund PDF template.",
+          "description": "Earlier name of customerRefundTemplateResourceId, still accepted. Sent with it, both must name the same template.",
+          "type": "string"
+        },
+        "customerRefundTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type REFUND, the contact's customer refunds print with, as on Create Contact. Takes the place of customerRefundPdfResourceId.",
           "type": "string"
         },
         "customerStatementPdfResourceId": {
-          "description": "Resource ID of the customer statement PDF template.",
+          "description": "Earlier name of customerStatementTemplateResourceId, still accepted. Sent with it, both must name the same template.",
           "type": "string"
         },
         "customerStatementScheduleEmailTemplateResourceId": {
           "description": "Resource ID of the customer statement schedule email template.",
+          "type": "string"
+        },
+        "customerStatementTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type CUSTOMER_STATEMENT, the contact's customer statements print with, as on Create Contact. Takes the place of customerStatementPdfResourceId.",
           "type": "string"
         },
         "customerTaxProfile": {
@@ -3737,7 +3789,7 @@
           "type": "string"
         },
         "invoicePaymentPdfResourceId": {
-          "description": "Resource ID of the invoice payment PDF template.",
+          "description": "Earlier name of customerReceiptTemplateResourceId, still accepted. Sent with it, both must name the same template.",
           "type": "string"
         },
         "invoicePaymentReminderEmailTemplateResourceId": {
@@ -3745,7 +3797,7 @@
           "type": "string"
         },
         "invoicePdfResourceId": {
-          "description": "Resource ID of the invoice PDF template.",
+          "description": "Earlier name of customerInvoiceTemplateResourceId, still accepted. Sent with it, both must name the same template.",
           "type": "string"
         },
         "jazMagicAutofill": {
@@ -3758,7 +3810,7 @@
           "type": "string"
         },
         "name": {
-          "description": "Contact display name (required for create, i.e. when resourceId is omitted).",
+          "description": "Contact display name (required for create, i.e. when resourceId is omitted). Unique per\norganization. Names are compared after trimming, replacing spaces with underscores, and\nlowercasing, so \"Acme Trading\" and \"ACME_TRADING\" count as the same name.",
           "type": "string"
         },
         "phoneCode": {
@@ -4002,7 +4054,7 @@
         },
         "paymentReference": {
           "description": "Reference recorded on the refund. Defaults to PAY-<credit note reference> when blank.",
-          "example": "PAY-CN-2026-0001",
+          "example": "PAY--0001",
           "type": "string"
         }
       },
@@ -4811,7 +4863,7 @@
         },
         "paymentReference": {
           "description": "Reference recorded on the payment. Defaults to PAY-<bill reference> when blank.",
-          "example": "PAY-BILL-2026-0001",
+          "example": "PAY--0001",
           "type": "string"
         }
       },
@@ -4977,7 +5029,7 @@
         },
         "paymentReference": {
           "description": "Reference recorded on the payment. Defaults to PAY-<invoice reference> when blank.",
-          "example": "PAY-INV-2026-0001",
+          "example": "PAY--0001",
           "type": "string"
         }
       },
@@ -8178,10 +8230,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -8292,7 +8344,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details."
+          "description": "Payment currency and exchange rate details. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId), and a different currency is rejected. This applies when it is sent inline on a create or update of the transaction, or recorded on an existing transaction."
         },
         "deleted": {
           "description": "When true, DELETE the payment named by resourceId, mirroring how a line item is removed.\nOnly resourceId is needed then: the amount, account, method, reference and date are not\nrequired on a removal. A stored payment this request does not mention at all is left\nuntouched, NOT deleted. Meaningless on a create, where no stored payment exists yet.",
@@ -8520,7 +8572,7 @@
               "$ref": "#/definitions/MJCurrency"
             }
           ],
-          "description": "Transaction currency (ISO 4217)."
+          "description": "Currency of the cash account (ISO 4217). Optional; when sent, sourceCurrency must match the currency of the cash account, and a different currency is rejected."
         },
         "internalNotes": {
           "description": "Internal notes, visible only inside the organization.",
@@ -8556,10 +8608,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/MJCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency (ISO 4217)."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, amounts include tax.",
@@ -8932,6 +8984,11 @@
     },
     "CreateContactClientRequest": {
       "properties": {
+        "billPaymentAdviceTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type BILL_PAYMENT_ADVICE, its bill payment advices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "billingAddress": {
           "allOf": [
             {
@@ -8942,6 +8999,31 @@
         },
         "billingName": {
           "description": "Name shown on billing documents.",
+          "type": "string"
+        },
+        "cashInReceiptEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type CASH_IN_RECEIPT, its cash-in receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "cashInReceiptTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type DIRECT_CASH_IN_RECEIPT, its cash-in receipts print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "cashOutAdviceTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type DIRECT_CASH_OUT_ADVICE, its cash-out advices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "collectionRequestEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type COLLECTION_REQUEST, its collection requests are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "collectionRequestTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type COLLECTION_REQUEST, its collection requests print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "currencyCode": {
@@ -8965,11 +9047,18 @@
           "type": "string"
         },
         "customerCreditNoteEmailTemplateResourceId": {
-          "description": "Resource ID of the credit note email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_CREDIT_NOTE, its customer credit notes are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerCreditNoteTemplateResourceId": {
-          "description": "Resource ID of the credit note template used for this customer.",
+          "description": "Resource ID of the PDF template, of type CUSTOMER_CREDIT, its customer credit notes print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerInvoiceDeliverySlipTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type INVOICE_DELIVERY_SLIP, its invoice delivery slips print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerInvoiceNotes": {
@@ -8977,7 +9066,13 @@
           "type": "string"
         },
         "customerInvoiceTemplateResourceId": {
-          "description": "Resource ID of the invoice template used for this customer.",
+          "description": "Resource ID of the PDF template, of type INVOICE, its invoices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerOrderDeliverySlipTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type ORDER_DELIVERY_SLIP, its sale order delivery slips print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerPaymentAccountResourceId": {
@@ -9018,24 +9113,44 @@
           ],
           "type": "string"
         },
+        "customerPurchaseOrderTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type PURCHASE_ORDER, its purchase orders print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "customerReceiptTemplateResourceId": {
-          "description": "Resource ID of the receipt template used for this customer.",
+          "description": "Resource ID of the PDF template, of type RECEIPT, its invoice payment receipts print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerRefundEmailTemplateResourceId": {
-          "description": "Resource ID of the refund email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_REFUND_RECEIPT, its customer refund receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerRefundTemplateResourceId": {
-          "description": "Resource ID of the refund template used for this customer.",
+          "description": "Resource ID of the PDF template, of type REFUND, its customer refunds print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerSaleOrderConfirmationTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type SALE_ORDER_CONFIRMATION, its sale orders print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerSaleQuoteTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type SALE_QUOTE, its sale quotes print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerStatementScheduleEmailTemplateResourceId": {
-          "description": "Resource ID of the statement schedule email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_STATEMENT_SCHEDULE, its scheduled statements are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerStatementTemplateResourceId": {
-          "description": "Resource ID of the statement template used for this customer.",
+          "description": "Resource ID of the PDF template, of type CUSTOMER_STATEMENT, its customer statements print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerTaxProfileResourceId": {
@@ -9063,6 +9178,21 @@
           "maxItems": 50,
           "type": "array"
         },
+        "invoiceEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE, its invoices are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "invoicePaymentEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE_PAYMENT_RECEIPT, its invoice payment receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "invoicePaymentReminderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE_PAYMENT_REMINDER, its payment reminders are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "jazMagicAutoFill": {
           "description": "AI auto-fill mode for the contact. An omitted value takes the organization's default: AUTOFILL_LINE_ITEMS, or AUTOFILL_OFF when the organization's plan restricts contact autofill.",
           "enum": [
@@ -9073,7 +9203,7 @@
           "type": "string"
         },
         "name": {
-          "description": "Contact name.",
+          "description": "Contact name. Unique per organization. Names are compared after trimming, replacing spaces\nwith underscores, and lowercasing, so creating \"ACME_TRADING\" is rejected when\n\"Acme Trading\" already exists.",
           "type": "string"
         },
         "networkId": {
@@ -9088,6 +9218,11 @@
           "description": "Phone number (E.164 format).",
           "type": "string"
         },
+        "purchaseOrderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type PURCHASE_ORDER, its purchase orders are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "registrationId": {
           "description": "Company registration number.",
           "type": "string"
@@ -9097,6 +9232,11 @@
           "description": "Contact relationship type (defaults to \"External Party\" when omitted).",
           "type": "string"
         },
+        "saleQuoteEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type SALE_QUOTE, its sale quotes are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "shippingAddresses": {
           "description": "Shipping addresses of the contact.",
           "items": {
@@ -9104,6 +9244,11 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "subscriptionReminderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type SUBSCRIPTION_REMINDER, its subscription reminders are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
         },
         "supplier": {
           "description": "When true, the contact is a supplier.",
@@ -9412,10 +9557,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -9480,7 +9625,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details."
+          "description": "Payment currency and exchange rate details. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId), and a different currency is rejected. This applies when it is sent inline on a create or update of the transaction, or recorded on an existing transaction."
         },
         "deleted": {
           "description": "When true, DELETE the refund named by resourceId, mirroring how a line item is removed.\nOnly resourceId is needed then: the amount, account, method, reference and date are not\nrequired on a removal. A stored refund this request does not mention at all is left\nuntouched, NOT deleted. Meaningless on a create, where no stored refund exists yet.",
@@ -9604,7 +9749,7 @@
     "CreateDataTransferPreviewRequest": {
       "properties": {
         "asAtDate": {
-          "description": "BALANCES only. Date the opening balances are as of, in YYYY-MM-DD format. It must be before the first transaction already in the organization.",
+          "description": "Required for BALANCES, and for BALANCES only. Date the opening balances are as of, in YYYY-MM-DD format. It must be before the first transaction already in the organization.",
           "example": "2025-12-31",
           "type": "string"
         },
@@ -10214,10 +10359,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -10383,7 +10528,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details."
+          "description": "Payment currency and exchange rate details. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId), and a different currency is rejected. This applies when it is sent inline on a create or update of the transaction, or recorded on an existing transaction."
         },
         "deleted": {
           "description": "When true, DELETE the payment named by resourceId, mirroring how a line item is removed.\nOnly resourceId is needed then: the amount, account, method, reference and date are not\nrequired on a removal. A stored payment this request does not mention at all is left\nuntouched, NOT deleted. Meaningless on a create, where no stored payment exists yet.",
@@ -10771,10 +10916,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax.",
@@ -11212,6 +11357,10 @@
         "code": {
           "description": "Account code.",
           "maxLength": 100,
+          "type": "string"
+        },
+        "currency": {
+          "description": "Alias of currencyCode, the name the bulk create or update endpoint uses. Send one of the two; both with different values is refused.",
           "type": "string"
         },
         "currencyCode": {
@@ -12499,10 +12648,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax.",
@@ -12606,7 +12755,7 @@
           "type": "boolean"
         },
         "defaultAppendices": {
-          "description": "PDF files merged after the document when it is sent for signature, in order, up to 10, each once. Upload each with Upload Signature Profile Appendix and pass the file it returns as it is; a file the profile already holds is kept when sent back as the profile returns it. On update, replaces the stored list in full; send an empty list to remove them all.",
+          "description": "PDF files merged after the document when it is sent for signature, in order: up to 10, each once, and at most 8 MB in all. Upload each with Upload Signature Profile Appendix and pass the file it returns as it is; a file the profile already holds is kept when sent back as the profile returns it. On update, replaces the stored list in full; send an empty list to remove them all.",
           "items": {
             "$ref": "#/definitions/SignatureProfileAppendixRequest"
           },
@@ -12802,10 +12951,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -12841,7 +12990,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details."
+          "description": "Payment currency and exchange rate details. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId), and a different currency is rejected. This applies when it is sent inline on a create or update of the transaction, or recorded on an existing transaction."
         },
         "deleted": {
           "description": "When true, DELETE the refund named by resourceId, mirroring how a line item is removed.\nOnly resourceId is needed then: the amount, account, method, reference and date are not\nrequired on a removal. A stored refund this request does not mention at all is left\nuntouched, NOT deleted. Meaningless on a create, where no stored refund exists yet.",
@@ -12960,6 +13109,14 @@
           "description": "Display name of the tax profile.",
           "type": "string"
         },
+        "taxParts": {
+          "description": "Composite tax: 2 to 5 named parts the profile's tax is split into, e.g. Central tax 9% + State tax 9%. The part rates must add up exactly to taxRate. Omit it, or send an empty list, for a plain profile.",
+          "items": {
+            "$ref": "#/definitions/TaxPartRequest"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
         "taxRate": {
           "default": 0,
           "description": "Tax Profile Rate % (0-100).",
@@ -13008,10 +13165,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "valueDate": {
           "description": "Opening balance date, in YYYY-MM-DD format (organization timezone).",
@@ -13337,6 +13494,25 @@
       "required": [
         "order",
         "sortBy"
+      ],
+      "type": "object"
+    },
+    "CustomPeriod": {
+      "properties": {
+        "endDate": {
+          "description": "Period end (To), in YYYY-MM-DD format (organization timezone). Must not be before startDate.",
+          "example": "2026-12-31",
+          "type": "string"
+        },
+        "startDate": {
+          "description": "Period start (From), in YYYY-MM-DD format (organization timezone).",
+          "example": "2026-01-01",
+          "type": "string"
+        }
+      },
+      "required": [
+        "endDate",
+        "startDate"
       ],
       "type": "object"
     },
@@ -13922,7 +14098,7 @@
               "$ref": "#/definitions/DataTransferPreviewReview"
             }
           ],
-          "description": "The records the files hold, list by list, so the person can check them before the transfer starts. Answered for a READY preview; left out otherwise."
+          "description": "The records the files hold, list by list, so the person can check them before the transfer starts. Answered when the files could be read, whether the preview is READY or NOT_READY; left out otherwise."
         },
         "sourceSystem": {
           "description": "The system the files appear to come from, or the one the caller named. Left out when neither is known; Create Data Transfer then needs sourceSystem.",
@@ -15804,7 +15980,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by template type, such as INVOICE or INVOICE_PAYMENT_REMINDER."
+          "description": "Filter by template type, such as INVOICE or INVOICE_PAYMENT_REMINDER. Here and on status and emailCurrencyFormat, an eq, neq or in value the field never holds (such as invoice in lower case) is refused with 400, rather than matching nothing."
         }
       },
       "type": "object"
@@ -16157,7 +16333,7 @@
           "type": "boolean"
         },
         "claimProfileResourceId": {
-          "description": "Resource ID of the claim profile assigned to the employee.",
+          "description": "Resource ID of the claim profile assigned to the employee. Ignored when isEligibleClaims is false.",
           "type": "string"
         },
         "defaultApproverUserResourceId": {
@@ -16198,11 +16374,12 @@
           "type": "string"
         },
         "payFromDate": {
-          "description": "First day of the pay, YYYY-MM-DD. Give with payProfileResourceId or neither.",
+          "description": "First day of that pay, in YYYY-MM-DD format. Sent with payProfileResourceId.",
+          "example": "2026-12-01",
           "type": "string"
         },
         "payProfileResourceId": {
-          "description": "Pay profile (ACTIVE) the employee is paid on from payFromDate. Needed for a new Payruns employee; ignored on a claims-only row.",
+          "description": "Resource ID of the pay profile the employee is paid on from payFromDate. Send both or neither; required when isEligiblePayruns is true, ignored when it is not. The profile must be ACTIVE; a figure it leaves to each employee stays blank until set with Update Employee Pay Detail. Needs the Employees Admin role.",
           "type": "string"
         },
         "phone": {
@@ -16469,7 +16646,7 @@
           "type": "boolean"
         },
         "claimProfileResourceId": {
-          "description": "Resource ID of the claim profile assigned to the employee.",
+          "description": "Resource ID of the claim profile assigned to the employee. Ignored when the employee ends the row with Claims off.",
           "type": "string"
         },
         "defaultApproverUserResourceId": {
@@ -16514,11 +16691,12 @@
           "type": "string"
         },
         "payFromDate": {
-          "description": "First day of the pay, YYYY-MM-DD. Give with payProfileResourceId or neither.",
+          "description": "First day of that pay, or the new first day of the latest pay detail, in YYYY-MM-DD format. Sent with payProfileResourceId.",
+          "example": "2026-12-01",
           "type": "string"
         },
         "payProfileResourceId": {
-          "description": "Pay profile (ACTIVE) the employee is paid on from payFromDate. Needed for a new Payruns employee; ignored on a claims-only row.",
+          "description": "Resource ID of a pay profile, sent with payFromDate. For an employee with no pay detail, puts them on this profile from that day (required when the row turns isEligiblePayruns on); the profile must be ACTIVE, and a figure it leaves to each employee stays blank until set with Update Employee Pay Detail. For an employee with pay details, it must be the profile of their latest one, whose first day then moves to payFromDate; another profile is refused (use Create Employee Pay Detail). Send both or neither; ignored when the employee ends the row with Payruns off. Needs the Employees Admin role.",
           "type": "string"
         },
         "phone": {
@@ -18296,7 +18474,7 @@
     "GenerateMagicRecommendationsRequest": {
       "properties": {
         "bankAccountResourceId": {
-          "description": "Resource ID of the bank account.",
+          "description": "Required. Resource ID of the bank account the entries belong to.",
           "type": "string"
         },
         "bankStatementEntryResourceIds": {
@@ -18325,6 +18503,7 @@
         }
       },
       "required": [
+        "bankAccountResourceId",
         "bankStatementEntryResourceIds",
         "recommendationType"
       ],
@@ -22969,10 +23148,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTExchangeRate"
+              "$ref": "#/definitions/BTFeeTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting the fee's tax into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxVatProfileResourceId": {
           "description": "Resource ID of the fee's tax profile. Required when feeTaxVatApplicable is true.",
@@ -25188,6 +25367,14 @@
             }
           ],
           "description": "Filter by total payments recorded."
+        },
+        "purchaseOrderResourceId": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by the resource ID of a purchase order. Matches bills created from or linked to that purchase order. Bills unlinked from it do not match."
         },
         "reconciledAmount": {
           "allOf": [
@@ -29085,6 +29272,14 @@
           ],
           "description": "Filter by invoice resource ID."
         },
+        "saleOrderResourceId": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by the resource ID of a sales order. Matches invoices created from or linked to that sales order. Invoices unlinked from it do not match."
+        },
         "status": {
           "allOf": [
             {
@@ -30792,7 +30987,7 @@
         },
         "offset": {
           "default": 0,
-          "description": "Zero-indexed row offset into the result set. Sort is required when offset is set.",
+          "description": "Zero-indexed page number; with limit 10, offset 1 returns rows 11 to 20. Sort is required when offset is set.",
           "maximum": 65536,
           "minimum": 0,
           "type": "integer"
@@ -34387,6 +34582,43 @@
       },
       "type": "object"
     },
+    "TaxPartRequest": {
+      "properties": {
+        "name": {
+          "description": "Name of the part, shown on documents and reports. Trimmed (inner space runs collapsed to one), unique within the profile ignoring case, at most 20 characters after trimming.",
+          "example": "Central tax",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "rate": {
+          "description": "Rate of the part as a percentage (0-100, at most 4 decimal places). A 0% part is allowed.",
+          "example": 9,
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "rate"
+      ],
+      "type": "object"
+    },
+    "TaxPartResponse": {
+      "properties": {
+        "name": {
+          "description": "Name of the part, e.g. Central tax.",
+          "example": "Central tax",
+          "type": "string"
+        },
+        "rate": {
+          "description": "Rate of the part as a percentage. The rates of all parts add up exactly to the profile rate.",
+          "example": 9,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "TaxProfileFilter": {
       "properties": {
         "and": {
@@ -34520,6 +34752,81 @@
             }
           ],
           "description": "Tax Profile Withholding Value % (0-100)."
+        }
+      },
+      "type": "object"
+    },
+    "TaxProfileResponse": {
+      "properties": {
+        "description": {
+          "description": "Free-text description of the tax profile.",
+          "example": "Standard-rated supplies",
+          "type": "string"
+        },
+        "isDefault": {
+          "description": "When true, this is the organization's default tax profile.",
+          "example": false,
+          "type": "boolean"
+        },
+        "isShipping": {
+          "description": "When true, the profile applies to shipping.",
+          "example": false,
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Display name of the tax profile.",
+          "example": "GST 18%",
+          "type": "string"
+        },
+        "organizationResourceId": {
+          "description": "Resource ID of the organization that owns the profile.",
+          "example": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+          "type": "string"
+        },
+        "resourceId": {
+          "description": "Resource ID of the tax profile.",
+          "example": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+          "type": "string"
+        },
+        "status": {
+          "description": "Whether the profile can be used: ACTIVE or INACTIVE.",
+          "enum": [
+            "ACTIVE",
+            "INACTIVE"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "taxParts": {
+          "description": "Composite tax: the named parts the profile's tax is split into. Absent when the profile is not composite.",
+          "items": {
+            "$ref": "#/definitions/TaxPartResponse"
+          },
+          "type": "array"
+        },
+        "taxTypeCode": {
+          "description": "Code of the tax type the profile belongs to (see the '/tax-types' API).",
+          "example": "STANDARD_RATED_SUPPLIES",
+          "type": "string"
+        },
+        "taxTypeName": {
+          "description": "Display name of the tax type the profile belongs to.",
+          "example": "Standard-Rated Supplies",
+          "type": "string"
+        },
+        "vatType": {
+          "description": "How vatValue is applied: PERCENTAGE (a rate) or FLAT (a fixed amount). Only a PERCENTAGE profile can be composite.",
+          "enum": [
+            "PERCENTAGE",
+            "FLAT"
+          ],
+          "example": "PERCENTAGE",
+          "type": "string"
+        },
+        "vatValue": {
+          "description": "Tax rate of the profile. For a composite profile, the sum of the part rates.",
+          "example": 18,
+          "type": "number"
         }
       },
       "type": "object"
@@ -34858,13 +35165,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customSnapshotDates": {
+          "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (snapshotDate, still required).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "outputFormat": {
           "default": "XLSX",
@@ -35061,13 +35376,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primaryStartDate / primaryEndDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "outputFormat": {
           "default": "XLSX",
@@ -35244,13 +35567,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primaryStartDate / primaryEndDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "outputFormat": {
           "default": "XLSX",
@@ -35552,7 +35883,7 @@
           "type": "string"
         },
         "selectedColumns": {
-          "description": "Columns to include. Omit for the report's default columns. Use from this: \"name\", \"reference\", \"kind\", \"type\", \"lender\", \"status\", \"drawdownDate\", \"endDate\", \"loanTermInMonths\", \"annualInterestRate\", \"principalAmount\", \"currentLiabilityAccount\", \"nonCurrentLiabilityAccount\", \"openingBalance\", \"drawdownsInPeriod\", \"repaymentsInPeriod\", \"interestInPeriod\", \"feesInPeriod\", \"nonCashChangesInPeriod\", \"closingBalance\", \"principalOutstanding\", \"currentPortion\", \"nonCurrentPortion\", \"accruedInterest\", \"unamortizedCosts\", \"overdueAmount\", \"interestToAssetInPeriod\", \"interestAddedToPrincipalInPeriod\", \"interestPaidInPeriod\", \"withholdingTaxInPeriod\", \"feesAmortizedInPeriod\", \"financeCostInPeriod\".",
+          "description": "Columns to include. Omit for the report's default columns. Use from this: \"name\", \"reference\", \"kind\", \"type\", \"lender\", \"status\", \"drawdownDate\", \"trackingStartDate\", \"endDate\", \"loanTermInMonths\", \"annualInterestRate\", \"principalAmount\", \"currentLiabilityAccount\", \"nonCurrentLiabilityAccount\", \"openingBalance\", \"drawdownsInPeriod\", \"repaymentsInPeriod\", \"interestInPeriod\", \"feesInPeriod\", \"nonCashChangesInPeriod\", \"closingBalance\", \"principalOutstanding\", \"currentPortion\", \"nonCurrentPortion\", \"accruedInterest\", \"unamortizedCosts\", \"nextDueDate\", \"nextDueAmount\", \"interestToAssetInPeriod\", \"interestAddedToPrincipalInPeriod\", \"interestPaidInPeriod\", \"feesAmortizedInPeriod\", \"financeCostInPeriod\".",
           "items": {
             "type": "string"
           },
@@ -35595,13 +35926,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (startDate / endDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -35787,13 +36126,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customSnapshotDates": {
+          "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (endDate, still required).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -36112,13 +36459,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customSnapshotDates": {
+          "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (primarySnapshotDate, still required).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -36376,13 +36731,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customSnapshotDates": {
+          "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (primarySnapshotDate, still required).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -36439,13 +36802,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primarySnapshotStartDate / primarySnapshotEndDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -36643,7 +37014,8 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
@@ -36654,6 +37026,13 @@
         "currentDayEpoch": {
           "description": "Optional override for \"today\" (epoch millis) when resolving THROUGH_TODAY YTD windows; omitted = server time.",
           "type": "integer"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primarySnapshotStartDate / primarySnapshotEndDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -37203,13 +37582,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customPeriods": {
+          "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primarySnapshotStartDate / primarySnapshotEndDate, still required). Periods may overlap.",
+          "items": {
+            "$ref": "#/definitions/CustomPeriod"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -37291,13 +37678,21 @@
             "PREVIOUS_MONTHS",
             "PREVIOUS_DAYS",
             "PREVIOUS_QUARTERS",
-            "PREVIOUS_YEARS"
+            "PREVIOUS_YEARS",
+            "CUSTOM_PERIODS"
           ],
           "type": "string"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "customSnapshotDates": {
+          "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (primarySnapshotDate, still required).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
@@ -38970,6 +39365,10 @@
           "maxItems": 200,
           "type": "array"
         },
+        "purchaseOrderResourceId": {
+          "description": "Resource ID of the purchase order the bill belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one.",
+          "type": "string"
+        },
         "reference": {
           "description": "Bill reference or number.",
           "type": "string"
@@ -39001,10 +39400,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -39172,7 +39571,7 @@
               "$ref": "#/definitions/MJCurrency"
             }
           ],
-          "description": "Transaction currency (ISO 4217)."
+          "description": "Currency of the cash account (ISO 4217). Optional; when sent, sourceCurrency must match the currency of the cash account, and a different currency is rejected."
         },
         "internalNotes": {
           "description": "Internal notes, visible only inside the organization.",
@@ -39211,10 +39610,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/MJCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency (ISO 4217)."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, amounts include tax.",
@@ -39561,6 +39960,11 @@
     },
     "UpdateContactClientRequest": {
       "properties": {
+        "billPaymentAdviceTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type BILL_PAYMENT_ADVICE, its bill payment advices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "billingAddress": {
           "allOf": [
             {
@@ -39571,6 +39975,31 @@
         },
         "billingName": {
           "description": "Name shown on billing documents.",
+          "type": "string"
+        },
+        "cashInReceiptEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type CASH_IN_RECEIPT, its cash-in receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "cashInReceiptTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type DIRECT_CASH_IN_RECEIPT, its cash-in receipts print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "cashOutAdviceTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type DIRECT_CASH_OUT_ADVICE, its cash-out advices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "collectionRequestEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type COLLECTION_REQUEST, its collection requests are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "collectionRequestTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type COLLECTION_REQUEST, its collection requests print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "currencyCode": {
@@ -39594,11 +40023,18 @@
           "type": "string"
         },
         "customerCreditNoteEmailTemplateResourceId": {
-          "description": "Resource ID of the credit note email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_CREDIT_NOTE, its customer credit notes are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerCreditNoteTemplateResourceId": {
-          "description": "Resource ID of the credit note template used for this customer.",
+          "description": "Resource ID of the PDF template, of type CUSTOMER_CREDIT, its customer credit notes print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerInvoiceDeliverySlipTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type INVOICE_DELIVERY_SLIP, its invoice delivery slips print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerInvoiceNotes": {
@@ -39606,7 +40042,13 @@
           "type": "string"
         },
         "customerInvoiceTemplateResourceId": {
-          "description": "Resource ID of the invoice template used for this customer.",
+          "description": "Resource ID of the PDF template, of type INVOICE, its invoices print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerOrderDeliverySlipTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type ORDER_DELIVERY_SLIP, its sale order delivery slips print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerPaymentAccountResourceId": {
@@ -39647,24 +40089,44 @@
           ],
           "type": "string"
         },
+        "customerPurchaseOrderTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type PURCHASE_ORDER, its purchase orders print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "customerReceiptTemplateResourceId": {
-          "description": "Resource ID of the receipt template used for this customer.",
+          "description": "Resource ID of the PDF template, of type RECEIPT, its invoice payment receipts print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerRefundEmailTemplateResourceId": {
-          "description": "Resource ID of the refund email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_REFUND_RECEIPT, its customer refund receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerRefundTemplateResourceId": {
-          "description": "Resource ID of the refund template used for this customer.",
+          "description": "Resource ID of the PDF template, of type REFUND, its customer refunds print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerSaleOrderConfirmationTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type SALE_ORDER_CONFIRMATION, its sale orders print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "customerSaleQuoteTemplateResourceId": {
+          "description": "Resource ID of the PDF template, of type SALE_QUOTE, its sale quotes print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerStatementScheduleEmailTemplateResourceId": {
-          "description": "Resource ID of the statement schedule email template used for this customer.",
+          "description": "Resource ID of the email template, of type CUSTOMER_STATEMENT_SCHEDULE, its scheduled statements are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerStatementTemplateResourceId": {
-          "description": "Resource ID of the statement template used for this customer.",
+          "description": "Resource ID of the PDF template, of type CUSTOMER_STATEMENT, its customer statements print with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "customerTaxProfileResourceId": {
@@ -39692,6 +40154,21 @@
           "maxItems": 50,
           "type": "array"
         },
+        "invoiceEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE, its invoices are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "invoicePaymentEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE_PAYMENT_RECEIPT, its invoice payment receipts are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
+        "invoicePaymentReminderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type INVOICE_PAYMENT_REMINDER, its payment reminders are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "jazMagicAutoFill": {
           "description": "AI auto-fill mode for contact update.",
           "enum": [
@@ -39702,7 +40179,7 @@
           "type": "string"
         },
         "name": {
-          "description": "Contact name.",
+          "description": "Contact name. Unique per organization. Names are compared after trimming, replacing spaces\nwith underscores, and lowercasing, so renaming a contact to \"ACME_TRADING\" is rejected when\n\"Acme Trading\" already exists.",
           "type": "string"
         },
         "notes": {
@@ -39713,12 +40190,22 @@
           "description": "Phone number (E.164 format).",
           "type": "string"
         },
+        "purchaseOrderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type PURCHASE_ORDER, its purchase orders are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
+        },
         "registrationId": {
           "description": "Company registration number.",
           "type": "string"
         },
         "resourceId": {
           "description": "Resource ID of the contact, from the URL path.",
+          "type": "string"
+        },
+        "saleQuoteEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type SALE_QUOTE, its sale quotes are emailed with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
           "type": "string"
         },
         "shippingAddresses": {
@@ -39728,6 +40215,11 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "subscriptionReminderEmailTemplateResourceId": {
+          "description": "Resource ID of the email template, of type SUBSCRIPTION_REMINDER, its subscription reminders are sent with. Left out or null keeps the current one.",
+          "example": "41f626a3-9635-410c-bb5b-f34443e6903e",
+          "type": "string"
         },
         "supplier": {
           "description": "When true, the contact is a supplier.",
@@ -40060,10 +40552,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -40332,11 +40824,11 @@
           "type": "string"
         },
         "isEligibleClaims": {
-          "description": "Eligible for Claims. Leave the field out (or send null) for no change. Turning it off is refused while a claim\nawaits approval or posting or a claims balance is left; the claim profile is kept.",
+          "description": "Eligible for Claims. Leave the field out (or send null) for no change. Turning it off is refused while a claim\nawaits approval (FOR_APPROVAL) or posting (PROCESSED) or a claims balance is left; the claim profile is kept.",
           "type": "boolean"
         },
         "isEligiblePayruns": {
-          "description": "Eligible for Payruns. Leave the field out (or send null) for no change. Turning it off is refused while the\nemployee is in a draft payrun. At least one of the two stays on.",
+          "description": "Eligible for Payruns. Leave the field out (or send null) for no change. Turning it off is refused while the\nemployee is in a DRAFT or PROCESSED payrun. At least one of the two stays on.",
           "type": "boolean"
         },
         "managerEmployeeResourceId": {
@@ -40624,6 +41116,10 @@
           "description": "Resource ID of the invoice, from the URL path.",
           "type": "string"
         },
+        "saleOrderResourceId": {
+          "description": "Resource ID of the sale order the invoice belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one.",
+          "type": "string"
+        },
         "saveAsDraft": {
           "description": "When false, converts a draft invoice to active. Setting true on an active invoice is rejected.",
           "type": "boolean"
@@ -40660,10 +41156,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -40845,10 +41341,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax.",
@@ -41332,7 +41828,7 @@
           "type": "string"
         },
         "packTemplates": {
-          "description": "Templates included in the pack, in order, 1 to 20. Replaces the pack's current list. Report packs only. When the included templates change, update the includedComponents of templateConfiguration in the same request so the two stay in step.",
+          "description": "Templates included in the pack, in order, 1 to 20. Replaces the pack's current list. Report packs only. When the included templates change, every TEMPLATE component in includedComponents, of the templateConfiguration sent or else of the stored one, must name one of them: update templateConfiguration in the same request so the two stay in step, or the request is rejected.",
           "items": {
             "$ref": "#/definitions/PackTemplateRequest"
           },
@@ -41341,7 +41837,7 @@
           "type": "array"
         },
         "templateConfiguration": {
-          "description": "Template layout, as a JSON-encoded string. Replaces the stored layout in full. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. Rows marked \"deletable\": false in the stored layout must be kept, and a new or changed formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A changed logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO; a logo the stored layout already prints in the same place is kept as it is. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused, unless the stored layout holds it and it is sent back unchanged.",
+          "description": "Template layout, as a JSON-encoded string. Replaces the stored layout in full. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. Rows marked \"deletable\": false in the stored layout must be kept, and a new or changed formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A changed logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO; a logo the stored layout already prints in the same place is kept as it is. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused, unless the stored layout holds it and it is sent back unchanged. A TEMPLATE's templateResourceId sent back unchanged is still refused when packTemplates no longer lists its template.",
           "type": "string"
         },
         "templateName": {
@@ -42055,7 +42551,7 @@
               "$ref": "#/definitions/BTExchangeRate"
             }
           ],
-          "description": "Payment currency and exchange rate details."
+          "description": "Payment currency and exchange rate details. Optional; when sent, sourceCurrency must match the currency of the payment account (accountResourceId, or the saved account when omitted), and a different currency is rejected."
         },
         "customFields": {
           "description": "Custom field values for this payment.",
@@ -42582,10 +43078,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax.",
@@ -42687,7 +43183,7 @@
           "type": "boolean"
         },
         "defaultAppendices": {
-          "description": "PDF files merged after the document when it is sent for signature, in order, up to 10, each once. Upload each with Upload Signature Profile Appendix and pass the file it returns as it is; a file the profile already holds is kept when sent back as the profile returns it. On update, replaces the stored list in full; send an empty list to remove them all.",
+          "description": "PDF files merged after the document when it is sent for signature, in order: up to 10, each once, and at most 8 MB in all. Upload each with Upload Signature Profile Appendix and pass the file it returns as it is; a file the profile already holds is kept when sent back as the profile returns it. On update, replaces the stored list in full; send an empty list to remove them all.",
           "items": {
             "$ref": "#/definitions/SignatureProfileAppendixRequest"
           },
@@ -42862,10 +43358,10 @@
         "taxCurrency": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrency"
+              "$ref": "#/definitions/BTTaxCurrency"
             }
           ],
-          "description": "Tax currency and exchange rate details."
+          "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
           "description": "When true, listed prices already include tax. Required when isTaxVATApplicable is set.",
@@ -42915,6 +43411,14 @@
         "name": {
           "description": "Display name of the tax profile.",
           "type": "string"
+        },
+        "taxParts": {
+          "description": "Composite tax parts. Omit it (or send null) to keep the saved parts, send an empty list to make the profile plain again, or send 2 to 5 parts to replace them. The part rates must add up exactly to vatValue, including when only vatValue changes.",
+          "items": {
+            "$ref": "#/definitions/TaxPartRequest"
+          },
+          "maxItems": 5,
+          "type": "array"
         },
         "taxType": {
           "default": "OTHER_NOT_GST",
@@ -43503,7 +44007,10 @@
           "type": "string"
         },
         "pct": {
-          "description": "Percentage change, from -100 to +500.",
+          "description": "Percentage change, from -100 to +500. 0 holds the targeted accounts flat under a wider\nadjustment (for example one account at 0 under its account type at +10).",
+          "example": 10,
+          "maximum": 500,
+          "minimum": -100,
           "type": "number"
         },
         "scope": {
@@ -47690,7 +48197,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Void and delete a cash entry (cash-in, cash-out, or cash transfer).",
+        "description": "Void and delete a cash entry (cash-in, cash-out, or cash transfer). A refused delete answers with the entry's own reason, for example PAYRUN_PAYOUT_LINKED_TO_PAYRUN for a payrun payout, which is voided from its payrun instead.",
         "operationId": "delete-cash-entry",
         "parameters": [
           {
@@ -54907,7 +55414,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a contact.",
+        "description": "Create a contact. The name is unique per organization. Names are compared after trimming, replacing spaces with underscores, and lowercasing, so creating \"ACME_TRADING\" is rejected with DUPLICATE_CONTACT_FOUND when \"Acme Trading\" already exists. The fields ending in TemplateResourceId give the contact its own PDF and email templates, used for its documents instead of the organization's default template of each type; each must name a template of the organization of the type its description gives. Left out, the contact uses the default.",
         "operationId": "create-contact",
         "parameters": [
           {
@@ -54983,7 +55490,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create or update contacts in bulk (async background job). Returns a job ID for tracking progress via the Search Background Jobs endpoint.",
+        "description": "Create or update contacts in bulk (async background job). Returns a job ID for tracking progress via the Search Background Jobs endpoint.\n\nContact names are unique per organization, compared after trimming, replacing spaces with underscores, and lowercasing, so \"Acme Trading\" and \"ACME_TRADING\" count as the same name. A row whose name is already taken is rejected with DUPLICATE_CONTACT_FOUND, the other rows in the batch are still created, and the job reports PARTIAL_SUCCESS with the rejected rows counted in failedCount.\n\nA row sets the contact's own invoice, receipt, customer credit note, refund and statement PDF templates under the names Create Contact uses (the earlier invoicePdfResourceId, invoicePaymentPdfResourceId, customerCreditPdfResourceId, customerRefundPdfResourceId and customerStatementPdfResourceId are still accepted), and seven email templates. The other template fields of Create Contact cannot be set in bulk: a row sending one is refused with 422, so set them with Update Contact.",
         "operationId": "create-contact-bulk-upsert",
         "parameters": [
           {
@@ -55201,7 +55708,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single contact by its resource ID.",
+        "description": "Get a single contact by its resource ID. The fields ending in TemplateResourceId are the PDF and email templates the contact uses instead of the organization's defaults; a type with none uses the organization's default template of that type.",
         "operationId": "get-contact",
         "parameters": [
           {
@@ -55273,7 +55780,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing contact.",
+        "description": "Update an existing contact. The name is unique per organization. Names are compared after trimming, replacing spaces with underscores, and lowercasing, so renaming to \"ACME_TRADING\" is rejected with DUPLICATE_CONTACT_FOUND when \"Acme Trading\" already exists. A template field (ending in TemplateResourceId) left out or null keeps the template the contact uses, so send only the templates to change. An assignment cannot be removed, only replaced: to go back to the organization's template of a type, send the resource ID of its current default template.",
         "operationId": "update-contact",
         "parameters": [
           {
@@ -56987,6 +57494,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -61856,7 +62374,7 @@
             "type": "file"
           },
           {
-            "description": "URL to download the export from, instead of sending file. The name at the end of the URL path is kept as the file name and must end in .xlsx, .xls or .csv. Max 10 MB.",
+            "description": "URL to download the export from, instead of sending file. Must be a public http or https address. The name at the end of the URL path is kept as the file name and must end in .xlsx, .xls or .csv. Max 10 MB.",
             "in": "formData",
             "name": "sourceUrl",
             "type": "string"
@@ -64423,7 +64941,7 @@
             "type": "integer"
           },
           {
-            "description": "Zero-indexed row offset into the result set.",
+            "description": "Zero-indexed page number; with limit 10, offset 1 returns rows 11 to 20.",
             "in": "query",
             "name": "offset",
             "type": "integer"
@@ -65365,7 +65883,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create an employee. An employee is Eligible for Claims, Eligible for Payruns or both: both off is refused with EMPLOYEE_ELIGIBILITY_REQUIRED, and Claims on without a claim profile with EMPLOYEE_CLAIM_PROFILE_REQUIRED.",
+        "description": "Create an employee. An employee is Eligible for Claims, Eligible for Payruns or both: both off is refused with EMPLOYEE_ELIGIBILITY_REQUIRED, and Claims on without a claim profile with EMPLOYEE_CLAIM_PROFILE_REQUIRED. Pay is set up separately: call Create Employee Pay Detail with the new employee's resourceId.",
         "operationId": "create-employee",
         "parameters": [
           {
@@ -65505,7 +66023,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job to create/update/delete employees from resolved rows (the confirm step after preprocess). Returns a job handle (jobId + Firebase subscription path). The server caps a batch at 100 rows total and validates settlement before deleting.",
+        "description": "Dispatch a background job to create/update/delete employees from resolved rows (the confirm step after preprocess). Returns a job handle (jobId + Firebase subscription path). The server caps a batch at 100 rows total and validates settlement before deleting. A row's payProfileResourceId and payFromDate set up or move its pay by the same rules as the import sheet, checked before the job starts; the job saves the pay right after the row's employee.",
         "operationId": "create-employee-import",
         "parameters": [
           {
@@ -65575,7 +66093,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Parse an uploaded employee import sheet, resolve human references (manager/approver/user email, claim-profile name) to resource IDs, validate, and return a preview of create/update/delete rows plus per-row errors. No employees are written.",
+        "description": "Parse an uploaded employee import sheet, resolve human references (manager/approver/user email, claim-profile and pay-profile names) to resource IDs, validate, and return a preview of create/update/delete rows plus per-row errors. A row that sets up or moves pay shows it in payChange (NEW, or PAY_FROM_MOVED for a moved first day), payProfileResourceId, payProfileName and payFromDate, ready to send to Import Employees. No employees are written.",
         "operationId": "create-employee-import-preprocess",
         "parameters": [
           {
@@ -65782,7 +66300,7 @@
     },
     "/api/v1/employees/{resourceId}": {
       "delete": {
-        "description": "Soft-delete an employee. The server blocks deletion when the employee has an outstanding balance or in-progress claims.",
+        "description": "Soft-delete an employee. The server blocks deletion when the employee has an outstanding balance, net pay a FINALIZED payrun still owes them, a payslip in a PROCESSED payrun, or a claim awaiting approval (FOR_APPROVAL) or posting (PROCESSED).",
         "operationId": "delete-employee",
         "parameters": [
           {
@@ -65905,7 +66423,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing employee. Every save keeps at least one of isEligibleClaims and isEligiblePayruns on (EMPLOYEE_ELIGIBILITY_REQUIRED), and a claim profile while Claims is on (EMPLOYEE_CLAIM_PROFILE_REQUIRED). Turning Payruns off is refused while the employee is in a draft payrun (EMPLOYEE_PAYRUNS_ELIGIBILITY_LOCKED), and Claims off while a claim awaits approval or posting or a claims balance is left (EMPLOYEE_CLAIMS_ELIGIBILITY_LOCKED).",
+        "description": "Update an existing employee. Every save keeps at least one of isEligibleClaims and isEligiblePayruns on (EMPLOYEE_ELIGIBILITY_REQUIRED), and a claim profile while Claims is on (EMPLOYEE_CLAIM_PROFILE_REQUIRED). Turning Payruns off is refused while the employee is in a DRAFT or PROCESSED payrun (EMPLOYEE_PAYRUNS_ELIGIBILITY_LOCKED), and Claims off while a claim awaits approval (FOR_APPROVAL) or posting (PROCESSED) or a claims balance is left (EMPLOYEE_CLAIMS_ELIGIBILITY_LOCKED). Pay is changed separately, with Create Employee Pay Detail and Update Employee Pay Detail.",
         "operationId": "update-employee",
         "parameters": [
           {
@@ -67938,7 +68456,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Render a report pack as a PDF and return a link to download it. The link expires 30 minutes after the response is returned. Choose the pack by templateResourceId or templateName; when both are sent, templateResourceId is used, and when neither is sent, the default report pack is used. Leave out dateStart and dateEnd to use the period saved on the report pack; a report pack saved with a custom period needs both dates. Rendering can take several minutes, and a request still rendering after 5 minutes is ended with 503. A section that fails to render is left out of the PDF and the request still succeeds; a pack that cannot be rendered at all returns 500.",
+        "description": "Render a report pack as a PDF and return a link to download it. The link expires 30 minutes after the response is returned. Choose the pack by templateResourceId or templateName; when both are sent, templateResourceId is used, and when neither is sent, the default report pack is used. Leave out dateStart and dateEnd to use the period saved on the report pack; a report pack saved with a custom period needs both dates. Rendering can take several minutes, and a request still rendering after 5 minutes is ended with 503. When a section cannot be produced, the request returns 422 with error_type report_pack_section_failed and error_details listing up to 10 failed sections as title, position and reason (too_large, data_unavailable, not_supported, timed_out, empty or failed), so the report pack template or the date range can be fixed; a pack that cannot be rendered for any other reason returns 500.",
         "operationId": "generate-report-packs-pdf",
         "parameters": [
           {
@@ -67991,8 +68509,14 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "413": {
+            "description": "The report is too large to export as one PDF: error_type BODY_TOO_LARGE; narrow the date range or filters.",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "A validation error, or error_type report_pack_section_failed: a section could not be produced; error_details lists failed_sections (title, position, reason) and failed_section_count.",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -68010,7 +68534,7 @@
             }
           },
           "503": {
-            "description": "Request timed out: the pack was still rendering after 5 minutes.",
+            "description": "The service is busy with other reports (error_type BODY_BUSY, with Retry-After), or the request timed out: the pack was still rendering after 5 minutes.",
             "schema": {
               "type": "string"
             }
@@ -72489,6 +73013,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -73807,7 +74342,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Search agent judgment records (jots) in the caller's organization. Filters: entity ref (TYPE:resourceId containment), kind, tier, dispositionVerb, freetext (case-insensitive substring over call and why), createdFrom/createdTo (epoch ms, inclusive), firstParty (true = only entries from Jaz-operated agent surfaces, server-stamped origin; false = only the rest), and pinned (true = only pinned entries, the same predicate the pinned sort uses; false = only unpinned). Sort is pinned server-side (tierNorm=CRITICAL OR withheldWrite first, then createdAt DESC), no client sort. Set includeStats=true for per-credential disposition counts alongside the page. Organization scope is stamped from the API key.",
+        "description": "Search agent judgment records (jots) in the caller's organization. Filters: entity ref (TYPE:resourceId containment), kind, tier, dispositionVerb, freetext (case-insensitive substring over call and why), createdFrom/createdTo (epoch ms, inclusive), firstParty (true = only entries from Jaz-operated agent surfaces, server-stamped origin; false = only the rest), and pinned (true = only pinned entries, the same predicate the pinned sort uses; false = only unpinned). Sort is pinned server-side (tierNorm=CRITICAL OR withheldWrite first, then createdAt DESC), no client sort. Set includeStats=true for per-credential disposition counts alongside the page. Organization scope is stamped from the API key. Each result carries the attribution the caller declared when the jot was written: interactionChannel is the surface the caller declared, or unknown when none was declared, and is absent on entries recorded before attribution began; agentInvoked is true when an agent drove the write, false when a person did, and absent when not declared. Both are caller-declared and never a trust signal.",
         "operationId": "search-jot",
         "parameters": [
           {
@@ -78759,7 +79294,7 @@
             "type": "string"
           },
           {
-            "description": "URL to download the file from (required if sourceType=URL). Apart from CSV and XLSX, which are typed by their extension, the file type is detected from the downloaded content. A ZIP is accepted, under the same rules as sourceFile, only when the URL path ends in .zip. Any other file whose content is a ZIP, such as a DOCX or PPTX, is rejected. Max 65536 characters.",
+            "description": "URL to download the file from (required if sourceType=URL). Must be a public http or https address. Apart from CSV and XLSX, which are typed by their extension, the file type is detected from the downloaded content. A ZIP is accepted, under the same rules as sourceFile, only when the URL path ends in .zip. Any other file whose content is a ZIP, such as a DOCX or PPTX, is rejected. Max 65536 characters.",
             "in": "formData",
             "name": "sourceURL",
             "type": "string"
@@ -78881,7 +79416,7 @@
             "type": "file"
           },
           {
-            "description": "URL to download the receipt from (required if sourceType=URL). Apart from CSV and XLSX, which are typed by their extension, the file type is detected from the downloaded content. A ZIP is accepted, under the same rules as sourceFile, only when the URL path ends in .zip. Any other file whose content is a ZIP, such as a DOCX or PPTX, is rejected. Max 65536 characters.",
+            "description": "URL to download the receipt from (required if sourceType=URL). Must be a public http or https address. Apart from CSV and XLSX, which are typed by their extension, the file type is detected from the downloaded content. A ZIP is accepted, under the same rules as sourceFile, only when the URL path ends in .zip. Any other file whose content is a ZIP, such as a DOCX or PPTX, is rejected. Max 65536 characters.",
             "in": "formData",
             "name": "sourceURL",
             "type": "string"
@@ -79020,7 +79555,7 @@
             "type": "string"
           },
           {
-            "description": "URL to download the file from (required if sourceType=URL). Max 65536 characters.",
+            "description": "URL to download the file from (required if sourceType=URL). Must be a public http or https address. Max 65536 characters.",
             "in": "formData",
             "name": "sourceURL",
             "type": "string"
@@ -86760,7 +87295,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a posting rule. Posting rules control how approved claims group into journals at conversion.",
+        "description": "Create a posting rule. Posting rules control how PROCESSED claims group into journals at conversion.",
         "operationId": "create-posting-rule",
         "parameters": [
           {
@@ -88387,6 +88922,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -89975,6 +90521,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -97265,6 +97822,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -98863,6 +99431,17 @@
             "name": "file",
             "required": true,
             "type": "file"
+          },
+          {
+            "default": "INTERNAL",
+            "description": "Whether the attachment is INTERNAL or EXTERNAL. INTERNAL attachments are never sent to the contact. Omit to store the attachment as INTERNAL.",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL"
+            ],
+            "in": "formData",
+            "name": "attachmentType",
+            "type": "string"
           }
         ],
         "produces": [
@@ -102482,11 +103061,11 @@
         "consumes": [
           "multipart/form-data"
         ],
-        "description": "Upload a PDF to append to the documents sent with a signature profile, and get back the file to put in its defaultAppendices, as it is. A profile takes only PDFs uploaded for its own organization. Uploading changes no profile. The file must be a PDF of at most 8 MB; its type is read from the file itself, not from its name or the type sent with it. Anyone who has an uploaded file's address can open it, as with every appended PDF.",
+        "description": "Upload a PDF to append to the documents sent with a signature profile, and get back the file to put in its defaultAppendices, as it is. A profile takes only PDFs uploaded for its own organization. Uploading changes no profile. The file must be a PDF of at most 8 MB; its type is read from the file itself, not from its name or the type sent with it. The PDFs a profile appends can add up to at most 8 MB in all. Anyone who has an uploaded file's address can open it, as with every appended PDF.",
         "operationId": "create-signature-profile-appendice",
         "parameters": [
           {
-            "description": "The PDF to append. At most 8 MB.",
+            "description": "The PDF to append, at most 8 MB. The PDFs of a profile can add up to at most 8 MB in all.",
             "in": "formData",
             "name": "file",
             "required": true,
@@ -104918,7 +105497,22 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/BaseResponse"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/PageableResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/definitions/TaxProfileResponse"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             }
           },
           "400": {
@@ -104972,7 +105566,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a tax profile.",
+        "description": "Create a tax profile. Send taxParts to make it a composite profile: 2 to 5 named parts (e.g. Central tax 9% + State tax 9%) whose rates add up exactly to taxRate. The tax of every line using the profile is then also reported split into those parts.",
         "operationId": "create-tax-profile",
         "parameters": [
           {
@@ -104992,7 +105586,19 @@
           "201": {
             "description": "Created",
             "schema": {
-              "$ref": "#/definitions/BaseResponse"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BaseResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/TaxProfileResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             }
           },
           "400": {
@@ -105068,7 +105674,22 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/BaseResponse"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/PageableResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/definitions/TaxProfileResponse"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             }
           },
           "400": {
@@ -105214,7 +105835,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/BaseResponse"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BaseResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/TaxProfileResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             }
           },
           "400": {
@@ -105268,7 +105901,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing tax profile.",
+        "description": "Update an existing tax profile. taxParts: omit it to keep the saved composite parts, send [] to make the profile plain again, or send 2 to 5 parts to replace them. The parts must still add up to vatValue when only vatValue changes.",
         "operationId": "update-tax-profile",
         "parameters": [
           {
@@ -105295,7 +105928,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/BaseResponse"
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BaseResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/TaxProfileResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
             }
           },
           "400": {
@@ -107108,7 +107753,7 @@
       "name": "Claims"
     },
     {
-      "description": "Convert approved claims into journals and manage employee payouts.",
+      "description": "Convert PROCESSED claims into journals and manage employee payouts.",
       "name": "Claim Posting & Payouts"
     },
     {
@@ -107120,7 +107765,7 @@
       "name": "Claim Profiles"
     },
     {
-      "description": "Manage the rules that control how approved claims group into journals at conversion.",
+      "description": "Manage the rules that control how PROCESSED claims group into journals at conversion.",
       "name": "Posting Rules"
     },
     {
@@ -107128,11 +107773,39 @@
       "name": "Employees"
     },
     {
+      "description": "Create, update, search, and delete pay types: the kinds of pay, deduction, and employer cost on a payslip.",
+      "name": "Pay Types"
+    },
+    {
+      "description": "Create, update, search, and delete the rules that set how a finalized payrun's journal posts.",
+      "name": "Payrun Posting Rules"
+    },
+    {
+      "description": "Create, update, search, and delete pay profiles: a pay frequency, a currency, and the recurring pay types of the employees on them.",
+      "name": "Pay Profiles"
+    },
+    {
+      "description": "Put employees on pay profiles from a date with their own figures, correct or end those pay details, and search them.",
+      "name": "Employee Pay Details"
+    },
+    {
+      "description": "Create, populate, update, validate, finalize, unpost, and void payruns, and manage their employees and payslip lines.",
+      "name": "Payruns"
+    },
+    {
+      "description": "Get, search, and refresh payslips, and make their PDFs again.",
+      "name": "Payslips"
+    },
+    {
+      "description": "Preview and make payouts of a finalized payrun's net pay, recorded or paid through the payment gateway, and void a recorded payout.",
+      "name": "Payrun Payouts"
+    },
+    {
       "description": "Create and manage recurring journal schedules.",
       "name": "Scheduled Journals"
     },
     {
-      "description": "Record cash-in, cash-out, and cash transfer entries.",
+      "description": "Record cash-in, cash-out, and cash transfer entries, and manage their attachments.",
       "name": "Direct Cash Entries"
     },
     {
@@ -107232,6 +107905,10 @@
       "name": "Organization Currencies"
     },
     {
+      "description": "View and update the defaults new documents of each transaction family start from: their numbering, payment term, notes, currency, line item account and tax, and delivery and display options.",
+      "name": "Transaction Defaults"
+    },
+    {
       "description": "View feature modules.",
       "name": "Modules"
     },
@@ -107256,6 +107933,10 @@
       "name": "Loans"
     },
     {
+      "description": "List and configure the customer and supplier deposit accounts on the chart of accounts.",
+      "name": "Deposits"
+    },
+    {
       "description": "Export statement of account reports.",
       "name": "Statement of Account"
     },
@@ -107276,8 +107957,24 @@
       "name": "SQL Query"
     },
     {
-      "description": "Create, update, search, and delete the organization's report templates, and set the default template for each report type.",
+      "description": "Create, update, search, and delete the organization's report templates, set the default template for each report type, and download a report pack as a PDF.",
       "name": "Organization Report Templates"
+    },
+    {
+      "description": "Create, update, search, and delete the organization's email templates, the emails sent with invoices, credit notes, receipts, quotes, purchase orders and payslips and as payment, subscription and statement reminders, and set the default template for each type.",
+      "name": "Email Templates"
+    },
+    {
+      "description": "Create, update, search, and delete the PDF templates that lay out the organization's printed documents, set the default template for each type, and list the styles a template can be drawn in.",
+      "name": "PDF Templates"
+    },
+    {
+      "description": "Create, update, search, and delete signature profiles, the e-sign templates that hold the signers, emails, reminders, and completion rules a sale quote or purchase request is sent for signature with, and set the default profile for each document type. Documents are sent for signature in the app.",
+      "name": "Signature Profiles"
+    },
+    {
+      "description": "Upload export files from another accounting system, preview them, start a transfer of chart of accounts, contacts, items and opening balances into the organization, and follow or cancel it.",
+      "name": "Data Transfer"
     },
     {
       "description": "Search and monitor the status of asynchronous background jobs.",
@@ -107302,58 +107999,6 @@
     {
       "description": "List, add, edit, delete, and resolve comments on invoices, bills, credit notes, and bank records, and read and update notifications.",
       "name": "Collaboration"
-    },
-    {
-      "description": "Create, update, search, and delete the rules that set how a finalized payrun's journal posts.",
-      "name": "Payrun Posting Rules"
-    },
-    {
-      "description": "Create, populate, update, validate, finalize, unpost, and void payruns, and manage their employees and payslip lines.",
-      "name": "Payruns"
-    },
-    {
-      "description": "Get, search, and refresh payslips, and make their PDFs again.",
-      "name": "Payslips"
-    },
-    {
-      "description": "Preview and make payouts of a finalized payrun's net pay, recorded or paid through the payment gateway, and void a recorded payout.",
-      "name": "Payrun Payouts"
-    },
-    {
-      "description": "Create, update, search, and delete pay types: the kinds of pay, deduction, and employer cost on a payslip.",
-      "name": "Pay Types"
-    },
-    {
-      "description": "Create, update, search, and delete pay profiles: a pay frequency, a currency, and the recurring pay types of the employees on them.",
-      "name": "Pay Profiles"
-    },
-    {
-      "description": "Put employees on pay profiles from a date with their own figures, correct or end those pay details, and search them.",
-      "name": "Employee Pay Details"
-    },
-    {
-      "description": "List and configure the customer and supplier deposit accounts on the chart of accounts.",
-      "name": "Deposits"
-    },
-    {
-      "description": "Create, update, search, and delete the PDF templates that lay out the organization's printed documents, set the default template for each type, and list the styles a template can be drawn in.",
-      "name": "PDF Templates"
-    },
-    {
-      "description": "Create, update, search, and delete the organization's email templates, the emails sent with invoices, credit notes, receipts, quotes, purchase orders and payslips and as payment, subscription and statement reminders, and set the default template for each type.",
-      "name": "Email Templates"
-    },
-    {
-      "description": "Create, update, search, and delete signature profiles, the e-sign templates that hold the signers, emails, reminders, and completion rules a sale quote or purchase request is sent for signature with, and set the default profile for each document type. Documents are sent for signature in the app.",
-      "name": "Signature Profiles"
-    },
-    {
-      "description": "View and update the defaults new documents of each transaction family start from: their numbering, payment term, notes, currency, line item account and tax, and delivery and display options.",
-      "name": "Transaction Defaults"
-    },
-    {
-      "description": "Upload export files from another accounting system, preview them, start a transfer of chart of accounts, contacts, items and opening balances into the organization, and follow or cancel it.",
-      "name": "Data Transfer"
     }
   ]
 }
