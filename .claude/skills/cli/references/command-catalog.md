@@ -256,7 +256,7 @@ Every `<id>` is a payment record ID (from an invoice or bill paymentRecords, or 
 | `search` | `--status` (DRAFT, FOR_APPROVAL, PROCESSED, FINALIZED, REJECTED, CANCELLED), `--employee-resource-id`, `--contact-resource-id`, `--reference`, `--from`, `--to`, `--sort`, `--order` |
 | `get <id>` | `--json` |
 | `create` | `--value-date`*, `--currency`*, `--employee`, `--contact` / `--vendor-name` (XOR), `--items <json>`, `--custom-fields <json>`, `--tags`, `--submit`, `--approval-email` / `--no-approval-email` |
-| `update <id>` | DRAFT only; partial; `--items` non-empty REPLACES all lines, `--submit`, `--approval-email` / `--no-approval-email` (omitted: no change) |
+| `update <id>` | its own employee: a DRAFT; a claims Manager or Admin also a FOR_APPROVAL or PROCESSED one, which keeps its status (a PROCESSED one also its profile, approver, currency and rate); partial; `--items` non-empty REPLACES all lines, `--submit`, `--approval-email` / `--no-approval-email` (omitted: no change) |
 | `submit` / `approve` / `unpost <id>` | lifecycle (server-enforced transitions) |
 | `reject` / `cancel <id>` | `--reason` (1-1000), required |
 | `bulk-submit` / `bulk-approve` / `bulk-delete` | `--ids <csv>` (1-500): async, returns jobId |
@@ -424,8 +424,8 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft ma
 |------------|-----------|
 | `get <id>` | `--json` |
 | `search` | `--name`, `--ref`, `--status`, `--payrun-type`, `--payout-status`, `--pay-frequency`, `--currency-code`, `--payment-from`, `--payment-to`, `--payslip <json>` (`{"employeeResourceId":"...","payoutStatus":["UNPAID"]}`, beside the filters), `--filter <json>`, `--limit`, `--offset`, `--sort`, `--order` |
-| `create` | `--currency` (required), `--ref` (approving needs it), `--name`, `--type` (REGULAR, OFF_CYCLE), `--frequency`, `--from`, `--to`, `--payment-date`, `--populate`, `--template`, `--notes`, `--custom-fields`, `--idempotency-key` (default generated), `--input` |
-| `update <id>` | `--name`, `--frequency` (a draft that has none), `--from`, `--to`, `--payment-date`, `--ref`, `--template`, `--notes`, `--void-reason` (a VOID run, sent alone), `--clear-ref`, `--clear-notes`, `--clear-template`. A new period rebuilds the payslips; any it could not are listed with the reason |
+| `create` | `--currency` and `--ref` (both required; `clio references next --type PAYRUN` gives the next number), `--name`, `--type` (REGULAR, OFF_CYCLE), `--frequency`, `--from`, `--to`, `--payment-date`, `--populate`, `--template`, `--notes`, `--custom-fields`, `--idempotency-key` (default generated), `--input` |
+| `update <id>` | `--name`, `--frequency` (a draft that has none), `--from`, `--to`, `--payment-date`, `--ref`, `--template`, `--notes`, `--void-reason` (a VOID run, sent alone), `--clear-notes`, `--clear-template`. A run keeps its reference: `--ref` changes it, a blank one is refused. A new period rebuilds the payslips; any it could not are listed with the reason |
 | `delete <id>` | A DRAFT, REJECTED, CANCELLED or VOID run; a FOR_APPROVAL run is cancelled first, a PROCESSED run voided first, a FINALIZED one unposted, then voided |
 | `bulk-delete` | `--ids <list>`; a 202 job, poll with `clio background-jobs get <jobId>` |
 | `add-employees <id>`, `remove-employees <id>` | `--employees <list>`. An employee with no pay gets an empty payslip: give it lines with `save-lines` |
@@ -447,7 +447,7 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft ma
 | `unpost <id>` | Back to PROCESSED, still locked. Refused while a payout is live: void it first. A wrong amount: unpost, void, then a new run |
 | `void <id>` | `--reason <text>` (required). Cancels an approved run for good; a FINALIZED run is unposted first, a draft is refused: delete it |
 | `preview-payouts <id>` | `--account <id>` (bank or cash, run currency), `--value-date`, `--ref`, `--notes`, repeated `--payslip <id[=amount]>` (none: every payslip owed, in full). Saves nothing and moves no money |
-| `record-payouts <id>` | The same flags plus `--hash` (retry key, generated if omitted). Records money paid OUTSIDE Jaz and moves none; always a record, never a gateway payment. A 202 job. Sending again after it finished records again |
+| `record-payouts <id>` | The same flags plus `--hash` (retry key, generated if omitted). Records money paid OUTSIDE Jaz and moves none; always a record, never a gateway payment. A 202 job. The same `--hash` and flags return its earlier job, running or finished; without `--hash` a new one is made, a new payout. Only a failed job that paid no one frees its hash |
 | `void-payout <journalId>` | `--reason <text>` (required). Voids and deletes the payout's journal; the payslip owes it again. The journal id is in the run's `payouts` (`payruns get`) |
 
 ### `clio payslips`: payslips of payruns
@@ -918,7 +918,7 @@ Batch create via `--input` file or stdin (`{ "entries": [...] }`, 1-100 per call
 ### `clio references`: Document numbering series
 | Subcommand | Key flags |
 |------------|-----------|
-| `next` | `--type` (SALE, SALE_CREDIT_NOTE, PURCHASE, PURCHASE_CREDIT_NOTE, FIXED_ASSET, JOURNAL_MANUAL, SALE_QUOTE, SALE_ORDER, PURCHASE_REQUEST, PURCHASE_ORDER, CLAIM), `--json`. Reading does not reserve the number; to number a create, pass the create command its own auto-ref flag |
+| `next` | `--type` (SALE, SALE_CREDIT_NOTE, PURCHASE, PURCHASE_CREDIT_NOTE, FIXED_ASSET, DEFERRAL, LEASE, LOAN, JOURNAL_MANUAL, SALE_QUOTE, SALE_ORDER, PURCHASE_REQUEST, PURCHASE_ORDER, CLAIM, PAYRUN), `--json`. Reading does not reserve the number; to number a create, pass the create command its own auto-ref flag |
 
 ### `clio transaction-defaults`: Numbering format and defaults per family
 | Subcommand | Key flags |

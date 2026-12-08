@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.23.1+30419484d",
+  "contentVersion": "9.23.2+afe04a128",
   "counts": {
     "tools": 570,
     "namespaces": 66,
@@ -142,7 +142,7 @@
     },
     {
       "name": "claims",
-      "description": "Employee-expense claims (the Claims area / Employees). Search, get, update DRAFT claims (line items, employee, vendor), and drive the lifecycle: submit, approve, reject, cancel, unpost (reverse conversion), delete. Status flow DRAFT → FOR_APPROVAL → PROCESSED (approved, not posted) → FINALIZED (posted), or REJECTED / CANCELLED. Claims are born via create_claim, document attachment or conversion; the server enforces legal transitions."
+      "description": "Employee-expense claims (the Claims area / Employees). Search, get, update claims (line items, employee, vendor; its own employee edits a DRAFT, a claims Manager or Admin also a FOR_APPROVAL or PROCESSED one), and drive the lifecycle: submit, approve, reject, cancel, unpost (reverse conversion), delete. Status flow DRAFT → FOR_APPROVAL → PROCESSED (approved, not posted) → FINALIZED (posted), or REJECTED / CANCELLED. Claims are born via create_claim, document attachment or conversion; the server enforces legal transitions."
     },
     {
       "name": "claim_processing",
@@ -2738,7 +2738,7 @@
     {
       "name": "record_payrun_payouts",
       "namespace": "payrun_processing",
-      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, debiting net pay and crediting the bank or cash account. It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. hash dedups only while the job runs (a later re-send records again): read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, debiting net pay and crediting the bank or cash account. It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. The same hash returns its earlier job, running or finished; only a failed job that paid no one frees it. No hash: a new one is made, so read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3403,7 +3403,7 @@
     {
       "name": "update_claim",
       "namespace": "claims",
-      "description": "Update a DRAFT claim (omitted fields unchanged). Only DRAFT is editable: an un-posted PROCESSED claim is refused too (CLAIM_NOT_EDITABLE). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Update a claim (omitted fields unchanged). Its own employee edits only a DRAFT; a claims Manager or Admin also a FOR_APPROVAL or PROCESSED one (un-posted too), which keeps its status and employee. A PROCESSED claim also keeps its claim profile, approver and currency (CLAIM_FIELD_LOCKED_AFTER_APPROVAL). FINALIZED, REJECTED, CANCELLED: CLAIM_NOT_EDITABLE. claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits a DRAFT, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3452,7 +3452,7 @@
     {
       "name": "unpost_claim",
       "namespace": "claims",
-      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again or reject, never edit. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again, reject, or a claims Manager or Admin edits it. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

@@ -579,7 +579,7 @@ Needs the Payruns module (402 without it) and an Employees admin user. Searches 
 | POST | `/employee-pay-details`, `/employee-pay-details/search` | Create (a raise is a new one), search (`inForceOn`) |
 | POST | `/employee-pay-details/bulk-create` | Up to 500; answers 200 with a result per row |
 | PUT | `/employee-pay-details/:resourceId` | Correct in place or end the pay; no GET or DELETE |
-| POST | `/payruns`, `/payruns/search` | Create a draft payrun (`currencyCode`; `reference`, needed to approve; `populate`, `saveAsDraft`, `idempotencyKey`), search (`payslip` beside `filter`) |
+| POST | `/payruns`, `/payruns/search` | Create a draft payrun (`currencyCode` and `reference` required; the run keeps its reference, which an update changes but never clears or blanks; `populate`, `saveAsDraft`, `idempotencyKey`), search (`payslip` beside `filter`) |
 | GET, PUT, DELETE | `/payruns/:resourceId` | Get with payslips, partial update (draft; template and attachments once approved), delete a draft, rejected, cancelled or void run |
 | POST | `/payruns/bulk/delete` | Delete several draft, rejected, cancelled or void runs; a 202 job |
 | POST | `/payruns/:resourceId/submit` | Submit a draft for approval (FOR_APPROVAL, locked) after approve's checks |

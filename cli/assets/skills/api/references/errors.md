@@ -932,8 +932,12 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Fix**: Check the current status (`get_claim`) and use the legal transition. Don't pre-check; surface the error.
 
 ### "CLAIM_NOT_EDITABLE" (422)
-**Cause**: `update_claim` on a claim that is not a DRAFT ("Claim with status PROCESSED is not editable (only DRAFT claims can be edited)"). An un-posted claim (PROCESSED with `unposted: true`) is refused too.
-**Fix**: Read its status (`get_claim`). FOR_APPROVAL: `request_document_changes` (entity `claims`, with a message) sends it back to DRAFT, then edit it. PROCESSED (approved, or un-posted): convert it again (`preview_claims_conversion`, then `convert_claims_to_journal`) or reject it (`reject_claim`), never edit. FINALIZED: `unpost_claim` first, then convert again or reject. REJECTED or CANCELLED: it cannot be edited.
+**Cause**: `update_claim` on a FINALIZED, REJECTED or CANCELLED claim ("Claim with status FINALIZED can't be edited"). DRAFT, FOR_APPROVAL and PROCESSED (un-posted too) are editable, by role: the claim's own employee edits only a DRAFT, a claims Manager or Admin any of the three. A caller without the role is refused as unauthorized, not with this code.
+**Fix**: Read its status (`get_claim`). FINALIZED: `unpost_claim` takes it back to PROCESSED, which a claims Manager or Admin can edit, then convert it again (`preview_claims_conversion`, then `convert_claims_to_journal`). REJECTED or CANCELLED: it cannot be edited.
+
+### "CLAIM_FIELD_LOCKED_AFTER_APPROVAL" (422)
+**Cause**: An edit of a PROCESSED claim (approved, or un-posted) changes its claim profile, approver, currency or exchange rate ("Currency can't be changed once a claim is approved"). The same value sent back is not a change.
+**Fix**: Leave those fields out and send the edit again: nothing of the refused edit was saved. A submitted claim's employee is locked the same way (`CLAIM_EMPLOYEE_LOCKED_AFTER_SUBMIT`).
 
 ### "CLAIM_SUBMIT_TAX_REQUIRED_INCLUSIVE" (422)
 **Cause**: A claim was submitted under a claim profile whose `taxMode` is `INCLUSIVE`, but a line carries no tax ("The claim profile is INCLUSIVE — the claim must be tax-inclusive and every line item must carry a tax profile"). Lines inherit tax from their **claim type's** `taxProfileResourceId`; a claim type created without one yields tax-less lines that can't submit under an INCLUSIVE profile. (A `NO_TAX` profile has no such requirement.)

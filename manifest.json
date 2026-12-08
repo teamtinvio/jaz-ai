@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.23.1",
+  "version": "9.23.2",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1356,7 +1356,7 @@
     },
     {
       "name": "create_payrun",
-      "description": "Create a DRAFT payrun: a run for one period, pay frequency and currency, with a payslip per employee. Type, currency and a frequency once set cannot change.\n- Flow: create, fill, approve_payrun (PROCESSED, locked), validate_payrun and preview_payrun_journal, finalize_payrun (posts the journal).\n- Only currencyCode is needed now, but approving also needs a reference (get_next_reference PAYRUN), so give it here; filling needs the frequency and period, approving every field (update_payrun adds them).\n- REGULAR is the run for a period; OFF_CYCLE is an extra one (bonus, correction). Several REGULAR drafts may share a period; only one can be approved.\n- populate true fills it from pay profiles now; skipped in the result lists who was left out; else it starts empty. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a DRAFT payrun: a run for one period, pay frequency and currency, with a payslip per employee. Type, currency and a frequency once set cannot change.\n- Flow: create, fill, approve_payrun (PROCESSED, locked), validate_payrun and preview_payrun_journal, finalize_payrun (posts the journal).\n- Needs currencyCode and a reference (get_next_reference with type PAYRUN gives the next number); filling needs the frequency and period, approving every field (update_payrun adds them).\n- REGULAR is the run for a period; OFF_CYCLE is an extra one (bonus, correction). Several REGULAR drafts may share a period; only one can be approved.\n- populate true fills it from pay profiles now; skipped in the result lists who was left out; else it starts empty. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_payrun",
@@ -1472,7 +1472,7 @@
     },
     {
       "name": "record_payrun_payouts",
-      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, debiting net pay and crediting the bank or cash account. It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. hash dedups only while the job runs (a later re-send records again): read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, debiting net pay and crediting the bank or cash account. It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. The same hash returns its earlier job, running or finished; only a failed job that paid no one frees it. No hash: a new one is made, so read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "void_payrun_payout",
@@ -1852,7 +1852,7 @@
     },
     {
       "name": "update_claim",
-      "description": "Update a DRAFT claim (omitted fields unchanged). Only DRAFT is editable: an un-posted PROCESSED claim is refused too (CLAIM_NOT_EDITABLE). claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a claim (omitted fields unchanged). Its own employee edits only a DRAFT; a claims Manager or Admin also a FOR_APPROVAL or PROCESSED one (un-posted too), which keeps its status and employee. A PROCESSED claim also keeps its claim profile, approver and currency (CLAIM_FIELD_LOCKED_AFTER_APPROVAL). FINALIZED, REJECTED, CANCELLED: CLAIM_NOT_EDITABLE. claimItems non-empty REPLACES all lines, [] clears. saveAsDraft=false validates and submits a DRAFT, which REQUIRES reference (else 422 CLAIM_REFERENCE_REQUIRED_AT_SUBMIT). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_claim",
@@ -1880,7 +1880,7 @@
     },
     {
       "name": "unpost_claim",
-      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again or reject, never edit. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Unpost a FINALIZED claim: voids its journal, back to PROCESSED (unposted:true): convert again, reject, or a claims Manager or Admin edits it. Re-unpost: 200 no-op. Aggregated claims unpost together. Ignores payouts (employee balance can go negative). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_submit_claims",

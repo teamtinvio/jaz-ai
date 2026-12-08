@@ -38,12 +38,12 @@ Labels: `FOR_APPROVAL` "For Approval", `PROCESSED` "Processed" (approved, not po
 | Action | Tool | Legal from | Body |
 |--------|------|-----------|------|
 | Create | `create_claim` | n/a | `valueDate` + `currencyCode` required; vendor = `contactResourceId` XOR `vendorName`; `saveAsDraft` defaults true (→ DRAFT), false validates + submits (→ FOR_APPROVAL); **`reference` required when submitting** |
-| Edit | `update_claim` | DRAFT only (an un-posted PROCESSED claim is refused: `CLAIM_NOT_EDITABLE`) | partial; `claimItems` non-empty REPLACES all, `[]` clears |
+| Edit | `update_claim` | DRAFT (its own employee, or a claims Manager or Admin); FOR_APPROVAL or PROCESSED, un-posted too (a claims Manager or Admin only; the status and employee stay, and a PROCESSED claim keeps its claim profile, approver, currency and rate: `CLAIM_FIELD_LOCKED_AFTER_APPROVAL`). FINALIZED, REJECTED, CANCELLED: `CLAIM_NOT_EDITABLE` | partial; `claimItems` non-empty REPLACES all, `[]` clears |
 | Submit | `submit_claim` (or `update_claim` saveAsDraft=false) | DRAFT | none (the claim must already carry a `reference`) |
 | Approve | `approve_claim` | FOR_APPROVAL (→ PROCESSED) | none |
 | Reject | `reject_claim` | FOR_APPROVAL / PROCESSED | `rejectionReason` (1-1000) |
 | Cancel | `cancel_claim` | DRAFT / FOR_APPROVAL | `cancellationReason` (1-1000) |
-| Unpost | `unpost_claim` | FINALIZED | none (reverses conversion → PROCESSED with `unposted: true`; convert again or reject, never edit) |
+| Unpost | `unpost_claim` | FINALIZED | none (reverses conversion → PROCESSED with `unposted: true`; convert again, reject, or a claims Manager or Admin edits it) |
 | Delete | `delete_claim` | DRAFT / REJECTED / CANCELLED | none |
 
 Single lifecycle ops are **SYNC** and return the updated claim. Illegal transitions

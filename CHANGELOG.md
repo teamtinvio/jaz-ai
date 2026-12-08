@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.23.2] - 2026-12-09
+
+**Clio now follows Jaz's rules for editing claims, creating payruns and recording payouts.**
+
+- A claims Manager or Admin can edit a claim that is waiting for approval or already approved, an unposted one too. The claim keeps its status and employee, and an approved claim also keeps its claim profile, approver, currency and exchange rate. The claim's own employee can still edit it only while it is a draft. Clio used to say that only a draft could be edited. Finalized, rejected and cancelled claims still cannot be edited; for a finalized one, Clio says to unpost it first.
+- A payrun needs a reference when it is created: `clio payruns create` needs `--ref` as well as `--currency`, and `clio references next --type PAYRUN` gives the next number in your payrun numbering. Before, Clio said the currency was enough. A payrun also keeps its reference: Clio can change it but no longer offers to clear it, and `clio payruns update` no longer takes `--clear-ref`.
+- Recording payouts again with the same `--hash` and the same details returns the payouts already started, whether they are still running or finished, instead of recording them twice. Only payouts that failed without paying anyone free their hash. Without a hash, each request records new payouts, so Clio checks the run before recording again.
+
 ## [9.23.1] - 2026-12-09
 
 In the Jaz app's chat, Clio opens a record you ask for on your page, a draft too, instead of giving you a link, and it opens it without asking you first. If the page refuses its first try, it corrects the call and tries once more. It gives a link only when the record cannot be opened on the page, and says why.
