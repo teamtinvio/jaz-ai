@@ -1,5 +1,16 @@
 # Changelog
 
+## [9.23.0] - 2026-12-08
+
+**Payruns can go through approval: a preparer submits a run, and a manager approves it, sends it back or rejects it.**
+
+- Submit a draft run for approval (`clio payruns submit`). It is locked while it waits. Clio submits only when you ask.
+- A manager can approve a run that is waiting, as they approve a draft. They can also send it back with a message saying what to change (`clio payruns request-changes`, or `bulk-request-changes` for several runs), or reject it (`clio payruns reject`, or `bulk-reject`). A run sent back is a draft again: fix it and submit it again. Clio sends a run back with your own words and asks for them if you gave none.
+- Cancel a draft or a run that is waiting (`clio payruns cancel`), with your reason. Rejecting and cancelling are final and post nothing, so Clio asks for your yes first, naming the run. A rejected or cancelled run can be deleted.
+- Search for runs sent back for changes. A run shows who sent it back, by name, and their message.
+- Payruns roles: a Payruns Preparer sees, edits, submits and cancels only their own runs, and cannot approve, send back, reject, post or record payouts. When the role does not allow a step, Clio says so and, for an approve, offers to submit the run instead. A run Clio cannot find may belong to someone else. A preparer's payslips leave out bank details, and Clio does not read that as no bank account.
+- Voiding a recorded payout now says what happens: its journal is voided and deleted, and the payslip owes that amount again.
+
 ## [9.22.0] - 2026-12-06
 
 **The statement of changes in equity can compare any periods you choose.**

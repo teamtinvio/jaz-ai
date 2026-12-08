@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.22.0+a2781b2c3",
+  "contentVersion": "9.23.0+16de1c4a5",
   "counts": {
-    "tools": 564,
+    "tools": 570,
     "namespaces": 66,
     "calculators": 13,
     "recipes": 16,
@@ -262,7 +262,7 @@
     },
     {
       "name": "payruns",
-      "description": "Employee pay runs: one run for a period, one pay frequency and one currency, holding a payslip per employee. Create (REGULAR or OFF_CYCLE, fill from pay profiles at once or later), search, get, edit a draft (a processed run takes its payslip template, a void run its reason), delete a draft or void run (several at once), add or remove employees, fill from pay profiles (with a preview), and save a payslip's lines by hand. Not expense claims."
+      "description": "Employee pay runs: one run for a period, one pay frequency and one currency, holding a payslip per employee. Create (REGULAR or OFF_CYCLE, fill from pay profiles at once or later), search, get, edit a draft (a processed run takes its payslip template, a void run its reason), delete a draft, rejected, cancelled or void run (several at once), add or remove employees, fill from pay profiles (with a preview), save a payslip's lines by hand, submit a draft for approval, and cancel a draft or one waiting, for good. A run sent back for changes is a draft to resubmit. A Payruns Preparer sees, edits, submits and cancels only their own runs. Not expense claims."
     },
     {
       "name": "payslips",
@@ -270,7 +270,7 @@
     },
     {
       "name": "payrun_processing",
-      "description": "Process employee pay runs: approve a draft (locks it as processed; one or several at once), validate a processed run and preview its journal, finalize payruns (posts one journal each with a posting rule or the default; one or several at once), unpost a finalized run back to processed, void a processed run for good with a reason, and record payouts already paid outside Jaz (preview first; part amounts allowed; books only, no money moves) and void a recorded payout. Not expense claims."
+      "description": "Process employee pay runs: send a run waiting for approval back with a message or reject it for good (one or several at once), approve a draft or one waiting (locks it as processed; one or several at once), validate a processed run and preview its journal, finalize payruns (posts one journal each with a posting rule or the default; one or several at once), unpost a finalized run back to processed, void a processed run for good with a reason, and record payouts already paid outside Jaz (preview first; part amounts allowed; books only, no money moves) and void a recorded payout. A Payruns Manager or Employees Manager does these; a Payruns Preparer submits instead (payruns). Not expense claims."
     },
     {
       "name": "data_transfers",
@@ -2521,7 +2521,7 @@
     {
       "name": "search_payruns",
       "namespace": "payruns",
-      "description": "Search payruns (employee pay runs) by status, payout status, payment date, period, size. No query: use the filters. Rows are headers and totals: get_payrun has the payslips.",
+      "description": "Search payruns (employee pay runs) by status, payout status, payment date, period, size. To resubmit: status DRAFT with changesRequested true. No query: use the filters. Rows are headers and totals: get_payrun has the payslips.",
       "readOnly": true,
       "destructive": false
     },
@@ -2549,14 +2549,14 @@
     {
       "name": "delete_payrun",
       "namespace": "payruns",
-      "description": "Delete a DRAFT or VOID payrun and its payslips. A PROCESSED run is refused (PAYRUN_NOT_DRAFT): void it first; a FINALIZED one is unposted, then voided. Several: bulk_delete_payruns. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Delete a DRAFT, REJECTED, CANCELLED or VOID payrun and its payslips. A FOR_APPROVAL run is refused (PAYRUN_NOT_DRAFT): cancel it first; a PROCESSED run: void it first; a FINALIZED one is unposted, then voided. Several: bulk_delete_payruns. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "bulk_delete_payruns",
       "namespace": "payruns",
-      "description": "Delete several DRAFT or VOID payruns, each on its own (ASYNC): one that cannot go (PROCESSED or FINALIZED, not found) fails in errorDetails, the rest are deleted. A run listed twice is refused (PAYRUN_DUPLICATE). If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Delete several DRAFT, REJECTED, CANCELLED or VOID payruns, each on its own (ASYNC): one that cannot go (FOR_APPROVAL, PROCESSED or FINALIZED, not found) fails in errorDetails, the rest are deleted. A run listed twice is refused (PAYRUN_DUPLICATE). If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -2596,6 +2596,20 @@
       "destructive": false
     },
     {
+      "name": "submit_payrun",
+      "namespace": "payruns",
+      "description": "Submit ONE DRAFT payrun for approval, only when the person asks to: it becomes FOR_APPROVAL, locked until a manager approves it, sends it back (request_payrun_changes) or rejects it. Refused with the first problem's code, as approve_payrun is. A FOR_APPROVAL run comes back unchanged. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "cancel_payrun",
+      "namespace": "payruns",
+      "description": "Cancel ONE DRAFT payrun or one waiting for approval, with a reason: it ends CANCELLED, final and read-only, and nothing is posted; it can then be deleted, and a new run starts again. An approved run is refused (PAYRUN_NOT_CANCELLABLE). Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
       "name": "search_payslips",
       "namespace": "payslips",
       "description": "Search payslips across payruns: a row each with payout status, no lines (get_payslip). No query: use the filters. An employee's, newest first: employeeResourceId and payrunStatus FINALIZED. A run's: payrunResourceId.",
@@ -2605,7 +2619,7 @@
     {
       "name": "get_payslip",
       "namespace": "payslips",
-      "description": "Get one payslip: every line with its id (what save_payrun_lines needs), amounts, payout status, employee, pay profile, its payrun's period and payment date, and generatedDocuments (the PDF link, once made).",
+      "description": "Get one payslip: every line with its id (what save_payrun_lines needs), amounts, payout status, employee, pay profile, its payrun's period and payment date, and generatedDocuments (the PDF link, once made). No bankAccount for a Payruns Preparer: not a sign of none.",
       "readOnly": true,
       "destructive": false
     },
@@ -2633,14 +2647,42 @@
     {
       "name": "approve_payrun",
       "namespace": "payrun_processing",
-      "description": "Approve ONE DRAFT payrun (several: bulk_approve_payruns): it becomes PROCESSED, locked but for payslip template and attachments, ready for validate_payrun, preview_payrun_journal and finalize_payrun. Refused with the first problem's code: a missing name, reference, frequency or date; no payslips, or one with no lines or negative net pay; an employee with no pay in the period; another approved REGULAR run for the period. A PROCESSED run comes back unchanged. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Approve ONE DRAFT or FOR_APPROVAL payrun (several: bulk_approve_payruns): it becomes PROCESSED, locked but for payslip template and attachments, ready for validate_payrun, preview_payrun_journal and finalize_payrun. Refused with the first problem's code: a missing name, reference, frequency or date; no payslips, or one with no lines or negative net pay; an employee with no pay in the period; another approved REGULAR run for the period. A PROCESSED run comes back unchanged. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
     {
       "name": "bulk_approve_payruns",
       "namespace": "payrun_processing",
-      "description": "Approve several DRAFT payruns, each on its own as approve_payrun does (ASYNC): one refused fails in errorDetails with its code, the rest are approved; a PROCESSED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Approve several DRAFT or FOR_APPROVAL payruns, each on its own as approve_payrun does (ASYNC): one refused fails in errorDetails with its code, the rest are approved; a PROCESSED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "request_payrun_changes",
+      "namespace": "payrun_processing",
+      "description": "Send ONE payrun waiting for approval (FOR_APPROVAL) back to its preparer with a message: a DRAFT again, editable, changesRequested true. Several: bulk_request_payrun_changes. Any other run is refused (PAYRUN_CHANGES_NOT_REQUESTABLE), one already sent back too. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "bulk_request_payrun_changes",
+      "namespace": "payrun_processing",
+      "description": "Send several payruns waiting for approval back to their preparers with one message, each on its own (ASYNC): one no longer waiting fails in errorDetails (PAYRUN_CHANGES_NOT_REQUESTABLE), the rest go back. If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "reject_payrun",
+      "namespace": "payrun_processing",
+      "description": "Reject ONE payrun waiting for approval (FOR_APPROVAL) (several: bulk_reject_payruns): it ends REJECTED, final and read-only, and nothing is posted; it can then be deleted, and a new run starts again. A DRAFT is refused (PAYRUN_NOT_REJECTABLE): cancel_payrun ends it. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "bulk_reject_payruns",
+      "namespace": "payrun_processing",
+      "description": "Reject several payruns waiting for approval, with no reason, each on its own (ASYNC): one not waiting fails in errorDetails, the rest end REJECTED, final; a REJECTED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -2703,7 +2745,7 @@
     {
       "name": "void_payrun_payout",
       "namespace": "payrun_processing",
-      "description": "Void one recorded payrun payout, with a reason: the payslip owes that amount again. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Void one recorded payrun payout, with a reason: its cash-out journal is voided and deleted, and the payslip owes that amount again. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

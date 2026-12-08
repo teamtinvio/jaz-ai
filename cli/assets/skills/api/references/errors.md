@@ -976,12 +976,28 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Fix**: Pick the employee with `search_employees` `isEligiblePayruns` true, or turn Eligible for Payruns on with `update_employee` (ask the user first).
 
 ### "PAYRUN_NOT_PROCESSED" (422, or a `validate_payrun` error)
-**Cause**: The step takes an approved (PROCESSED) run: `finalize_payrun` on a DRAFT or VOID run, `void_payrun` on a FINALIZED one (unpost it first; a VOID run comes back unchanged). `validate_payrun` and `preview_payrun_journal` on such a run list it first, then every other problem (on a DRAFT: missing fields, no payslips, payslips with no lines).
-**Fix**: Read the run's status (`get_payrun`). DRAFT: fix what the check lists, then approve it (`approve_payrun`, after a yes). FINALIZED, to void: unpost it first (`unpost_payrun`). VOID: it cannot be checked or approved; create a new run if one is still needed.
+**Cause**: The step takes an approved (PROCESSED) run: `finalize_payrun` on a DRAFT, FOR_APPROVAL, REJECTED, CANCELLED or VOID run, `void_payrun` on a FINALIZED one (unpost it first; a VOID run comes back unchanged). `validate_payrun` and `preview_payrun_journal` on such a run list it first, then every other problem (on a DRAFT: missing fields, no payslips, payslips with no lines).
+**Fix**: Read the run's status (`get_payrun`). DRAFT: fix what the check lists, then approve it (`approve_payrun`, after a yes). FOR_APPROVAL: a manager approves it first; it is locked while it waits, so a fix means a manager sends it back first (`request_payrun_changes`). FINALIZED, to void: unpost it first (`unpost_payrun`). VOID, REJECTED or CANCELLED: it has ended and cannot be checked or approved; create a new run if one is still needed.
 
 ### "PAYRUN_NOT_DRAFT" / "PAYRUN_NOT_VOID" (422)
-**Cause**: `PAYRUN_NOT_DRAFT`: a change only a DRAFT takes (a header field, payslips, approve, delete) sent to a PROCESSED, FINALIZED or VOID run. A PROCESSED or FINALIZED run takes only its payslip template and attachments. `PAYRUN_NOT_VOID`: `voidReason` sent to a run that is not VOID.
-**Fix**: Read the run's status (`get_payrun`). An approve: a FINALIZED run is already approved and posted (nothing to do); a VOID run cannot be approved (a new run if one is still needed). A delete: void it first (a FINALIZED run is unposted, then voided). Anything else on a posted run: unpost, void, then a new run. Leave `voidReason` out unless the run is VOID.
+**Cause**: `PAYRUN_NOT_DRAFT`: a change only a DRAFT takes (a header field, payslips) sent to any other run; an approve sent to a run that is not DRAFT, FOR_APPROVAL or PROCESSED; a delete sent to a FOR_APPROVAL, PROCESSED or FINALIZED run. A PROCESSED or FINALIZED run takes only its payslip template and attachments; a REJECTED or CANCELLED run nothing. `PAYRUN_NOT_VOID`: `voidReason` sent to a run that is not VOID.
+**Fix**: Read the run's status (`get_payrun`). An edit of a FOR_APPROVAL run: a manager sends it back first (`request_payrun_changes`). An approve: a FINALIZED run is already approved and posted (nothing to do); a VOID, REJECTED or CANCELLED run cannot be approved (a new run if one is still needed). A delete: cancel a FOR_APPROVAL run first (`cancel_payrun`); void a PROCESSED one (a FINALIZED run is unposted, then voided). Anything else on a posted run: unpost, void, then a new run. Leave `voidReason` out unless the run is VOID.
+
+### "PAYRUN_NOT_SUBMITTABLE" / "PAYRUN_CHANGES_NOT_REQUESTABLE" / "PAYRUN_NOT_REJECTABLE" / "PAYRUN_NOT_CANCELLABLE" (422)
+**Cause**: The approval step does not fit the run's status. Only a DRAFT is submitted (`submit_payrun`); only a run waiting for approval (FOR_APPROVAL) is sent back (`request_payrun_changes`) or rejected (`reject_payrun`); only a DRAFT or FOR_APPROVAL run is cancelled (`cancel_payrun`). A run already sent back is a DRAFT with `changesRequested` true, so sending it back again is refused.
+**Fix**: Read the run's status (`get_payrun`). Already sent back: nothing to do. A DRAFT never submitted: its preparer can still edit it; to end it, cancel it. PROCESSED: void it to end it; FINALIZED: unpost, then void. REJECTED, CANCELLED or VOID: it has ended; create a new run if one is still needed.
+
+### "PAYRUN_CHANGE_REQUEST_MESSAGE_REQUIRED" / "PAYRUN_CANCELLATION_REASON_REQUIRED" / "..._TOO_LONG" (422)
+**Cause**: Sending a run back needs a `message` and cancelling one needs a `cancellationReason`, each up to 1,000 characters; a `rejectionReason` is optional, up to 1,000 (`PAYRUN_CHANGE_REQUEST_MESSAGE_TOO_LONG`, `PAYRUN_CANCELLATION_REASON_TOO_LONG`, `PAYRUN_REJECTION_REASON_TOO_LONG`). Clio refuses a blank one before sending.
+**Fix**: Send the person's own words; when they gave none, ask once and never make one up. Too long: shorten it, keeping what they said.
+
+### "PAYRUN_APPROVER_ROLE_REQUIRED" (422)
+**Cause**: A create or update of a payrun with `saveAsDraft: false` (approve in the same call) by a caller who cannot approve payruns, such as a Payruns Preparer. Clio never sends it: it refuses `saveAsDraft: false` before sending, and `approve_payrun` by a Preparer is refused with NOT_HAVE_ENOUGH_PERMISSION (below).
+**Fix**: Save the draft, then approve it with `approve_payrun` (a Payruns Manager or Employees Manager), or submit it for approval (`submit_payrun`).
+
+### "PAYRUN_NOT_FOUND" (422)
+**Cause**: No payrun with that id is visible to the signed-in user or the API key in use: it was deleted, or it is another person's run, which a Payruns Preparer cannot see.
+**Fix**: List the runs they can see (`search_payruns`). Never read it as proof the run does not exist for everyone.
 
 ### "PAYRUN_VOID_NEVER_POSTED" (422)
 **Cause**: `void_payrun` on a DRAFT.
@@ -1010,6 +1026,10 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 ### "EMPLOYEE_IMPORT_VALIDATION_FAILED" pay lines (422)
 **Cause**: One line per refused row, `row <n> [Pay Profile|Pay From]: <message>`, and nothing is saved: a new Payruns row (or one turning Payruns on for an employee with no pay) without pay; only one of `payProfileResourceId` / `payFromDate`; an unknown or `INACTIVE` profile; an employee who already has pay given another profile ("already has pay set up; change the profile with New Pay on the Pay tab"); a moved first day at or before the previous pay's, or after an ended pay's last day; pay on an archived employee.
 **Fix**: A new Payruns row, or one turning Payruns on for an employee with no pay, needs both fields (profile from `search_pay_profiles`, ACTIVE; day as `YYYY-MM-DD`). Any other row gives both or leaves both out, never one alone. Another profile for an employee with pay goes through `create_employee_pay_detail`, not the import. Clio refuses only a `payFromDate` that is not a real `YYYY-MM-DD` day before sending; the platform names every other refused row. After the job, `<name> was saved, but their pay wasn't (<reason>)` fails that row only: set the pay on their Pay tab or with `create_employee_pay_detail`.
+
+### "NOT_HAVE_ENOUGH_PERMISSION" on a payrun (403)
+**Cause**: The payruns role of the signed-in user or the API key in use does not allow the step: no payruns role, or a Payruns Preparer, who creates, edits, submits and cancels only their own runs and cannot approve, send back, reject, finalize, unpost, void or record or void payouts.
+**Fix**: An approve: submit the run for approval instead (`submit_payrun`). Another manager step: a Payruns Manager or Employees Manager does it. An organization admin can change the role; retrying as the same user or key fails again.
 
 ### "NOT_HAVE_ENOUGH_PERMISSION" on an employee write (403)
 **Cause**: Employee writes (create, update, delete, bind user, import, preview import) need the Employees Admin role in the Employees module, for the signed-in user or the API key in use; a Claims Manager is refused. Get and search are unchanged.

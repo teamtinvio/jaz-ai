@@ -1700,6 +1700,77 @@
       ],
       "type": "object"
     },
+    "BenchmarkCellRequest": {
+      "properties": {
+        "amount": {
+          "description": "The number as the report shows it (revenue positive), at most 2 decimal places. null removes the number, 0 stores zero.",
+          "type": "number"
+        },
+        "periodStart": {
+          "description": "First day of the period, in YYYY-MM-DD format, as periodStartDates lists it.",
+          "example": "2027-01-01",
+          "type": "string"
+        }
+      },
+      "required": [
+        "periodStart"
+      ],
+      "type": "object"
+    },
+    "BenchmarkClassifierConfigRequest": {
+      "properties": {
+        "resourceId": {
+          "description": "Resource ID of the classifier.",
+          "type": "string"
+        },
+        "selectedClasses": {
+          "description": "The classes numbers are entered for: a class by resourceId, or a customer, supplier, contact, employee or user by entityResourceId.",
+          "items": {
+            "$ref": "#/definitions/SelectedClassRequest"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "resourceId",
+        "selectedClasses"
+      ],
+      "type": "object"
+    },
+    "BenchmarkValueRowRequest": {
+      "properties": {
+        "accountResourceId": {
+          "description": "The chart of accounts entry.",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "cells": {
+          "description": "The periods to change, 1 to 60. Periods not named keep their numbers.",
+          "items": {
+            "$ref": "#/definitions/BenchmarkCellRequest"
+          },
+          "maxItems": 60,
+          "minItems": 1,
+          "type": "array"
+        },
+        "classifierValueResourceId": {
+          "description": "CLASSIFIER benchmarks: the classifier value (a class, or a contact, employee or user for those classifier types).",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "tagResourceId": {
+          "description": "TAG benchmarks: the tracking tag.",
+          "maxLength": 255,
+          "type": "string"
+        }
+      },
+      "required": [
+        "accountResourceId",
+        "cells"
+      ],
+      "type": "object"
+    },
     "BigDecimalExpression": {
       "properties": {
         "eq": {
@@ -1930,7 +2001,7 @@
     "BulkApprovePayrunsRequest": {
       "properties": {
         "resourceIds": {
-          "description": "Resource IDs of the DRAFT payruns to approve, each listed once.",
+          "description": "Resource IDs of the DRAFT or FOR_APPROVAL payruns to approve, each listed once.",
           "items": {
             "type": "string"
           },
@@ -2105,7 +2176,7 @@
     "BulkDeletePayrunsRequest": {
       "properties": {
         "resourceIds": {
-          "description": "Resource IDs of the DRAFT payruns to delete, each listed once.",
+          "description": "Resource IDs of the DRAFT, REJECTED, CANCELLED or VOID payruns to delete, each listed once.",
           "items": {
             "type": "string"
           },
@@ -2639,6 +2710,46 @@
       },
       "required": [
         "rejectionReason",
+        "resourceIds"
+      ],
+      "type": "object"
+    },
+    "BulkRejectPayrunsRequest": {
+      "properties": {
+        "resourceIds": {
+          "description": "Resource IDs of the payruns waiting for approval to reject, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "type": "object"
+    },
+    "BulkRequestChangesForPayrunsRequest": {
+      "properties": {
+        "message": {
+          "description": "What needs changing, up to 1000 characters. Required, and kept on every payrun as changesRequestedMessage.",
+          "example": "Use the new allowance rates from October.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "resourceIds": {
+          "description": "Resource IDs of the payruns waiting for approval to send back, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "message",
         "resourceIds"
       ],
       "type": "object"
@@ -3366,6 +3477,32 @@
       },
       "required": [
         "loans"
+      ],
+      "type": "object"
+    },
+    "BulkUpsertBenchmarkValuesRequest": {
+      "properties": {
+        "dryRun": {
+          "description": "Check the rows and return the changes without writing anything.",
+          "type": "boolean"
+        },
+        "hash": {
+          "description": "The hash from the last read. The write is refused with BENCHMARK_CHANGED when the benchmark changed since.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "1 to 500 rows. Each row changes only the periods its cells name; other periods, and rows not sent, are untouched.",
+          "items": {
+            "$ref": "#/definitions/BenchmarkValueRowRequest"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "hash",
+        "rows"
       ],
       "type": "object"
     },
@@ -5925,6 +6062,21 @@
       ],
       "type": "object"
     },
+    "CancelPayrunRequest": {
+      "properties": {
+        "cancellationReason": {
+          "description": "Why the payrun is cancelled, up to 1000 characters. Required; it is kept on the payrun as rejectionReason.",
+          "example": "Duplicate of ",
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "cancellationReason"
+      ],
+      "type": "object"
+    },
     "CancelScheduledSubscriptionClientRequest": {
       "properties": {
         "cancelDateType": {
@@ -8129,6 +8281,88 @@
         "appliesToReconciliationAccount",
         "configuration",
         "name"
+      ],
+      "type": "object"
+    },
+    "CreateBenchmarkRequest": {
+      "properties": {
+        "accountsIncluded": {
+          "description": "Accounts listed in the Excel file: ACTIVE (default), those with activity in the last 12 months or holding numbers; ALL, every account that can take a number.",
+          "enum": [
+            "ACTIVE",
+            "ALL"
+          ],
+          "example": "ACTIVE",
+          "type": "string"
+        },
+        "benchmarkBy": {
+          "description": "What the numbers are entered by: the period only, or each tracking tag or classifier value too. Fixed once created.",
+          "enum": [
+            "PERIODS_ONLY",
+            "TAG",
+            "CLASSIFIER"
+          ],
+          "example": "PERIODS_ONLY",
+          "type": "string"
+        },
+        "classifierConfig": {
+          "description": "CLASSIFIER benchmarks: one classifier and the classes numbers are entered for (at least one).",
+          "items": {
+            "$ref": "#/definitions/BenchmarkClassifierConfigRequest"
+          },
+          "type": "array"
+        },
+        "copyValuesFrom": {
+          "description": "Duplicate: copy the numbers of this benchmark inside the new range. It must have the same benchmarkBy, frequency, and tags or classifier and classes.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Optional description.",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "endDate": {
+          "description": "Last day of the last period, in YYYY-MM-DD format. At most 60 months.",
+          "example": "2027-12-31",
+          "type": "string"
+        },
+        "frequency": {
+          "description": "How long each period is. Fixed once created.",
+          "enum": [
+            "MONTHLY",
+            "QUARTERLY",
+            "YEARLY"
+          ],
+          "example": "MONTHLY",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name, unique among the organization's benchmarks.",
+          "example": "FY27 Target",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "startDate": {
+          "description": "First day of the first period, in YYYY-MM-DD format. Periods follow the organization's financial year.",
+          "example": "2027-01-01",
+          "type": "string"
+        },
+        "tagResourceIds": {
+          "description": "TAG benchmarks: the tracking tags numbers are entered for.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "benchmarkBy",
+        "endDate",
+        "frequency",
+        "name",
+        "startDate"
       ],
       "type": "object"
     },
@@ -11585,29 +11819,24 @@
     },
     "CreatePayrunPayoutsRequest": {
       "properties": {
-        "disbursementProfileResourceId": {
-          "description": "Resource ID of the disbursement profile the payment gateway pays from. Required for DISBURSE (PAYRUN_PAYOUT_PROFILE_REQUIRED); not used for RECORD.",
-          "type": "string"
-        },
         "hash": {
-          "description": "Key that makes the request safe to retry: sending it again with the same hash while its job runs returns that job, and a DISBURSE payout already sent with this hash is never sent again.",
+          "description": "Key that makes the request safe to retry: sending it again with the same hash while its job runs returns that job.",
           "example": "9f1c2b7e-4d55-4b8e-9f3a-2c6d1e0b7a44",
           "type": "string"
         },
         "internalNotes": {
-          "description": "Internal notes on each payout journal, up to 1000 characters. RECORD only; a DISBURSE payout's journal carries no notes.",
+          "description": "Internal notes on each payout journal, up to 1000 characters.",
           "maxLength": 1000,
           "type": "string"
         },
         "paymentAccountResourceId": {
-          "description": "Resource ID of the bank or cash account the money is paid from, in the payrun currency. For DISBURSE, the disbursement profile's own account. Required to create payouts (PAYRUN_PAYOUT_ACCOUNT_REQUIRED); a preview without it works out everything else and leaves the payment account's checks out.",
+          "description": "Resource ID of the bank or cash account the money was paid from, in the payrun currency. Required to create payouts (PAYRUN_PAYOUT_ACCOUNT_REQUIRED); a preview without it works out everything else and leaves the payment account's checks out.",
           "type": "string"
         },
         "payoutMethod": {
-          "description": "How the net pay is paid out. RECORD books money paid outside Jaz, such as a bank transfer: each payout is a journal that debits the net pay account and credits paymentAccountResourceId. DISBURSE pays each employee through the payment gateway from disbursementProfileResourceId, and books the same journal once the gateway confirms the payment.",
+          "description": "How the net pay was paid out. Required. RECORD, the only method, books money paid outside Jaz, such as a bank transfer, as a journal per payout that debits the net pay account and credits paymentAccountResourceId.",
           "enum": [
-            "RECORD",
-            "DISBURSE"
+            "RECORD"
           ],
           "type": "string"
         },
@@ -11619,7 +11848,7 @@
           "type": "array"
         },
         "reference": {
-          "description": "Reference for the payouts whose payslip gives none. Omitted means the payrun's reference, else its name. For DISBURSE, use letters and digits only: some payment gateways refuse other characters.",
+          "description": "Reference for the payouts whose payslip gives none. Omitted means the payrun's reference, else its name.",
           "example": "SEP2026",
           "maxLength": 255,
           "type": "string"
@@ -11717,7 +11946,7 @@
           "type": "array"
         },
         "idempotencyKey": {
-          "description": "Key that makes the create safe to retry, up to 255 characters: a create repeated with the same key returns the payrun already created and does not populate it again. The repeat must ask for the same payrun (name, type, frequency, period, payment date, and currency, and the reference when given); any other create with a key already used is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE. With saveAsDraft false, a key whose payrun is still a DRAFT is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE too: that draft was created without approving.",
+          "description": "Key that makes the create safe to retry, up to 255 characters: a create repeated with the same key returns the payrun already created and does not populate it again. The repeat must ask for the same payrun (name, type, frequency, period, payment date, and currency, and the reference when given); any other create with a key already used is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE. With saveAsDraft false or submitForApproval true, a key whose payrun is still a DRAFT is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE too: that draft was created without approving or submitting.",
           "example": "payrun-2026-09-sgd",
           "maxLength": 255,
           "type": "string"
@@ -11777,7 +12006,11 @@
           "type": "string"
         },
         "saveAsDraft": {
-          "description": "When false, the new payrun is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. Send populate true with it: a payrun without payslips is refused. Omitted or true means the payrun is created as a DRAFT.",
+          "description": "When false, the new payrun is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. Send populate true with it: a payrun without payslips is refused. Only a caller that can approve payruns may send false; any other is refused with PAYRUN_APPROVER_ROLE_REQUIRED and submits the payrun for approval instead. Omitted or true means the payrun is created as a DRAFT.",
+          "type": "boolean"
+        },
+        "submitForApproval": {
+          "description": "When true, the new payrun is also submitted for approval in the same call, as Submit Payrun submits it, and is created FOR_APPROVAL; its first problem refuses the call and nothing is created. Send populate true with it: a payrun without payslips is refused. Takes precedence over saveAsDraft. Omitted or false means no submit.",
           "type": "boolean"
         },
         "templateResourceId": {
@@ -11967,6 +12200,14 @@
           },
           "type": "array"
         },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to."
+        },
         "dueDate": {
           "description": "Due date, in YYYY-MM-DD format (organization timezone).",
           "example": "2026-02-15",
@@ -12110,6 +12351,14 @@
           },
           "type": "array"
         },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to."
+        },
         "dueDate": {
           "description": "Required-by date, in YYYY-MM-DD format (organization timezone).",
           "example": "2026-02-15",
@@ -12197,6 +12446,62 @@
       },
       "required": [
         "valueDate"
+      ],
+      "type": "object"
+    },
+    "CreateReportFavouriteRequest": {
+      "properties": {
+        "category": {
+          "description": "The tab it goes in, at the end: OFTEN (Often), NOW_AND_THEN (Now and Then) or LATER (Later).",
+          "enum": [
+            "OFTEN",
+            "NOW_AND_THEN",
+            "LATER"
+          ],
+          "example": "OFTEN",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name, at most 100 characters, unique among your favorites ignoring case.",
+          "example": "Month end P&L",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "reportTemplateResourceId": {
+          "description": "Resource ID of the organization's report template for that report (Search Organization Report Templates).\nOne favorite per template: a template already in your favorites, in any tab, is refused with\nREPORT_FAVOURITE_TEMPLATE_TAKEN.",
+          "example": "3f9a2b1c-7d4e-4f5a-9b8c-1d2e3f4a5b6c",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "reportType": {
+          "description": "The report it opens.",
+          "enum": [
+            "PROFIT_AND_LOSS",
+            "BALANCE_SHEET",
+            "CASHFLOW",
+            "GENERAL_LEDGER",
+            "AGED_RECEIVABLES_DETAILS",
+            "AGED_PAYABLES_DETAILS",
+            "TRIAL_BALANCE",
+            "CASH_BALANCE",
+            "AGED_RECEIVABLES_SUMMARY",
+            "AGED_PAYABLES_SUMMARY",
+            "REPORT_PACK",
+            "VAT_LEDGER",
+            "BANK_BALANCE_SUMMARY",
+            "BUSINESS_BANK_ACCOUNT_RECONCILIATION_SUMMARY",
+            "BUSINESS_BANK_ACCOUNT_RECONCILIATION_DETAILS",
+            "EQUITY_MOVEMENT"
+          ],
+          "example": "PROFIT_AND_LOSS",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "name",
+        "reportTemplateResourceId",
+        "reportType"
       ],
       "type": "object"
     },
@@ -17016,6 +17321,14 @@
           "description": "Contact Resource ID of the supplier.",
           "type": "string"
         },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to. Leave the field out to keep the saved address, or send\nan address to replace it. A null is rejected: remove the address with Update Purchase Order."
+        },
         "dueDate": {
           "description": "Due date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
@@ -17065,6 +17378,14 @@
         "contactResourceId": {
           "description": "Resource ID of the contact.",
           "type": "string"
+        },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to. Leave the field out to keep the saved address, or send\nan address to replace it. A null is rejected: remove the address with Update Purchase Request."
         },
         "dueDate": {
           "description": "Due date, in YYYY-MM-DD format.",
@@ -18379,6 +18700,14 @@
     },
     "GenerateCashflowRequest": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
@@ -18600,6 +18929,16 @@
         "dateStart": {
           "description": "First day of the period to report on, in YYYY-MM-DD format. When left out, the start of the period saved on the report pack is used.",
           "example": "2026-01-01",
+          "type": "string"
+        },
+        "outputFormat": {
+          "default": "PDF",
+          "description": "File format of the report pack: PDF, or DOCX for a Word document. When left out, a PDF is made.",
+          "enum": [
+            "PDF",
+            "DOCX"
+          ],
+          "example": "DOCX",
           "type": "string"
         },
         "templateName": {
@@ -23348,6 +23687,14 @@
           "description": "Combine with another filter using AND.",
           "type": "object"
         },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the payrun was sent back for changes and is waiting to be submitted again: eq true with status DRAFT lists the payruns to resubmit."
+        },
         "createdAt": {
           "allOf": [
             {
@@ -23462,7 +23809,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by status: DRAFT, PROCESSED, FINALIZED or VOID."
+          "description": "Filter by status: DRAFT, FOR_APPROVAL, PROCESSED, FINALIZED, VOID, REJECTED or CANCELLED."
         },
         "totalNetPayAmount": {
           "allOf": [
@@ -23487,7 +23834,7 @@
           "type": "string"
         },
         "reference": {
-          "description": "This payout's reference, which the payment gateway sends with the payment for DISBURSE. Omitted means the request's reference.",
+          "description": "This payout's reference. Omitted means the request's reference.",
           "example": "SEP2026JANE",
           "maxLength": 255,
           "type": "string"
@@ -23825,7 +24172,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by the payrun's status: DRAFT, PROCESSED, FINALIZED or VOID."
+          "description": "Filter by the payrun's status: DRAFT, FOR_APPROVAL, PROCESSED, FINALIZED, VOID, REJECTED or CANCELLED."
         }
       },
       "type": "object"
@@ -28757,25 +29104,87 @@
       ],
       "type": "object"
     },
+    "RejectPayrunRequest": {
+      "properties": {
+        "rejectionReason": {
+          "description": "Why the payrun is rejected, up to 1000 characters. Optional; it is kept on the payrun as rejectionReason.",
+          "example": "Wrong pay period",
+          "maxLength": 1000,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ReorderReportFavouritesRequest": {
+      "properties": {
+        "resourceIds": {
+          "description": "Every favorite of one tab, first to last.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "type": "object"
+    },
+    "ReportBenchmarksRequest": {
+      "properties": {
+        "benchmarkOnly": {
+          "description": "When true, the report shows the benchmarks on their own, without the actual columns; with two, Variance compares the first with the second. Default false.",
+          "type": "boolean"
+        },
+        "benchmarkResourceIds": {
+          "description": "Resource IDs of up to 2 benchmarks. An empty list turns off the template's Benchmark column for this report.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "showVariance": {
+          "description": "When true (the default), a Variance column follows each benchmark column.",
+          "type": "boolean"
+        },
+        "showVariancePercent": {
+          "description": "When true, a Variance % column follows each benchmark column. Default false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "benchmarkResourceIds"
+      ],
+      "type": "object"
+    },
     "ReportPackPDFResponse": {
       "properties": {
         "fileId": {
-          "description": "Identifier of the stored PDF.",
+          "description": "Identifier of the stored file.",
           "example": "f1e2d3c4-5b6a-4789-8abc-def012345678",
           "type": "string"
         },
         "fileName": {
-          "description": "File name of the PDF: the report pack name followed by .pdf.",
+          "description": "File name: the report pack name followed by .pdf, or .docx for a Word document.",
           "example": "Month End Pack.pdf",
           "type": "string"
         },
         "fileType": {
-          "description": "File format of the document. Always PDF.",
+          "description": "File format of the document, the one asked for in outputFormat: PDF or DOCX.",
+          "enum": [
+            "PDF",
+            "DOCX"
+          ],
           "example": "PDF",
           "type": "string"
         },
         "fileUrl": {
-          "description": "Link to download the PDF. It expires 30 minutes after the response is returned.",
+          "description": "Link to download the file. It expires 30 minutes after the response is returned.",
           "type": "string"
         }
       },
@@ -28838,6 +29247,21 @@
           "type": "array"
         }
       },
+      "type": "object"
+    },
+    "RequestChangesForPayrunRequest": {
+      "properties": {
+        "message": {
+          "description": "What needs changing, up to 1000 characters. Required. It is kept on the payrun as changesRequestedMessage.",
+          "example": "Add the overtime for 28 September.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ],
       "type": "object"
     },
     "RequestChangesJobResponse": {
@@ -30172,6 +30596,87 @@
             }
           ],
           "description": "Sort order. Required when offset is set."
+        }
+      },
+      "type": "object"
+    },
+    "SearchBenchmarkValuesRequest": {
+      "properties": {
+        "accountTypes": {
+          "description": "Only these account types, as the chart of accounts names them.",
+          "example": [
+            "Operating Revenue"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "limit": {
+          "default": 100,
+          "description": "Maximum number of results per page (max 500).",
+          "example": 100,
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Zero-indexed row offset into the result set.",
+          "example": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "search": {
+          "description": "Match the account name or code, or the tag or classifier value name.",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "splitResourceIds": {
+          "description": "Only these tags or classifier values.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "statement": {
+          "description": "Only Profit & Loss or only Balance Sheet accounts.",
+          "enum": [
+            "PROFIT_AND_LOSS",
+            "BALANCE_SHEET"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchBenchmarksRequest": {
+      "properties": {
+        "hasValues": {
+          "description": "Only benchmarks holding numbers (Active) when true, or only those without (To Set) when false.",
+          "example": true,
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 100,
+          "description": "Maximum number of results per page (max 500).",
+          "example": 100,
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Match benchmarks whose name contains this.",
+          "example": "FY27",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "offset": {
+          "description": "Zero-indexed row offset into the result set.",
+          "example": 0,
+          "minimum": 0,
+          "type": "integer"
         }
       },
       "type": "object"
@@ -32848,6 +33353,27 @@
       },
       "type": "object"
     },
+    "SearchReportFavouritesRequest": {
+      "properties": {
+        "category": {
+          "description": "One tab: OFTEN (Often), NOW_AND_THEN (Now and Then) or LATER (Later). Every tab when left out.",
+          "enum": [
+            "OFTEN",
+            "NOW_AND_THEN",
+            "LATER"
+          ],
+          "example": "OFTEN",
+          "type": "string"
+        },
+        "query": {
+          "description": "Match favorites whose name, or whose template's name, contains this, ignoring case.",
+          "example": "Month end",
+          "maxLength": 100,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "SearchSaleOrderClientRequest": {
       "properties": {
         "filter": {
@@ -35145,6 +35671,14 @@
     },
     "TemplateDataExportBalanceSheetReport": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column ordering.",
           "enum": [
@@ -35356,6 +35890,14 @@
     },
     "TemplateDataExportCashflowReport": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column ordering.",
           "enum": [
@@ -35906,6 +36448,14 @@
     },
     "TemplateDataExportProfitAndLossReport": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column ordering.",
           "enum": [
@@ -36444,6 +36994,14 @@
     },
     "TemplatedBalanceSheetReportRequest": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column order for the exported file.",
           "type": "string"
@@ -36787,6 +37345,14 @@
     },
     "TemplatedCashflowReportRequest": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column order for the exported file.",
           "type": "string"
@@ -37567,6 +38133,14 @@
     },
     "TemplatedProfitAndLossReportRequest": {
       "properties": {
+        "benchmarks": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ReportBenchmarksRequest"
+            }
+          ],
+          "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
         "columnOrder": {
           "description": "Column order for the exported file.",
           "type": "string"
@@ -39304,6 +39878,54 @@
         "appliesToReconciliationAccount",
         "configuration",
         "resourceId"
+      ],
+      "type": "object"
+    },
+    "UpdateBenchmarkRequest": {
+      "properties": {
+        "accountsIncluded": {
+          "description": "Accounts listed in the Excel file, ACTIVE or ALL. Left out, the current setting stays.",
+          "enum": [
+            "ACTIVE",
+            "ALL"
+          ],
+          "type": "string"
+        },
+        "confirmDroppedValues": {
+          "description": "Required to shorten the range over periods that hold numbers, which deletes those numbers. Without it nothing changes and the response says how many numbers, in which periods, would go.",
+          "type": "boolean"
+        },
+        "description": {
+          "description": "Description. Left out, the description is cleared.",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "endDate": {
+          "description": "Last day of the last period, in YYYY-MM-DD format.",
+          "example": "2027-12-31",
+          "type": "string"
+        },
+        "hash": {
+          "description": "The hash from the last read. The update is refused with BENCHMARK_CHANGED when the benchmark changed since.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name, unique among the organization's benchmarks.",
+          "example": "FY27 Target",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "startDate": {
+          "description": "First day of the first period, in YYYY-MM-DD format.",
+          "example": "2027-01-01",
+          "type": "string"
+        }
+      },
+      "required": [
+        "endDate",
+        "hash",
+        "name",
+        "startDate"
       ],
       "type": "object"
     },
@@ -42140,7 +42762,11 @@
           "type": "string"
         },
         "saveAsDraft": {
-          "description": "When false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. A PROCESSED payrun is returned as it is. Omitted or true means the update alone.",
+          "description": "When false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. A PROCESSED payrun is returned as it is. Only a caller that can approve payruns may send false; any other is refused with PAYRUN_APPROVER_ROLE_REQUIRED. Omitted or true means the update alone.",
+          "type": "boolean"
+        },
+        "submitForApproval": {
+          "description": "When true, the update is saved and the payrun submitted for approval in the same call, as Submit Payrun submits it; its first problem refuses the call and the update isn't saved either. Takes precedence over saveAsDraft. Omitted or false means no submit.",
           "type": "boolean"
         },
         "templateResourceId": {
@@ -42300,6 +42926,14 @@
           },
           "type": "array"
         },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to. Leave the field out to keep the saved address, send\nnull to remove it, or send an address to replace it."
+        },
         "dueDate": {
           "description": "Due date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
@@ -42331,7 +42965,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile, tax adjustment or withholding tax that is not sent, and an edit that would drop a line's tax profile or a non-zero tax adjustment is refused. When no line names a resourceId, the lines sent are added to the document.",
+          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile or withholding tax that is not sent, and an edit that would drop a line's tax profile is refused. An edited line keeps a tax adjustment that is not sent, unless its tax profile, quantity, unit price, discount or withholding tax changes. To remove a tax adjustment, send an amount of 0. When no line names a resourceId, the lines sent are added to the document.",
           "items": {
             "$ref": "#/definitions/OrderUpdateLineItem"
           },
@@ -42436,6 +43070,14 @@
           },
           "type": "array"
         },
+        "deliveryAddress": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CreateInvoiceRequestBillAddress"
+            }
+          ],
+          "description": "Address the goods are delivered to. Leave the field out to keep the saved address, send\nnull to remove it, or send an address to replace it."
+        },
         "dueDate": {
           "description": "Due date, in YYYY-MM-DD format.",
           "type": "string"
@@ -42467,7 +43109,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile, tax adjustment or withholding tax that is not sent, and an edit that would drop a line's tax profile or a non-zero tax adjustment is refused. When no line names a resourceId, the lines sent are added to the document.",
+          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile or withholding tax that is not sent, and an edit that would drop a line's tax profile is refused. An edited line keeps a tax adjustment that is not sent, unless its tax profile, quantity, unit price, discount or withholding tax changes. To remove a tax adjustment, send an amount of 0. When no line names a resourceId, the lines sent are added to the document.",
           "items": {
             "$ref": "#/definitions/OrderUpdateLineItem"
           },
@@ -42698,7 +43340,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile, tax adjustment or withholding tax that is not sent, and an edit that would drop a line's tax profile or a non-zero tax adjustment is refused. When no line names a resourceId, the lines sent are added to the document.",
+          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile or withholding tax that is not sent, and an edit that would drop a line's tax profile is refused. An edited line keeps a tax adjustment that is not sent, unless its tax profile, quantity, unit price, discount or withholding tax changes. To remove a tax adjustment, send an amount of 0. When no line names a resourceId, the lines sent are added to the document.",
           "items": {
             "$ref": "#/definitions/OrderUpdateLineItem"
           },
@@ -42826,7 +43468,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile, tax adjustment or withholding tax that is not sent, and an edit that would drop a line's tax profile or a non-zero tax adjustment is refused. When no line names a resourceId, the lines sent are added to the document.",
+          "description": "Line items (max 200). To edit or delete lines, send every line item already on the document with its resourceId, in the order they should appear: a line with deleted set to true is removed, and a line without a resourceId is added. An edited line keeps no tax profile or withholding tax that is not sent, and an edit that would drop a line's tax profile is refused. An edited line keeps a tax adjustment that is not sent, unless its tax profile, quantity, unit price, discount or withholding tax changes. To remove a tax adjustment, send an amount of 0. When no line names a resourceId, the lines sent are added to the document.",
           "items": {
             "$ref": "#/definitions/OrderUpdateLineItem"
           },
@@ -45365,6 +46007,620 @@
         "summary": "Search Batch Payments",
         "tags": [
           "Payments"
+        ]
+      }
+    },
+    "/api/v1/benchmarks": {
+      "get": {
+        "description": "List the organization's benchmarks: named sets of target numbers (budgets, targets, industry figures) the Profit & Loss, Balance Sheet and Cashflow show against actuals. Most recently changed first.",
+        "operationId": "list-benchmarks",
+        "parameters": [
+          {
+            "description": "Match benchmarks whose name contains this.",
+            "in": "query",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default": 100,
+            "description": "Maximum number of results per page (max 500).",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Zero-indexed row offset into the result set.",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PageableResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Benchmarks",
+        "tags": [
+          "Benchmarks"
+        ]
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Create a benchmark. What its numbers are entered by (with the tags, or the classifier and its classes), and the frequency, are fixed once created. The range must open and close on a period of the organization's financial year, at most 60 periods. Add its numbers with Bulk Create or Update Benchmark Values.",
+        "operationId": "create-benchmark",
+        "parameters": [
+          {
+            "description": "The benchmark to create.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateBenchmarkRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create Benchmark",
+        "tags": [
+          "Benchmarks"
+        ]
+      }
+    },
+    "/api/v1/benchmarks/search": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Search the organization's benchmarks by name. Most recently changed first.",
+        "operationId": "search-benchmark",
+        "parameters": [
+          {
+            "description": "Search criteria.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SearchBenchmarksRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/PageableResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Benchmarks",
+        "tags": [
+          "Benchmarks"
+        ]
+      }
+    },
+    "/api/v1/benchmarks/{resourceId}": {
+      "delete": {
+        "description": "Delete a benchmark and its numbers. Reports and templates that showed it stop showing it.",
+        "operationId": "delete-benchmark",
+        "parameters": [
+          {
+            "description": "Resource ID of the benchmark.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete Benchmark",
+        "tags": [
+          "Benchmarks"
+        ]
+      },
+      "get": {
+        "description": "Get a benchmark: its name, what numbers are entered by, frequency, range and hash. The hash is what Update Benchmark and Bulk Create or Update Benchmark Values take to refuse a write over a change made since.",
+        "operationId": "get-benchmark",
+        "parameters": [
+          {
+            "description": "Resource ID of the benchmark.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Benchmark",
+        "tags": [
+          "Benchmarks"
+        ]
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Change a benchmark's name, description and range. Send the hash from the last read: a benchmark changed since is refused with BENCHMARK_CHANGED. Shortening the range over periods that hold numbers deletes them, so it needs confirmDroppedValues; without it nothing changes and the response has applied false, with how many numbers in which periods would go.",
+        "operationId": "update-benchmark",
+        "parameters": [
+          {
+            "description": "Resource ID of the benchmark.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The changes.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateBenchmarkRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Update Benchmark",
+        "tags": [
+          "Benchmarks"
+        ]
+      }
+    },
+    "/api/v1/benchmarks/{resourceId}/values/bulk-upsert": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Write a benchmark's numbers, 1 to 500 rows a request. Each row is an account (with its tag or classifier value on a split benchmark) and its cells: a period, named by its first day as periodStartDates lists it, and the number as the report shows it (revenue positive), at most 2 decimal places. Only the periods a row names change: null removes a number, 0 stores zero. Other periods, and rows not sent, are untouched. Every row is checked first; any refused row means nothing is written, and the 422 lists each one. Send dryRun to check and see the changes without writing. Send the hash from the last read; a benchmark changed since is refused with BENCHMARK_CHANGED. The response carries the new hash for the next request.",
+        "operationId": "create-benchmark-value-bulk-upsert",
+        "parameters": [
+          {
+            "description": "Resource ID of the benchmark.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The rows.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkUpsertBenchmarkValuesRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Create or Update Benchmark Values",
+        "tags": [
+          "Benchmarks"
+        ]
+      }
+    },
+    "/api/v1/benchmarks/{resourceId}/values/search": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "A benchmark's numbers: one row per account (and tag or classifier value) that has a number, with one value per period in periodStartDates order, as the report shows them. null where there is no number.",
+        "operationId": "search-benchmark-value",
+        "parameters": [
+          {
+            "description": "Resource ID of the benchmark.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Filters and page.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SearchBenchmarkValuesRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Benchmark Values",
+        "tags": [
+          "Benchmarks"
         ]
       }
     },
@@ -68456,7 +69712,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Render a report pack as a PDF and return a link to download it. The link expires 30 minutes after the response is returned. Choose the pack by templateResourceId or templateName; when both are sent, templateResourceId is used, and when neither is sent, the default report pack is used. Leave out dateStart and dateEnd to use the period saved on the report pack; a report pack saved with a custom period needs both dates. Rendering can take several minutes, and a request still rendering after 5 minutes is ended with 503. When a section cannot be produced, the request returns 422 with error_type report_pack_section_failed and error_details listing up to 10 failed sections as title, position and reason (too_large, data_unavailable, not_supported, timed_out, empty or failed), so the report pack template or the date range can be fixed; a pack that cannot be rendered for any other reason returns 500.",
+        "description": "Render a report pack as a PDF, or as a Word document when outputFormat is DOCX, and return a link to download it. The link expires 30 minutes after the response is returned. Choose the pack by templateResourceId or templateName; when both are sent, templateResourceId is used, and when neither is sent, the default report pack is used. Leave out dateStart and dateEnd to use the period saved on the report pack; a report pack saved with a custom period needs both dates. Rendering can take several minutes, and a request still rendering after 5 minutes is ended with 503. When a section cannot be produced, the request returns 422 with error_type report_pack_section_failed and error_details listing up to 10 failed sections as title, position and reason (too_large, data_unavailable, not_supported, timed_out, empty or failed), so the report pack template or the date range can be fixed; a pack that cannot be rendered for any other reason returns 500.",
         "operationId": "generate-report-packs-pdf",
         "parameters": [
           {
@@ -68510,13 +69766,13 @@
             }
           },
           "413": {
-            "description": "The report is too large to export as one PDF: error_type BODY_TOO_LARGE; narrow the date range or filters.",
+            "description": "The report is too large to export as one PDF (error_type BODY_TOO_LARGE) or as a Word document (error_type WORD_TOO_LARGE); narrow the date range.",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
           },
           "422": {
-            "description": "A validation error, or error_type report_pack_section_failed: a section could not be produced; error_details lists failed_sections (title, position, reason) and failed_section_count.",
+            "description": "A validation error; error_type report_pack_section_failed: a section could not be produced, and error_details lists failed_sections (title, position, reason) and failed_section_count; or error_type WORD_NOT_AVAILABLE: the report pack cannot be exported as a Word document, so download it as a PDF.",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -68545,7 +69801,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Download Report Pack PDF",
+        "summary": "Download Report Pack",
         "tags": [
           "Organization Report Templates"
         ]
@@ -84586,7 +85842,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a DRAFT payrun for a pay frequency, currency, and period. A DRAFT may be created with only its currency and reference, the name, pay frequency, period, and payment date left out, and take them later through Update Payrun; populating needs the pay frequency and the period, and approving needs them all. With saveAsDraft false it is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. It has no payslips unless populate is true; Populate Payrun fills it later. Several REGULAR drafts may share a frequency, currency, and period, but only one of them can be approved. A create repeated with the same idempotencyKey returns the payrun already created; the same key with a different request is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE.",
+        "description": "Create a DRAFT payrun for a pay frequency, currency, and period. A DRAFT may be created with only its currency and reference, the name, pay frequency, period, and payment date left out, and take them later through Update Payrun; populating needs the pay frequency and the period, and approving needs them all. With saveAsDraft false it is also approved in the same call, as Approve Payrun approves it, and is created PROCESSED; its first problem refuses the call and nothing is created. Only a caller that can approve payruns may send saveAsDraft false; any other is refused with PAYRUN_APPROVER_ROLE_REQUIRED. With submitForApproval true it is instead submitted for approval in the same call, as Submit Payrun submits it, and is created FOR_APPROVAL; its first problem refuses the call and nothing is created. It has no payslips unless populate is true; Populate Payrun fills it later. Several REGULAR drafts may share a frequency, currency, and period, but only one of them can be approved. A create repeated with the same idempotencyKey returns the payrun already created; the same key with a different request is refused with PAYRUN_IDEMPOTENCY_KEY_IN_USE.",
         "operationId": "create-payrun",
         "parameters": [
           {
@@ -84656,7 +85912,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Approve several DRAFT payruns in a background job, each as Approve Payrun does and on its own, so one that can't be approved fails with its code and leaves the others approved; a PROCESSED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Approve several DRAFT or FOR_APPROVAL payruns in a background job, each as Approve Payrun does and on its own, so one that can't be approved fails with its code and leaves the others approved; a PROCESSED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-approve",
         "parameters": [
           {
@@ -84726,7 +85982,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Delete several DRAFT or VOID payruns in a background job, each as Delete Payrun does and on its own, so one that can't be deleted fails with its code (PAYRUN_NOT_DRAFT, PAYRUN_NOT_FOUND) and the others are still deleted. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Delete several DRAFT, REJECTED, CANCELLED, or VOID payruns in a background job, each as Delete Payrun does and on its own, so one that can't be deleted fails with its code (PAYRUN_NOT_DRAFT, PAYRUN_NOT_FOUND) and the others are still deleted. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-delete",
         "parameters": [
           {
@@ -84861,6 +86117,146 @@
         ]
       }
     },
+    "/api/v1/payruns/bulk/reject": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Reject several payruns waiting for approval in a background job, without a reason, each as Reject Payrun does and on its own, so one that can't be rejected fails with its code and leaves the others rejected; a REJECTED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-reject",
+        "parameters": [
+          {
+            "description": "The payruns to reject.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkRejectPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Reject Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/bulk/request-changes": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Send several payruns waiting for approval back to their preparers in a background job, all with one message, each as Request Changes on a Payrun does and on its own, so one no longer waiting for approval fails with PAYRUN_CHANGES_NOT_REQUESTABLE and the others are still sent back. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-request-change",
+        "parameters": [
+          {
+            "description": "The payruns to send back and the message.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkRequestChangesForPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Request Changes on Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
     "/api/v1/payruns/payouts/{journalResourceId}/void": {
       "post": {
         "consumes": [
@@ -84943,7 +86339,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Search the organization's payruns with filters, sort, and pagination. Results carry each payrun's header and totals; Get Payrun returns its payslips. Set payslip to get only the payruns with a payslip of one employee, optionally in given payout statuses.",
+        "description": "Search the organization's payruns with filters, sort, and pagination. Results carry each payrun's header and totals; Get Payrun returns its payslips. Set payslip to get only the payruns with a payslip of one employee, optionally in given payout statuses. Filter status DRAFT with changesRequested eq true for the payruns sent back for changes.",
         "operationId": "search-payrun",
         "parameters": [
           {
@@ -85010,7 +86406,7 @@
     },
     "/api/v1/payruns/{resourceId}": {
       "delete": {
-        "description": "Delete a DRAFT or VOID payrun, whatever it was before, with its payslips, their lines, and its attachments; a payrun posted once leaves its voided journal in the ledger. A PROCESSED or FINALIZED payrun is refused with PAYRUN_NOT_DRAFT; void it first.",
+        "description": "Delete a DRAFT, REJECTED, CANCELLED, or VOID payrun, whatever it was before, with its payslips, their lines, and its attachments; a payrun posted once leaves its voided journal in the ledger. A payrun waiting for approval (FOR_APPROVAL), PROCESSED, or FINALIZED is refused with PAYRUN_NOT_DRAFT; void an approved one first.",
         "operationId": "delete-payrun",
         "parameters": [
           {
@@ -85133,7 +86529,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update a DRAFT payrun's header. Omitted fields keep their values, and the clear flags empty an optional field. The currency, the payrun type, and a pay frequency once set can't change: they decide who joins the payrun, so delete it and create another. A PROCESSED or FINALIZED payrun takes only its payslip template (templateResourceId or clearTemplateResourceId) and attachment changes: a FINALIZED payrun's PDFs are made with the new template by Generate Payslips, which refuses a PROCESSED payrun, and a PROCESSED payrun's when it is finalized. Any other change to a PROCESSED or FINALIZED payrun is refused with PAYRUN_NOT_DRAFT. A VOID payrun takes only voidReason, sent alone, which replaces its void reason; any other change to it is refused with PAYRUN_NOT_DRAFT, and voidReason on a payrun that isn't VOID with PAYRUN_NOT_VOID. With saveAsDraft false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. A DRAFT created without a pay frequency takes one through payFrequency; a payrun that has one keeps it (PAYRUN_FREQUENCY_CANNOT_CHANGE). A new period makes each payslip built from the employees' pay details again for the new dates, in the same call, as Refresh Payslips does; one that cannot be refreshed (its employee has no pay in the new period, for one) keeps its amounts and is listed in payslipsNotRefreshed with its errorCode and errorMessage. payslipsNotRefreshed is left out when every payslip was refreshed or the period did not change.",
+        "description": "Update a DRAFT payrun's header. Omitted fields keep their values, and the clear flags empty an optional field. The currency, the payrun type, and a pay frequency once set can't change: they decide who joins the payrun, so delete it and create another. A PROCESSED or FINALIZED payrun takes only its payslip template (templateResourceId or clearTemplateResourceId) and attachment changes: a FINALIZED payrun's PDFs are made with the new template by Generate Payslips, which refuses a PROCESSED payrun, and a PROCESSED payrun's when it is finalized. Any other change to a PROCESSED or FINALIZED payrun is refused with PAYRUN_NOT_DRAFT, as is any change to a payrun waiting for approval (FOR_APPROVAL), REJECTED, or CANCELLED. A VOID payrun takes only voidReason, sent alone, which replaces its void reason; any other change to it is refused with PAYRUN_NOT_DRAFT, and voidReason on a payrun that isn't VOID with PAYRUN_NOT_VOID. With saveAsDraft false, the payrun is also approved in the same call, as Approve Payrun approves it; its first problem refuses the call and the update isn't saved either. Only a caller that can approve payruns may send saveAsDraft false (PAYRUN_APPROVER_ROLE_REQUIRED). With submitForApproval true, the payrun is instead submitted for approval in the same call, as Submit Payrun submits it; its first problem refuses the call and the update isn't saved either. A DRAFT created without a pay frequency takes one through payFrequency; a payrun that has one keeps it (PAYRUN_FREQUENCY_CANNOT_CHANGE). A new period makes each payslip built from the employees' pay details again for the new dates, in the same call, as Refresh Payslips does; one that cannot be refreshed (its employee has no pay in the new period, for one) keeps its amounts and is listed in payslipsNotRefreshed with its errorCode and errorMessage. payslipsNotRefreshed is left out when every payslip was refreshed or the period did not change.",
         "operationId": "update-payrun",
         "parameters": [
           {
@@ -85207,7 +86603,7 @@
     },
     "/api/v1/payruns/{resourceId}/approve": {
       "post": {
-        "description": "Approve a DRAFT payrun: it becomes PROCESSED, with processedAt and processedBy saying when and by whom, and from then on only its payslip template and attachments change, until Finalize Payrun posts its journal or Void Payrun ends it. The first problem with the payrun itself refuses the call with its code: a missing reference, no payslips, a payslip without lines or with negative net pay, a deleted employee or pay type, an employee with no pay in the period, or another PROCESSED or FINALIZED REGULAR payrun of its frequency and currency sharing a day of its period (PAYRUN_REGULAR_PERIOD_EXISTS). The journal's checks, such as the posting rule and the accounts' lock dates, wait for Finalize Payrun. Approving a PROCESSED payrun returns it unchanged, so a retry is safe; any other payrun is refused with PAYRUN_NOT_DRAFT.",
+        "description": "Approve a DRAFT payrun or one waiting for approval (FOR_APPROVAL): it becomes PROCESSED, with processedAt and processedBy saying when and by whom, and from then on only its payslip template and attachments change, until Finalize Payrun posts its journal or Void Payrun ends it. The first problem with the payrun itself refuses the call with its code: a missing reference, no payslips, a payslip without lines or with negative net pay, a deleted employee or pay type, an employee with no pay in the period, or another PROCESSED or FINALIZED REGULAR payrun of its frequency and currency sharing a day of its period (PAYRUN_REGULAR_PERIOD_EXISTS). The journal's checks, such as the posting rule and the accounts' lock dates, wait for Finalize Payrun. Approving a PROCESSED payrun returns it unchanged, so a retry is safe; any other payrun is refused with PAYRUN_NOT_DRAFT.",
         "operationId": "create-payrun-approve",
         "parameters": [
           {
@@ -85259,6 +86655,83 @@
           }
         ],
         "summary": "Approve Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/cancel": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Cancel a DRAFT payrun or one waiting for approval, with a reason: it becomes CANCELLED, final and read-only, with the reason in rejectionReason. Delete it, or create another payrun, to start again. Cancelling a CANCELLED payrun returns it unchanged; any other payrun is refused with PAYRUN_NOT_CANCELLABLE. Nothing is posted.",
+        "operationId": "create-payrun-cancel",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Why the payrun is cancelled.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CancelPayrunRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Cancel Payrun",
         "tags": [
           "Payruns"
         ]
@@ -85576,7 +87049,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Pay out a FINALIZED payrun's net pay, one payout per payslip, in a background job: every payslip still owed, or the ones named. RECORD books money paid outside Jaz as a journal per payslip. DISBURSE pays each employee through the payment gateway and books the journal once the gateway confirms; it is refused with NOT_HAVE_ENOUGH_PERMISSION when the organization's plan doesn't include gateway payouts. Every check of Preview Payrun Payouts is made first, so the call is refused with the code the preview lists, such as PAYRUN_PAYOUT_ACCOUNT_NOT_FOUND. Returns a job ID. Poll it with Search Background Jobs; a payslip the gateway can't pay fails with PAYRUN_PAYOUT_NOT_ELIGIBLE while the others are paid.",
+        "description": "Record a FINALIZED payrun's net pay as paid outside Jaz, such as by bank transfer, in a background job: one payout journal per payslip, for every payslip still owed or the ones named. Disburse is done in the Jaz web app. Every check of Preview Payrun Payouts is made first, so the call is refused with the code the preview lists, such as PAYRUN_PAYOUT_ACCOUNT_NOT_FOUND. Returns a job ID. Poll it with Search Background Jobs.",
         "operationId": "create-payrun-payout",
         "parameters": [
           {
@@ -85587,7 +87060,7 @@
             "type": "string"
           },
           {
-            "description": "The payouts to make.",
+            "description": "The payouts to record.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -85659,7 +87132,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Preview what Create Payrun Payouts would do with the same input, with every problem that would stop it; nothing is paid. Per payslip: its net pay, what is paid, what it still owes, this payout, its reference, and the journal it would post. For DISBURSE, payoutEligible says whether the payment gateway can pay the employee, and blockReasons says why not. paymentAccountResourceId can be left out, as before a bank account is picked: everything else is worked out, and the payment account's checks wait for it.",
+        "description": "Preview what Create Payrun Payouts would do with the same input, with every problem that would stop it; nothing is recorded. Per payslip: its net pay, what is paid, what it still owes, this payout, its reference, and the journal it would post. paymentAccountResourceId can be left out, as before a bank account is picked: everything else is worked out, and the payment account's checks wait for it.",
         "operationId": "create-payrun-payout-preview",
         "parameters": [
           {
@@ -86072,6 +87545,218 @@
           }
         ],
         "summary": "Preview Payrun Journal",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/reject": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Reject a payrun waiting for approval: it becomes REJECTED, final and read-only, with the reason, when given, in rejectionReason. Delete it, or create another payrun, to start again. Rejecting a REJECTED payrun returns it unchanged; any other payrun is refused with PAYRUN_NOT_REJECTABLE. Nothing is posted.",
+        "operationId": "create-payrun-reject",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Why the payrun is rejected.",
+            "in": "body",
+            "name": "body",
+            "schema": {
+              "$ref": "#/definitions/RejectPayrunRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Reject Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/request-changes": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Send a payrun waiting for approval back to its preparer with a message: it returns to DRAFT and can be edited again, with changesRequested true and the message, who sent it back, and when in changesRequestedMessage, changesRequestedBy, and changesRequestedAt. Submitting, approving, or cancelling it later turns changesRequested false; the last message stays. Any other payrun is refused with PAYRUN_CHANGES_NOT_REQUESTABLE.",
+        "operationId": "create-payrun-request-change",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "What needs changing.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RequestChangesForPayrunRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Request Changes on a Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/submit": {
+      "post": {
+        "description": "Submit a DRAFT payrun for approval: it becomes FOR_APPROVAL and is locked until an approver approves it (Approve Payrun), sends it back (Request Changes on a Payrun), or rejects it (Reject Payrun), and changesRequested turns false. It gets Approve Payrun's checks first, so an approver always gets a payrun that can be approved: the first problem with the payrun refuses the call with its code. Submitting a FOR_APPROVAL payrun returns it unchanged, so a retry is safe; any other payrun is refused with PAYRUN_NOT_SUBMITTABLE.",
+        "operationId": "create-payrun-submit",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Submit Payrun",
         "tags": [
           "Payruns"
         ]
@@ -88802,6 +90487,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "413": {
+            "description": "Request Entity Too Large",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -89301,7 +90992,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Apply a partial fast-fix to a purchase order's mutable attributes (dates, contact, tax flags, notes, tags).",
+        "description": "Apply a partial fast-fix to a purchase order's mutable attributes (dates, contact, delivery address, tax flags, notes, tags).",
         "operationId": "create-purchase-order-fast-fix",
         "parameters": [
           {
@@ -89345,6 +91036,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -90330,6 +92027,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "413": {
+            "description": "Request Entity Too Large",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -90829,7 +92532,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Apply a partial fast-fix to a purchase request's mutable attributes (dates, contact, notes, tags).",
+        "description": "Apply a partial fast-fix to a purchase request's mutable attributes (dates, contact, delivery address, notes, tags).",
         "operationId": "create-purchase-request-fast-fix",
         "parameters": [
           {
@@ -90873,6 +92576,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -95034,6 +96743,447 @@
         "summary": "Reopen Loan",
         "tags": [
           "Loans"
+        ]
+      }
+    },
+    "/api/v1/report-favourites": {
+      "get": {
+        "description": "List your report favorites: shortcuts to a report and the template it opens with, in three tabs (Often, Now and Then, Later). Sorted by tab, then by position in the tab. Each person has their own favorites, so this needs a credential that is a person in the organization (a signed-in user, a personal access token or a user API key); an organization key is refused with 403.",
+        "operationId": "list-report-favourites",
+        "parameters": [
+          {
+            "description": "One tab: OFTEN, NOW_AND_THEN or LATER. Every tab when left out.",
+            "enum": [
+              "OFTEN",
+              "NOW_AND_THEN",
+              "LATER"
+            ],
+            "in": "query",
+            "name": "category",
+            "type": "string"
+          },
+          {
+            "description": "Match favorites whose name, or whose template's name, contains this, ignoring case.",
+            "in": "query",
+            "name": "query",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List Report Favorites",
+        "tags": [
+          "Report Favorites"
+        ]
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Add a report favorite: a report and the organization's template to open it with, at the end of one of your tabs. Names are unique among your favorites, ignoring case; you can have up to 100, one per template (another on the same template is refused with REPORT_FAVOURITE_TEMPLATE_TAKEN). Needs a credential that is a person in the organization; an organization key is refused with 403.",
+        "operationId": "create-report-favourite",
+        "parameters": [
+          {
+            "description": "The favorite to add.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateReportFavouriteRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Create Report Favorite",
+        "tags": [
+          "Report Favorites"
+        ]
+      }
+    },
+    "/api/v1/report-favourites/reorder": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Set the order of one of your tabs: send every favorite in the tab, first to last. A list that is not exactly the tab's favorites is refused with REPORT_FAVOURITE_REORDER_MISMATCH, so list them again and retry. Returns the tab in its new order. Needs a credential that is a person in the organization; an organization key is refused with 403.",
+        "operationId": "create-report-favourite-reorder",
+        "parameters": [
+          {
+            "description": "The tab's favorites, first to last.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReorderReportFavouritesRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Reorder Report Favorites",
+        "tags": [
+          "Report Favorites"
+        ]
+      }
+    },
+    "/api/v1/report-favourites/search": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Search your report favorites by tab and by name. Sorted by tab, then by position in the tab. Needs a credential that is a person in the organization; an organization key is refused with 403.",
+        "operationId": "search-report-favourite",
+        "parameters": [
+          {
+            "description": "Search criteria.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SearchReportFavouritesRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search Report Favorites",
+        "tags": [
+          "Report Favorites"
+        ]
+      }
+    },
+    "/api/v1/report-favourites/{resourceId}": {
+      "delete": {
+        "description": "Delete one of your report favorites. The rest of its tab moves up. Needs a credential that is a person in the organization; an organization key is refused with 403.",
+        "operationId": "delete-report-favourite",
+        "parameters": [
+          {
+            "description": "Resource ID of the favorite.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete Report Favorite",
+        "tags": [
+          "Report Favorites"
+        ]
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Change one of your report favorites: its name, tab, report and template. Moved to another tab, it goes to the end of that tab. A template already in another of your favorites is refused with REPORT_FAVOURITE_TEMPLATE_TAKEN. Needs a credential that is a person in the organization; an organization key is refused with 403.",
+        "operationId": "update-report-favourite",
+        "parameters": [
+          {
+            "description": "Resource ID of the favorite.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The favorite as it should be.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateReportFavouriteRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Update Report Favorite",
+        "tags": [
+          "Report Favorites"
         ]
       }
     },
@@ -107797,7 +109947,7 @@
       "name": "Payslips"
     },
     {
-      "description": "Preview and make payouts of a finalized payrun's net pay, recorded or paid through the payment gateway, and void a recorded payout.",
+      "description": "Preview and record payouts of a finalized payrun's net pay, and void a recorded payout.",
       "name": "Payrun Payouts"
     },
     {
@@ -107959,6 +110109,14 @@
     {
       "description": "Create, update, search, and delete the organization's report templates, set the default template for each report type, and download a report pack as a PDF.",
       "name": "Organization Report Templates"
+    },
+    {
+      "description": "Create, update, search, and delete benchmarks (budgets, targets, and industry figures the Profit & Loss, Balance Sheet, and Cashflow show against actuals), and view, create, or update their numbers.",
+      "name": "Benchmarks"
+    },
+    {
+      "description": "List, create, update, reorder, and delete your report favorites: shortcuts to a report and the template it opens with, one per template. Each person has their own, so these need a credential that is a person in the organization.",
+      "name": "Report Favorites"
     },
     {
       "description": "Create, update, search, and delete the organization's email templates, the emails sent with invoices, credit notes, receipts, quotes, purchase orders and payslips and as payment, subscription and statement reminders, and set the default template for each type.",

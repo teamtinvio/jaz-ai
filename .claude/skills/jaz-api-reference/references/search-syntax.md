@@ -136,6 +136,10 @@ Prefix with `date:` for invoice/transaction date, or `due:` for due date.
 | `date:2025-01-15` | exact date |
 | `date:>2025-06-01` | after Jun 1, 2025 |
 | `date:>=2025-06-01` | on or after Jun 1, 2025 |
+| `date:<2025-06-01` | before Jun 1, 2025 |
+| `date:<=2025-06-01` | on or before Jun 1, 2025 |
+| `date:2025-01-15..2025-03-31` | between two dates (inclusive) |
+| `date:2025-01-15 to 2025-03-31` | same as above |
 | `date:-30d` | last 30 days |
 | `date:-7d` | last 7 days |
 | `date:-2w` | last 2 weeks |
@@ -144,6 +148,30 @@ Prefix with `date:` for invoice/transaction date, or `due:` for due date.
 | `date:last 2 weeks` | same as -2w |
 | `date:next 7 days` | next 7 days from today |
 | `date:next 30 days` | next 30 days from today |
+
+### Typed Date Formats
+
+Absolute dates are accepted in exactly two spellings:
+
+1. **ISO** `yyyy-MM-dd` (`2025-08-28`); works on every org, always. The safe
+   form for docs and scripts.
+2. **The org's configured date format**; and only that one. A date typed in any
+   other format is not recognized and sends no date filter.
+
+**Quotes are never required for dates**; the parser recognizes date grammar
+across spaces, the same way `$100 to 500` works for amounts. Quotes are
+optional and equivalent:
+
+| Org format `dd MMM yyyy` | Meaning |
+|-------|---------|
+| `date:28 Aug 2025` | exact date |
+| `date:<28 Aug 2025` | before that date |
+| `date:01 Jan 2025..28 Aug 2025` | between, inclusive |
+| `date:28 Aug 2025 acme` | date filter AND plain text `acme`; following terms are never swallowed |
+| `date:"28 Aug 2025"` | same as unquoted (quotes optional) |
+
+Comparisons don't mix with ranges; instead of `date:<=B..>A` combine two
+terms: `date:>A date:<=B`.
 
 ### Due Date Semantics
 
@@ -303,7 +331,23 @@ Override default sorting inline.
 
 ## Quoting
 
-Use double quotes for values with spaces.
+A text field's value runs across spaces up to the next term, so quotes are
+optional. The value stops at `AND` / `OR` / `NOT`, a parenthesis, a quoted
+phrase, another `field:` or directive, or a currency amount.
+
+| Input | Meaning |
+|-------|---------|
+| `customer:Sakura Trading KK` | customer contains `Sakura Trading KK` |
+| `customer:"Sakura Trading KK"` | same as unquoted |
+| `customer:Sakura Trading status:paid` | customer `Sakura Trading` AND status paid |
+| `customer:Sakura acme` | customer contains `Sakura acme`; the trailing word is part of the value |
+| `acme customer:Sakura` | plain text `acme` AND customer `Sakura` |
+| `customer:Sakura AND acme` | customer `Sakura` AND plain text `acme` |
+
+To pair a text field with a plain-text search, put the plain text first or
+join it with `AND`. Enum, amount and date values keep their own boundaries
+(`status:paid acme` is still status paid AND plain text `acme`), as do
+`blank` / `!blank` and `/regex/`.
 
 ```
 customer:"Sakura Trading KK"
@@ -334,7 +378,7 @@ Approval values: `pending` `approved`
 Aliases: `invoicedate:` = `date:`, `billref:` / `invoiceref:` = `ref:`
 
 ### Sale Line Items
-`amount` `price` `qty` `currency` `name` `desc` `sku` `id` `discount` `taxrate` `account` `accountcode` `customer` `status` `ref` `date` `createdat`
+`amount` `price` `qty` `currency` `name` `desc` `sku` `id` `discount` `taxrate` `account` `accountcode` `customer` `status` `ref` `date` `createdat` `deferralresourceid`
 
 ### Purchases / Bills
 `supplier` `ref` `status` `approval` `currency` `tag` `id` `amount` `balance` `paid` `date` `duedate` `createdat` `lastpayment` `submitted` `approved` `updatedat` `paymentrecorded` `creditapplied` `taxid` `regid` `submittedby` `approvedby` `terms` `hasattachment` `attachmentfilename` `purchaseorderresourceid` `purchaseresourceid` `changesrequested`
@@ -343,7 +387,7 @@ Status values: `unpaid` `paid` `partial` `void` `draft` `overdue`
 Aliases: `billdate:` = `date:`, `vendor:` = `supplier:`
 
 ### Purchase Line Items
-`amount` `price` `qty` `currency` `name` `desc` `sku` `id` `discount` `taxrate` `account` `accountcode` `supplier` `status` `ref` `date` `createdat`
+`amount` `price` `qty` `currency` `name` `desc` `sku` `id` `discount` `taxrate` `account` `accountcode` `supplier` `status` `ref` `date` `createdat` `deferralresourceid`
 
 ### Billable Items
 `id` `status` `item` `desc` `amount` `currency` `assigned` `billed` `account` `accountcode` `customer` `createdat` `supplier` `ref` `date`
@@ -393,6 +437,8 @@ Status values: `unreconciled` `reconciled` `excluded`
 Review values: `reviewed` `unreviewed`
 Aliases: `desc:` = `description:`, `contact:` / `extcontactname:` = `payee:`, `reference:` / `extreference:` = `ref:`, `netamount:` = `amount:`, `valuedate:` = `date:`, `reviewstate:` = `review:`
 
+Note: a bank record's text sits in either the reference or the description column depending on the feed, so `ref:` and `description:` each search BOTH columns; either keyword finds the row.
+
 ### Cash Entries
 `status` `ref` `contact` `currency` `amount` `date` `createdat` `id`
 
@@ -400,7 +446,7 @@ Status values: `active` `void`
 Aliases: `reference:` = `ref:`, `payee:` = `contact:`, `curr:` = `currency:`, `balance:` = `amount:`, `valuedate:` = `date:`
 
 ### Cash Entry Lines
-`amount` `currency` `ref` `type` `contact` `date` `createdat` `tag` `id`
+`amount` `currency` `ref` `type` `contact` `date` `account` `accountcode` `desc` `taxid` `taxprofile`
 
 Aliases: `balance:` = `amount:`, `curr:` = `currency:`, `reference:` = `ref:`, `payee:` = `contact:`, `valuedate:` = `date:`
 
@@ -429,7 +475,7 @@ Status values: `registered` `disposed` `draft`
 Aliases: `asset:` = `name:`, `reference:` = `ref:`, `price:` / `cost:` = `amount:`, `disposaldate:` = `date:`, `purchasedate:` = purchase date (separate field), `netbook:` = `bookvalue:`, `gain:` / `loss:` = `gainloss:`
 
 ### Capsules / Capsule Transactions
-`name` `ref` `status` `id` `date`
+`name` `id` `date` `type` `transactions` `lastdate` `schedulers` `orders`
 
 Aliases: `capsule:` = `name:`, `reference:` = `ref:`, `valuedate:` = `date:`
 
@@ -444,12 +490,15 @@ Aliases: `item:` = `name:`, `code:` = `sku:`
 Aliases: `reference:` = `ref:`, `valuedate:` = `date:`
 
 ### Deposits / Deposit Balances
-`status` `ref` `contact` `id` `amount` `date`
+`date` `name` `relationship` `account` `currency`
 
 Aliases: `reference:` = `ref:`, `customer:` / `supplier:` = `contact:`, `total:` = `amount:`, `valuedate:` = `date:`
 
+### Deposits / Manage Deposits
+`type` `code` `name` `currency`
+
 ### Deposit Transactions
-`contact` `ref` `date` `amount` `currency`
+`ref` `date` `currency` `amount` `name` `type` `account` `functionalcurrency`
 
 ### Bank Accounts
 `name` `code` `status` `currency` `id` `balance`
@@ -479,6 +528,9 @@ Status values: `active` `completed` `cancelled`
 ### Journal Scheduler Line Items
 `contact` `customer` `supplier` `desc` `description` `currency` `curr` `ref` `reference` `status` `date` `start` `startdate` (→ startDate) `end` `enddate` `next` `nextdate` `id`
 
+### InvoiceNow / To Send
+`type` `ref` `date` `currency` `amount` `contact`
+
 ### Mandate Batches (E-invoicing)
 `name` `desc` `status` `mandate` `provider` `id` `startdate` `enddate` `createdat` `updatedat` `submissions`
 
@@ -486,35 +538,41 @@ Status values: `draft` `submitted` `accepted` `rejected` `cancelled`
 Aliases: `batchname:` = `name:`, `mandatecode:` = `mandate:`, `providercode:` = `provider:`, `periodstart:` = `startdate:`, `periodend:` = `enddate:`, `count:` = `submissions:`
 
 ### Mandate Submissions (E-invoicing)
-`ref` `contact` `type` `doctype` `direction` `status` `response` `id` `btid` `submittedat` `responseat` `workflowupdated` `mandate`
+`ref` `type` `id` `btid` `date` `currency` `name`
 
 Direction values: `supply` `purchase`
 Status values: `draft` `queued` `submitted` `accepted` `completed` `rejected` `cancelled` `failed`
 Aliases: `bttype:` = `type:`, `documenttype:` = `doctype:`, `workflowstatus:` = `status:`, `responsestatus:` = `response:`, `btresourceid:` = `btid:`, `workflowupdatedat:` = `workflowupdated:`, `mandatecode:` = `mandate:`
 
+### Mandate Submissions: Received (E-invoicing)
+`id` `btid` `type` `date` `name` `currency` `ref`
+
+### Mandate Submissions: PH (BIR)
+`id` `btid` `type` `name` `date` `currency` `ref`
+
 ### Sale Orders
 `id` `ref` `date` `due` `approved` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status` `customfields`
 
 ### Sale Order Line Items
-`id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdby` `createdat`
+`id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdat`
 
 ### Sale Quotes
 `id` `ref` `date` `due` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status` `customfields` `signing` `changesrequested`
 
 ### Sale Quote Line Items
-`id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdby` `createdat`
+`id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdat`
 
 ### Purchase Orders
 `id` `ref` `date` `due` `approved` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status` `customfields`
 
 ### Purchase Order Line Items
-`id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdby` `createdat`
+`id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdat`
 
 ### Purchase Requests
 `id` `ref` `date` `due` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status` `customfields` `signing` `changesrequested`
 
 ### Purchase Request Line Items
-`id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdby` `createdat`
+`id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdat`
 
 ### Employees / Directory
 `id` `name` `email` `phone` `currency` `employmenttype` `beneficiary` `paymentmethod` `manager` `claimprofile` `created` `updated`
@@ -524,6 +582,9 @@ Aliases: `bttype:` = `type:`, `documenttype:` = `doctype:`, `workflowstatus:` = 
 
 ### Employees / Payouts
 `employee` `ref` `type` `valuedate`
+
+### Employees / Payruns
+`name` `ref` `type` `frequency` `currency` `employees` `netpay` `created` `paymentdate` `periodstart` `periodend` `customfields` `status`
 
 ---
 

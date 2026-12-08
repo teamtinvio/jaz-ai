@@ -418,7 +418,7 @@ A raise is a new pay detail from the new date (the previous one ends the day bef
 | `update <id>` | `--from`, `--to` (last day, ends the pay), `--figure` (replaces every figure), `--notes`, `--clear-to`, `--clear-notes`. Dates: the latest pay detail only |
 
 ### `clio payruns`: employee pay runs (one run per period, frequency and currency)
-A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). Only a draft changes: a PROCESSED or FINALIZED run takes only its payslip template (`PAYRUN_NOT_DRAFT`). Type and currency cannot change after create; a frequency is set once. Updates are partial; a `--clear-...` flag empties a field. No natural-language search. Period, `employeeCount` and `totalNetPayAmount` filters go through `--filter <json>`.
+A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft may first be `submit`ted (FOR_APPROVAL, locked) for a manager to approve, send back (`request-changes`: a draft again) or `reject`; `cancel` ends a draft or a run waiting. Rejected and cancelled runs are final and post nothing. Only a draft changes: a PROCESSED or FINALIZED run takes only its payslip template (`PAYRUN_NOT_DRAFT`). A Payruns Preparer sees, edits, submits and cancels only their own runs. Type and currency cannot change after create; a frequency is set once. Updates are partial; a `--clear-...` flag empties a field. No natural-language search. Period, `employeeCount` and `totalNetPayAmount` filters go through `--filter <json>`.
 
 | Subcommand | Key flags |
 |------------|-----------|
@@ -426,14 +426,20 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). Only a dra
 | `search` | `--name`, `--ref`, `--status`, `--payrun-type`, `--payout-status`, `--pay-frequency`, `--currency-code`, `--payment-from`, `--payment-to`, `--payslip <json>` (`{"employeeResourceId":"...","payoutStatus":["UNPAID"]}`, beside the filters), `--filter <json>`, `--limit`, `--offset`, `--sort`, `--order` |
 | `create` | `--currency` (required), `--ref` (approving needs it), `--name`, `--type` (REGULAR, OFF_CYCLE), `--frequency`, `--from`, `--to`, `--payment-date`, `--populate`, `--template`, `--notes`, `--custom-fields`, `--idempotency-key` (default generated), `--input` |
 | `update <id>` | `--name`, `--frequency` (a draft that has none), `--from`, `--to`, `--payment-date`, `--ref`, `--template`, `--notes`, `--void-reason` (a VOID run, sent alone), `--clear-ref`, `--clear-notes`, `--clear-template`. A new period rebuilds the payslips; any it could not are listed with the reason |
-| `delete <id>` | A DRAFT or VOID run; a PROCESSED run is voided first, a FINALIZED one unposted, then voided |
+| `delete <id>` | A DRAFT, REJECTED, CANCELLED or VOID run; a FOR_APPROVAL run is cancelled first, a PROCESSED run voided first, a FINALIZED one unposted, then voided |
 | `bulk-delete` | `--ids <list>`; a 202 job, poll with `clio background-jobs get <jobId>` |
 | `add-employees <id>`, `remove-employees <id>` | `--employees <list>`. An employee with no pay gets an empty payslip: give it lines with `save-lines` |
 | `save-lines <id>` | `--payslip <id>` with repeated `--line <payTypeId=amount>` (they REPLACE the payslip's lines), `--notes`, `--clear-notes`; several payslips or kept lines: `--input` `{ "payslips": [...] }` |
 | `populate <id>` | Fills from pay profiles; existing payslips are not changed. Lists who was added and skipped |
 | `preview-populate <id>` | The same, saving nothing |
-| `approve <id>` | DRAFT to PROCESSED (locked); an approved run is unchanged. Refused with the first problem's code |
+| `submit <id>` | DRAFT to FOR_APPROVAL (locked) for a manager; refused with the first problem's code, as `approve` is. A run already waiting is unchanged |
+| `approve <id>` | DRAFT or FOR_APPROVAL to PROCESSED (locked); an approved run is unchanged. Refused with the first problem's code |
 | `bulk-approve` | `--ids <list>` (a repeat is sent once); a 202 job, poll with `clio background-jobs get <jobId>` |
+| `request-changes <id>` | `--message <text>` (required, up to 1,000). Sends a FOR_APPROVAL run back: a DRAFT again, with changes requested |
+| `bulk-request-changes` | `--ids <list>`, `--message <text>` (one message for all); a 202 job |
+| `reject <id>` | `--reason <text>` (optional, up to 1,000). Rejects a FOR_APPROVAL run for good |
+| `bulk-reject` | `--ids <list>` (no reason); a 202 job |
+| `cancel <id>` | `--reason <text>` (required, up to 1,000). Cancels a DRAFT or FOR_APPROVAL run for good |
 | `validate <id>` | `--journal-date`, `--posting-rule`. Check an approved run as finalize would; saves nothing. Problems print as a list |
 | `preview-journal <id>` | `--journal-date`, `--posting-rule`. The journal finalize would post: its lines, totals, date and the posting rule it used, with the same problems; saves nothing |
 | `finalize <id>` | `--journal-date`, `--posting-rule` (default: the organization's default rule). Posts the journal of an approved run; a finalized run is unchanged. Preview-journal first, then pass the rule and date it printed (`--posting-rule`, `--journal-date`) |
@@ -442,7 +448,7 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). Only a dra
 | `void <id>` | `--reason <text>` (required). Cancels an approved run for good; a FINALIZED run is unposted first, a draft is refused: delete it |
 | `preview-payouts <id>` | `--account <id>` (bank or cash, run currency), `--value-date`, `--ref`, `--notes`, repeated `--payslip <id[=amount]>` (none: every payslip owed, in full). Saves nothing and moves no money |
 | `record-payouts <id>` | The same flags plus `--hash` (retry key, generated if omitted). Records money paid OUTSIDE Jaz and moves none; always a record, never a gateway payment. A 202 job. Sending again after it finished records again |
-| `void-payout <journalId>` | `--reason <text>` (required). The journal id is in the run's `payouts` (`payruns get`) |
+| `void-payout <journalId>` | `--reason <text>` (required). Voids and deletes the payout's journal; the payslip owes it again. The journal id is in the run's `payouts` (`payruns get`) |
 
 ### `clio payslips`: payslips of payruns
 | Subcommand | Key flags |
@@ -980,7 +986,7 @@ Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, S
 Universal async tracker: any operation returning a jobId (contacts bulk-upsert, items bulk-upsert, bank import, magic processing) can be polled here.
 
 ### `clio mcp`: MCP stdio server
-Starts an MCP server for Claude Code / AI tool integration. Exposes all 564 operations.
+Starts an MCP server for Claude Code / AI tool integration. Exposes all 570 operations.
 
 ### `clio init`: Skill installer
 Installs AI agent skills into your project.
