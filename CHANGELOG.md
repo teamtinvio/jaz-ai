@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.23.1] - 2026-12-09
+
+In the Jaz app's chat, Clio opens a record you ask for on your page, a draft too, instead of giving you a link, and it opens it without asking you first. If the page refuses its first try, it corrects the call and tries once more. It gives a link only when the record cannot be opened on the page, and says why.
+
 ## [9.23.0] - 2026-12-08
 
 **Payruns can go through approval: a preparer submits a run, and a manager approves it, sends it back or rejects it.**

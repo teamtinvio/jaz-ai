@@ -33365,7 +33365,7 @@
           "example": "OFTEN",
           "type": "string"
         },
-        "query": {
+        "search": {
           "description": "Match favorites whose name, or whose template's name, contains this, ignoring case.",
           "example": "Month end",
           "maxLength": 100,
@@ -96765,7 +96765,7 @@
           {
             "description": "Match favorites whose name, or whose template's name, contains this, ignoring case.",
             "in": "query",
-            "name": "query",
+            "name": "search",
             "type": "string"
           }
         ],
