@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.23.3] - 2026-12-10
+
+Internal update to the Clio service. No user-facing changes since 9.23.2.
+
 ## [9.23.2] - 2026-12-09
 
 **Clio now follows Jaz's rules for editing claims, creating payruns and recording payouts.**

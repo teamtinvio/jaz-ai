@@ -13,7 +13,6 @@
       "label": "Bank Accounts",
       "aliases": [
         "bank records",
-        "bank",
         "records"
       ]
     },
@@ -47,17 +46,27 @@
     {
       "key": "cashflow.cash-entries.Cash-ins",
       "path": "/cashflow/cash-entries/Cash-ins",
-      "label": "Cash Ins"
+      "label": "Cash Ins",
+      "aliases": [
+        "cash ins"
+      ]
     },
     {
       "key": "cashflow.cash-entries.Cash-outs",
       "path": "/cashflow/cash-entries/Cash-outs",
-      "label": "Cash Outs"
+      "label": "Cash Outs",
+      "aliases": [
+        "cash outs"
+      ]
     },
     {
       "key": "cashflow.cash-entries.Cash-Transfers",
       "path": "/cashflow/cash-entries/Cash-Transfers",
-      "label": "Cash Transfers"
+      "label": "Cash Transfers",
+      "aliases": [
+        "cash transfers",
+        "transfers"
+      ]
     },
     {
       "key": "cashflow.cash-entry-lines.cash-ins",
@@ -112,7 +121,10 @@
     {
       "key": "catalogs",
       "path": "/catalogs",
-      "label": "Catalogs"
+      "label": "Catalogs",
+      "aliases": [
+        "catalogs"
+      ]
     },
     {
       "key": "contacts",
@@ -122,12 +134,20 @@
     {
       "key": "contacts.all-contacts",
       "path": "/contacts/all-contacts",
-      "label": "All Contacts"
+      "label": "All Contacts",
+      "aliases": [
+        "contacts",
+        "customers",
+        "suppliers"
+      ]
     },
     {
       "key": "contacts.beneficiaries",
       "path": "/contacts/beneficiaries",
-      "label": "Beneficiaries"
+      "label": "Beneficiaries",
+      "aliases": [
+        "beneficiaries"
+      ]
     },
     {
       "key": "deferrals.eligible.all",
@@ -137,20 +157,25 @@
     {
       "key": "deferrals.inactive.all",
       "path": "/deferrals/inactive/all",
-      "label": "All"
+      "label": "All",
+      "aliases": [
+        "inactive deferrals",
+        "deferrals inactive"
+      ]
     },
     {
       "key": "deferrals.register.active",
       "path": "/deferrals/register/active",
-      "label": "Active",
-      "aliases": [
-        "deferrals"
-      ]
+      "label": "Active"
     },
     {
       "key": "deferrals.register.draft",
       "path": "/deferrals/register/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "deferral drafts",
+        "deferrals drafts"
+      ]
     },
     {
       "key": "employees",
@@ -158,18 +183,28 @@
       "label": "Employees"
     },
     {
+      "key": "employees.claim-line-items",
+      "path": "/employees/claim-line-items",
+      "label": "Claim Line Items"
+    },
+    {
+      "key": "employees.claim-line-items.active",
+      "path": "/employees/claim-line-items/active",
+      "label": "Active"
+    },
+    {
       "key": "employees.claims",
       "path": "/employees/claims",
-      "label": "Claims",
-      "aliases": [
-        "claims",
-        "employee claims"
-      ]
+      "label": "Claims"
     },
     {
       "key": "employees.claims.active",
       "path": "/employees/claims/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "claims",
+        "employee claims"
+      ]
     },
     {
       "key": "employees.claims.drafts",
@@ -199,16 +234,16 @@
     {
       "key": "employees.directory",
       "path": "/employees/directory",
-      "label": "Directory",
-      "aliases": [
-        "employees",
-        "directory"
-      ]
+      "label": "Directory"
     },
     {
       "key": "employees.directory.active",
       "path": "/employees/directory/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "employees",
+        "directory"
+      ]
     },
     {
       "key": "employees.directory.archived",
@@ -246,6 +281,19 @@
       "label": "In Progress"
     },
     {
+      "key": "employees.payruns",
+      "path": "/employees/payruns",
+      "label": "Payruns"
+    },
+    {
+      "key": "employees.payruns.active",
+      "path": "/employees/payruns/active",
+      "label": "Active",
+      "aliases": [
+        "payruns"
+      ]
+    },
+    {
       "key": "fixed-assets.eligible.all",
       "path": "/fixed-assets/eligible/all",
       "label": "All"
@@ -255,8 +303,7 @@
       "path": "/fixed-assets/inactive/all",
       "label": "All",
       "aliases": [
-        "disposals",
-        "inactive"
+        "disposals"
       ]
     },
     {
@@ -282,17 +329,30 @@
     {
       "key": "fixed-assets.register.draft",
       "path": "/fixed-assets/register/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "fixed asset drafts",
+        "fixed assets drafts"
+      ]
     },
     {
       "key": "home",
       "path": "/home",
-      "label": "Home"
+      "label": "Home",
+      "aliases": [
+        "home",
+        "dashboard"
+      ]
     },
     {
       "key": "inventory.balances.all-items",
       "path": "/inventory/balances/all-items",
-      "label": "All Items"
+      "label": "All Items",
+      "aliases": [
+        "inventory",
+        "stock",
+        "inventory balances"
+      ]
     },
     {
       "key": "inventory.balances.balance-available",
@@ -337,7 +397,12 @@
     {
       "key": "items.all-items",
       "path": "/items/all-items",
-      "label": "All Items"
+      "label": "All Items",
+      "aliases": [
+        "items list",
+        "items",
+        "products"
+      ]
     },
     {
       "key": "items.inventory-items",
@@ -357,13 +422,7 @@
     {
       "key": "journal-entries.all-journals.active-journal-entries",
       "path": "/journal-entries/all-journals/active-journal-entries",
-      "label": "Active Journal Entries",
-      "aliases": [
-        "journal",
-        "manual",
-        "manual journal",
-        "all manual journals"
-      ]
+      "label": "Active Journal Entries"
     },
     {
       "key": "journal-entries.all-journals.draft",
@@ -378,7 +437,11 @@
     {
       "key": "journal-entries.cash-journals.active-journal-entries",
       "path": "/journal-entries/cash-journals/active-journal-entries",
-      "label": "Active Journal Entries"
+      "label": "Active Journal Entries",
+      "aliases": [
+        "cash journals",
+        "cash journal"
+      ]
     },
     {
       "key": "journal-entries.cash-journals.draft",
@@ -393,7 +456,12 @@
     {
       "key": "journal-entries.journal-entry-lines.active-journal-entry-lines",
       "path": "/journal-entries/journal-entry-lines/active-journal-entry-lines",
-      "label": "Active Journal Entry Lines"
+      "label": "Active Journal Entry Lines",
+      "aliases": [
+        "journal entry lines",
+        "journal lines",
+        "lines"
+      ]
     },
     {
       "key": "journal-entries.journal-entry-lines.draft-journal-entry-lines",
@@ -408,22 +476,40 @@
     {
       "key": "journal-entries.manual-journals.active-journal-entries",
       "path": "/journal-entries/manual-journals/active-journal-entries",
-      "label": "Active Journal Entries"
+      "label": "Active Journal Entries",
+      "aliases": [
+        "journal",
+        "manual",
+        "manual journal",
+        "all manual journals"
+      ]
     },
     {
       "key": "journal-entries.manual-journals.draft",
       "path": "/journal-entries/manual-journals/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "manual journal drafts",
+        "journal drafts"
+      ]
     },
     {
       "key": "journal-entries.manual-journals.voided",
       "path": "/journal-entries/manual-journals/voided",
-      "label": "Voided"
+      "label": "Voided",
+      "aliases": [
+        "voided journals",
+        "manual journals voided"
+      ]
     },
     {
       "key": "leases.inactive.all",
       "path": "/leases/inactive/all",
-      "label": "All"
+      "label": "All",
+      "aliases": [
+        "inactive leases",
+        "leases inactive"
+      ]
     },
     {
       "key": "leases.inactive.closed-out",
@@ -438,20 +524,25 @@
     {
       "key": "leases.register.active",
       "path": "/leases/register/active",
-      "label": "Active",
-      "aliases": [
-        "leases"
-      ]
+      "label": "Active"
     },
     {
       "key": "leases.register.draft",
       "path": "/leases/register/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "lease drafts",
+        "leases drafts"
+      ]
     },
     {
       "key": "loans.inactive.all",
       "path": "/loans/inactive/all",
-      "label": "All"
+      "label": "All",
+      "aliases": [
+        "inactive loans",
+        "loans inactive"
+      ]
     },
     {
       "key": "loans.inactive.closed-out",
@@ -471,15 +562,16 @@
     {
       "key": "loans.register.active",
       "path": "/loans/register/active",
-      "label": "Active",
-      "aliases": [
-        "loans"
-      ]
+      "label": "Active"
     },
     {
       "key": "loans.register.draft",
       "path": "/loans/register/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "loan drafts",
+        "loans drafts"
+      ]
     },
     {
       "key": "mailbox.annual.action-needed",
@@ -824,7 +916,10 @@
     {
       "key": "purchase-credits.transactions.active-purchase-credits",
       "path": "/purchase-credits/transactions/active-purchase-credits",
-      "label": "Active Purchase Credits"
+      "label": "Active Purchase Credits",
+      "aliases": [
+        "supplier credits"
+      ]
     },
     {
       "key": "purchase-credits.transactions.approvals",
@@ -834,7 +929,11 @@
     {
       "key": "purchase-credits.transactions.draft",
       "path": "/purchase-credits/transactions/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "supplier credit drafts",
+        "supplier credits drafts"
+      ]
     },
     {
       "key": "purchase-credits.transactions.received",
@@ -854,7 +953,11 @@
     {
       "key": "purchase-deposits.balances.all",
       "path": "/purchase-deposits/balances/all",
-      "label": "All"
+      "label": "All",
+      "aliases": [
+        "supplier deposits",
+        "supplier deposit"
+      ]
     },
     {
       "key": "purchase-deposits.balances.balance-available",
@@ -904,7 +1007,11 @@
     {
       "key": "purchase-orders.orders.active",
       "path": "/purchase-orders/orders/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "purchase orders",
+        "po"
+      ]
     },
     {
       "key": "purchase-orders.orders.bill-due",
@@ -954,7 +1061,11 @@
     {
       "key": "purchase-orders.requests.active",
       "path": "/purchase-orders/requests/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "purchase requests",
+        "requests"
+      ]
     },
     {
       "key": "purchase-orders.requests.draft",
@@ -984,7 +1095,11 @@
     {
       "key": "purchase-payments.all-payments.active-purchase-payments",
       "path": "/purchase-payments/all-payments/active-purchase-payments",
-      "label": "Active Purchase Payments"
+      "label": "Active Purchase Payments",
+      "aliases": [
+        "purchase payments",
+        "payments made"
+      ]
     },
     {
       "key": "purchase-payments.all-payments.batch-purchase-payments",
@@ -1074,14 +1189,17 @@
     {
       "key": "purchases.transactions.approvals",
       "path": "/purchases/transactions/approvals",
-      "label": "Approvals"
+      "label": "Approvals",
+      "aliases": [
+        "bills for approval",
+        "bill approval"
+      ]
     },
     {
       "key": "purchases.transactions.balance-due",
       "path": "/purchases/transactions/balance-due",
       "label": "Balance Due",
       "aliases": [
-        "bills",
         "bill due",
         "bills due",
         "bills balance due"
@@ -1113,7 +1231,11 @@
     {
       "key": "purchases.transactions.voided",
       "path": "/purchases/transactions/voided",
-      "label": "Voided"
+      "label": "Voided",
+      "aliases": [
+        "voided bills",
+        "bills voided"
+      ]
     },
     {
       "key": "reports.aged-payables.details",
@@ -1175,7 +1297,13 @@
     {
       "key": "reports.banks.closing-balance",
       "path": "/reports/banks/closing-balance",
-      "label": "Closing Balance"
+      "label": "Closing Balance",
+      "aliases": [
+        "banks summary",
+        "bank summary",
+        "closing balance",
+        "banks"
+      ]
     },
     {
       "key": "reports.banks.reconciliation-details.reconciled",
@@ -1191,6 +1319,21 @@
       "key": "reports.banks.reconciliation-summary",
       "path": "/reports/banks/reconciliation-summary",
       "label": "Reconciliation Summary"
+    },
+    {
+      "key": "reports.benchmarks",
+      "path": "/reports/benchmarks",
+      "label": "Benchmarks"
+    },
+    {
+      "key": "reports.benchmarks.active",
+      "path": "/reports/benchmarks/active",
+      "label": "Active"
+    },
+    {
+      "key": "reports.benchmarks.to-set",
+      "path": "/reports/benchmarks/to-set",
+      "label": "To Set"
     },
     {
       "key": "reports.capsules",
@@ -1238,7 +1381,11 @@
     {
       "key": "reports.deferrals.register",
       "path": "/reports/deferrals/register",
-      "label": "Register"
+      "label": "Register",
+      "aliases": [
+        "deferrals summary",
+        "deferrals report"
+      ]
     },
     {
       "key": "reports.diagnostics.expense-health",
@@ -1258,7 +1405,31 @@
     {
       "key": "reports.equity",
       "path": "/reports/equity",
-      "label": "Equity"
+      "label": "Equity",
+      "aliases": [
+        "equity movement",
+        "equity"
+      ]
+    },
+    {
+      "key": "reports.favorites",
+      "path": "/reports/favorites",
+      "label": "Favorites"
+    },
+    {
+      "key": "reports.favorites.later",
+      "path": "/reports/favorites/later",
+      "label": "Later"
+    },
+    {
+      "key": "reports.favorites.now-and-then",
+      "path": "/reports/favorites/now-and-then",
+      "label": "Now And Then"
+    },
+    {
+      "key": "reports.favorites.often",
+      "path": "/reports/favorites/often",
+      "label": "Often"
     },
     {
       "key": "reports.fixed-assets.reconciliation-summary",
@@ -1268,7 +1439,11 @@
     {
       "key": "reports.fixed-assets.register",
       "path": "/reports/fixed-assets/register",
-      "label": "Register"
+      "label": "Register",
+      "aliases": [
+        "fixed assets summary",
+        "fixed assets report"
+      ]
     },
     {
       "key": "reports.general-ledger",
@@ -1293,7 +1468,10 @@
     {
       "key": "reports.journals.report",
       "path": "/reports/journals/report",
-      "label": "Report"
+      "label": "Report",
+      "aliases": [
+        "journals report"
+      ]
     },
     {
       "key": "reports.journals.transactions-summary",
@@ -1308,7 +1486,11 @@
     {
       "key": "reports.leases.register",
       "path": "/reports/leases/register",
-      "label": "Register"
+      "label": "Register",
+      "aliases": [
+        "leases summary",
+        "leases report"
+      ]
     },
     {
       "key": "reports.loans.reconciliation-summary",
@@ -1318,7 +1500,11 @@
     {
       "key": "reports.loans.register",
       "path": "/reports/loans/register",
-      "label": "Register"
+      "label": "Register",
+      "aliases": [
+        "loans summary",
+        "loans report"
+      ]
     },
     {
       "key": "reports.profit-and-loss",
@@ -1343,7 +1529,10 @@
     {
       "key": "reports.purchases.report",
       "path": "/reports/purchases/report",
-      "label": "Report"
+      "label": "Report",
+      "aliases": [
+        "purchases report"
+      ]
     },
     {
       "key": "reports.purchases.transactions-summary",
@@ -1353,7 +1542,12 @@
     {
       "key": "reports.reports-packages",
       "path": "/reports/reports-packages",
-      "label": "Reports Packages"
+      "label": "Reports Packages",
+      "aliases": [
+        "report packs",
+        "report pack",
+        "packs"
+      ]
     },
     {
       "key": "reports.sales.items-summary",
@@ -1368,7 +1562,10 @@
     {
       "key": "reports.sales.report",
       "path": "/reports/sales/report",
-      "label": "Report"
+      "label": "Report",
+      "aliases": [
+        "sales report"
+      ]
     },
     {
       "key": "reports.sales.transactions-summary",
@@ -1402,7 +1599,10 @@
     {
       "key": "sale-credits.transactions.active-sale-credits",
       "path": "/sale-credits/transactions/active-sale-credits",
-      "label": "Active Sale Credits"
+      "label": "Active Sale Credits",
+      "aliases": [
+        "customer credits"
+      ]
     },
     {
       "key": "sale-credits.transactions.approvals",
@@ -1412,7 +1612,11 @@
     {
       "key": "sale-credits.transactions.draft",
       "path": "/sale-credits/transactions/draft",
-      "label": "Draft"
+      "label": "Draft",
+      "aliases": [
+        "customer credit drafts",
+        "customer credits drafts"
+      ]
     },
     {
       "key": "sale-credits.transactions.resubmit",
@@ -1427,7 +1631,12 @@
     {
       "key": "sale-payments.all-payments.active-sale-payments",
       "path": "/sale-payments/all-payments/active-sale-payments",
-      "label": "Active Sale Payments"
+      "label": "Active Sale Payments",
+      "aliases": [
+        "sale payments",
+        "payments received",
+        "receipts"
+      ]
     },
     {
       "key": "sale-payments.all-payments.batch-sale-payments",
@@ -1462,7 +1671,11 @@
     {
       "key": "sales-deposits.balances.all",
       "path": "/sales-deposits/balances/all",
-      "label": "All"
+      "label": "All",
+      "aliases": [
+        "customer deposits",
+        "customer deposit"
+      ]
     },
     {
       "key": "sales-deposits.balances.balance-available",
@@ -1512,7 +1725,11 @@
     {
       "key": "sales-orders.orders.active",
       "path": "/sales-orders/orders/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "sale orders",
+        "sales orders"
+      ]
     },
     {
       "key": "sales-orders.orders.for-review",
@@ -1562,7 +1779,11 @@
     {
       "key": "sales-orders.quotes.active",
       "path": "/sales-orders/quotes/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "quotes",
+        "sale quotes"
+      ]
     },
     {
       "key": "sales-orders.quotes.draft",
@@ -1612,14 +1833,17 @@
     {
       "key": "sales.transactions.approvals",
       "path": "/sales/transactions/approvals",
-      "label": "Approvals"
+      "label": "Approvals",
+      "aliases": [
+        "invoices for approval",
+        "invoice approval"
+      ]
     },
     {
       "key": "sales.transactions.balance-due",
       "path": "/sales/transactions/balance-due",
       "label": "Balance Due",
       "aliases": [
-        "invoices",
         "invoice due",
         "invoices due",
         "invoices balance due"
@@ -1646,7 +1870,11 @@
     {
       "key": "sales.transactions.voided",
       "path": "/sales/transactions/voided",
-      "label": "Voided"
+      "label": "Voided",
+      "aliases": [
+        "voided invoices",
+        "invoices voided"
+      ]
     },
     {
       "key": "scheduled.bills.line-items.active",
@@ -1666,7 +1894,12 @@
     {
       "key": "scheduled.bills.transactions.active",
       "path": "/scheduled/bills/transactions/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "bill scheduler",
+        "scheduled bills",
+        "recurring bills"
+      ]
     },
     {
       "key": "scheduled.bills.transactions.inactive",
@@ -1696,7 +1929,12 @@
     {
       "key": "scheduled.invoices.transactions.active",
       "path": "/scheduled/invoices/transactions/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "invoice scheduler",
+        "scheduled invoices",
+        "recurring invoices"
+      ]
     },
     {
       "key": "scheduled.invoices.transactions.inactive",
@@ -1726,7 +1964,12 @@
     {
       "key": "scheduled.journals.transactions.active",
       "path": "/scheduled/journals/transactions/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "journal scheduler",
+        "scheduled journals",
+        "recurring journals"
+      ]
     },
     {
       "key": "scheduled.journals.transactions.inactive",
@@ -1756,7 +1999,10 @@
     {
       "key": "scheduled.subscriptions.transactions.active",
       "path": "/scheduled/subscriptions/transactions/active",
-      "label": "Active"
+      "label": "Active",
+      "aliases": [
+        "subscriptions"
+      ]
     },
     {
       "key": "scheduled.subscriptions.transactions.inactive",
@@ -2149,7 +2395,11 @@
       "urlTemplate": "?modal=new-bank-account",
       "mountPath": "/bank-reconciliation/bank-accounts",
       "label": "New Bank Account",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "bank account",
+        "new bank account"
+      ]
     },
     {
       "key": "bank-reconciliation.modal.pending-import-statement",
@@ -2350,6 +2600,51 @@
       "requiresId": true
     },
     {
+      "key": "benchmarks.modal.benchmark-compare",
+      "resource": "benchmarks",
+      "modalType": "benchmark-compare",
+      "urlTemplate": "?modal=benchmark-compare",
+      "mountPath": "/home",
+      "label": "Benchmark Compare",
+      "requiresId": false
+    },
+    {
+      "key": "benchmarks.modal.benchmark-duplicate",
+      "resource": "benchmarks",
+      "modalType": "benchmark-duplicate",
+      "urlTemplate": "?modal=benchmark-duplicate&id={id}",
+      "mountPath": "/home",
+      "label": "Benchmark Duplicate",
+      "requiresId": true
+    },
+    {
+      "key": "benchmarks.modal.benchmark-edit",
+      "resource": "benchmarks",
+      "modalType": "benchmark-edit",
+      "urlTemplate": "?modal=benchmark-edit&id={id}",
+      "mountPath": "/home",
+      "label": "Benchmark Edit",
+      "requiresId": true
+    },
+    {
+      "key": "benchmarks.modal.benchmark-new",
+      "resource": "benchmarks",
+      "modalType": "benchmark-new",
+      "urlTemplate": "?modal=benchmark-new",
+      "mountPath": "/home",
+      "label": "Benchmark New",
+      "requiresId": false
+    },
+    {
+      "key": "benchmarks.modal.benchmark-set-values",
+      "resource": "benchmarks",
+      "modalType": "benchmark-set-values",
+      "urlTemplate": "?modal=benchmark-set-values&id={id}",
+      "mountPath": "/home",
+      "label": "Benchmark Set Values",
+      "requiresId": true
+    },
+    {
       "key": "capsules.modal.manages-types",
       "resource": "capsules",
       "modalType": "manages-types",
@@ -2439,7 +2734,6 @@
       "label": "Cashflow New Cash In",
       "requiresId": false,
       "aliases": [
-        "cash in",
         "new cash in"
       ]
     },
@@ -2452,7 +2746,6 @@
       "label": "Cashflow New Cash Out",
       "requiresId": false,
       "aliases": [
-        "cash out",
         "new cash out"
       ]
     },
@@ -2463,7 +2756,11 @@
       "urlTemplate": "?modal=cashflow-new-cash-transfer",
       "mountPath": "/cashflow/all-cashflow/all",
       "label": "Cashflow New Cash Transfer",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "new cash transfer",
+        "transfer"
+      ]
     },
     {
       "key": "cashflow.modal.cashflow-new-collection-request",
@@ -2706,7 +3003,10 @@
       "urlTemplate": "?modal=new-catalog",
       "mountPath": "/catalogs",
       "label": "New Catalog",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "new catalog"
+      ]
     },
     {
       "key": "catalogs.modal.view-catalog",
@@ -3030,7 +3330,11 @@
       "urlTemplate": "?modal=import-contacts",
       "mountPath": "/contacts/all-contacts",
       "label": "Import Contacts",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import contacts",
+        "import contact"
+      ]
     },
     {
       "key": "contacts.modal.manage-groups",
@@ -3039,7 +3343,12 @@
       "urlTemplate": "?modal=manage-groups",
       "mountPath": "/contacts/all-contacts",
       "label": "Manage Groups",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "contact groups",
+        "groups",
+        "contact group"
+      ]
     },
     {
       "key": "contacts.modal.new-beneficiary",
@@ -3048,7 +3357,10 @@
       "urlTemplate": "?modal=new-beneficiary",
       "mountPath": "/contacts/all-contacts",
       "label": "New Beneficiary",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "new beneficiary"
+      ]
     },
     {
       "key": "contacts.modal.new-contacts",
@@ -3242,7 +3554,11 @@
       "urlTemplate": "?modal=import-deferrals",
       "mountPath": "/deferrals/register/active",
       "label": "Import Deferrals",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import deferrals",
+        "import deferral"
+      ]
     },
     {
       "key": "deferrals.modal.manage-deferral-accounts",
@@ -3251,7 +3567,11 @@
       "urlTemplate": "?modal=manage-deferral-accounts",
       "mountPath": "/deferrals/register/active",
       "label": "Manage Deferral Accounts",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "deferral accounts",
+        "deferral account"
+      ]
     },
     {
       "key": "deferrals.modal.new-deferral",
@@ -3276,6 +3596,15 @@
       "requiresId": true
     },
     {
+      "key": "employees.modal.bulk-new-pay",
+      "resource": "employees",
+      "modalType": "bulk-new-pay",
+      "urlTemplate": "?modal=bulk-new-pay",
+      "mountPath": "/home",
+      "label": "Bulk New Pay",
+      "requiresId": false
+    },
+    {
       "key": "employees.modal.disburse-payout",
       "resource": "employees",
       "modalType": "disburse-payout",
@@ -3291,6 +3620,15 @@
       "urlTemplate": "?modal=duplicate-claim&id={id}",
       "mountPath": "/home",
       "label": "Duplicate Claim",
+      "requiresId": true
+    },
+    {
+      "key": "employees.modal.duplicate-payrun",
+      "resource": "employees",
+      "modalType": "duplicate-payrun",
+      "urlTemplate": "?modal=duplicate-payrun&id={id}",
+      "mountPath": "/home",
+      "label": "Duplicate Payrun",
       "requiresId": true
     },
     {
@@ -3316,10 +3654,38 @@
           "name": "tab",
           "values": [
             "details",
-            "beneficiary"
+            "beneficiary",
+            "pay"
           ]
         }
       ]
+    },
+    {
+      "key": "employees.modal.edit-payrun",
+      "resource": "employees",
+      "modalType": "edit-payrun",
+      "urlTemplate": "?modal=edit-payrun&id={id}",
+      "mountPath": "/home",
+      "label": "Edit Payrun",
+      "requiresId": true
+    },
+    {
+      "key": "employees.modal.fast-fix-claim-line-items",
+      "resource": "employees",
+      "modalType": "fast-fix-claim-line-items",
+      "urlTemplate": "?modal=fast-fix-claim-line-items",
+      "mountPath": "/home",
+      "label": "Fast Fix Claim Line Items",
+      "requiresId": false
+    },
+    {
+      "key": "employees.modal.fast-fix-claims",
+      "resource": "employees",
+      "modalType": "fast-fix-claims",
+      "urlTemplate": "?modal=fast-fix-claims",
+      "mountPath": "/home",
+      "label": "Fast Fix Claims",
+      "requiresId": false
     },
     {
       "key": "employees.modal.import-claims",
@@ -3328,7 +3694,11 @@
       "urlTemplate": "?modal=import-claims",
       "mountPath": "/home",
       "label": "Import Claims",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import claims",
+        "import claim"
+      ]
     },
     {
       "key": "employees.modal.import-employees",
@@ -3337,6 +3707,19 @@
       "urlTemplate": "?modal=import-employees",
       "mountPath": "/home",
       "label": "Import Employees",
+      "requiresId": false,
+      "aliases": [
+        "import employees",
+        "import employee"
+      ]
+    },
+    {
+      "key": "employees.modal.import-payruns",
+      "resource": "employees",
+      "modalType": "import-payruns",
+      "urlTemplate": "?modal=import-payruns",
+      "mountPath": "/home",
+      "label": "Import Payruns",
       "requiresId": false
     },
     {
@@ -3362,6 +3745,18 @@
       "requiresId": false,
       "aliases": [
         "new employee"
+      ]
+    },
+    {
+      "key": "employees.modal.new-payrun",
+      "resource": "employees",
+      "modalType": "new-payrun",
+      "urlTemplate": "?modal=new-payrun",
+      "mountPath": "/home",
+      "label": "New Payrun",
+      "requiresId": false,
+      "aliases": [
+        "new payrun"
       ]
     },
     {
@@ -3392,6 +3787,15 @@
       "requiresId": true
     },
     {
+      "key": "employees.modal.view-payrun",
+      "resource": "employees",
+      "modalType": "view-payrun",
+      "urlTemplate": "?modal=view-payrun&id={id}",
+      "mountPath": "/home",
+      "label": "View Payrun",
+      "requiresId": true
+    },
+    {
       "key": "fastfile.modal.create-tax-return",
       "resource": "fastfile",
       "modalType": "create-tax-return",
@@ -3408,6 +3812,33 @@
       "mountPath": "/home",
       "label": "Edit Tax Return",
       "requiresId": true
+    },
+    {
+      "key": "favourites.modal.favorite-edit",
+      "resource": "favourites",
+      "modalType": "favorite-edit",
+      "urlTemplate": "?modal=favorite-edit&id={id}",
+      "mountPath": "/reports/favorites/often",
+      "label": "Favorite Edit",
+      "requiresId": true
+    },
+    {
+      "key": "favourites.modal.favorite-new",
+      "resource": "favourites",
+      "modalType": "favorite-new",
+      "urlTemplate": "?modal=favorite-new",
+      "mountPath": "/reports/favorites/often",
+      "label": "Favorite New",
+      "requiresId": false
+    },
+    {
+      "key": "favourites.modal.favorite-reorder",
+      "resource": "favourites",
+      "modalType": "favorite-reorder",
+      "urlTemplate": "?modal=favorite-reorder",
+      "mountPath": "/reports/favorites/often",
+      "label": "Favorite Reorder",
+      "requiresId": false
     },
     {
       "key": "fixed-assets.modal.close-out-fixed-asset",
@@ -3479,7 +3910,11 @@
       "urlTemplate": "?modal=import-register-fixed-assets",
       "mountPath": "/fixed-assets/register/active",
       "label": "Import Register Fixed Assets",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import fixed assets",
+        "import assets"
+      ]
     },
     {
       "key": "fixed-assets.modal.import-transfer-fixed-assets",
@@ -3581,7 +4016,12 @@
       "urlTemplate": "?modal=import-items",
       "mountPath": "/items/all-items",
       "label": "Import Items",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import items",
+        "import item",
+        "import products"
+      ]
     },
     {
       "key": "items.modal.new-item",
@@ -3590,7 +4030,13 @@
       "urlTemplate": "?modal=new-item",
       "mountPath": "/items/all-items",
       "label": "New Item",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "item",
+        "new item",
+        "product",
+        "new product"
+      ]
     },
     {
       "key": "items.modal.view-item",
@@ -3726,7 +4172,12 @@
       "urlTemplate": "?modal=import-entries",
       "mountPath": "/journal-entries/all-journals/active-journal-entries",
       "label": "Import Entries",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import journals",
+        "import journal",
+        "import entries"
+      ]
     },
     {
       "key": "journal-entries.modal.journal-fast-fix",
@@ -4034,7 +4485,6 @@
       "label": "New Purchase Credit",
       "requiresId": false,
       "aliases": [
-        "supplier credit",
         "new supplier credit"
       ]
     },
@@ -4193,7 +4643,11 @@
       "urlTemplate": "?modal=import-purchase-orders",
       "mountPath": "/purchase-orders/order-items/active",
       "label": "Import Purchase Orders",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import purchase orders",
+        "purchase orders import"
+      ]
     },
     {
       "key": "purchase-orders.modal.new-purchase-order",
@@ -4217,7 +4671,6 @@
       "label": "New Request",
       "requiresId": false,
       "aliases": [
-        "request",
         "purchase request",
         "new request",
         "new purchase request"
@@ -4438,7 +4891,12 @@
       "urlTemplate": "?modal=import-bill-items",
       "mountPath": "/purchases/transactions/active-purchases",
       "label": "Import Bill Items",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import bills",
+        "import bill",
+        "bills import"
+      ]
     },
     {
       "key": "purchases.modal.import-bills",
@@ -4474,7 +4932,12 @@
       "urlTemplate": "?modal=new-bill-receipt",
       "mountPath": "/purchases/transactions/active-purchases",
       "label": "New Bill Receipt",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "bill receipt",
+        "new bill receipt",
+        "paid bill"
+      ]
     },
     {
       "key": "purchases.modal.new-contact",
@@ -4640,7 +5103,6 @@
       "label": "New Sale Credit",
       "requiresId": false,
       "aliases": [
-        "customer credit",
         "new customer credit"
       ]
     },
@@ -4889,7 +5351,11 @@
       "urlTemplate": "?modal=import-sales-orders",
       "mountPath": "/sales-orders/order-items/active",
       "label": "Import Sales Orders",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import sale orders",
+        "sale orders import"
+      ]
     },
     {
       "key": "sales-orders.modal.internal-signer",
@@ -4922,7 +5388,6 @@
       "label": "New Quote",
       "requiresId": false,
       "aliases": [
-        "quote",
         "sale quote",
         "new quote",
         "new sale quote"
@@ -5125,7 +5590,12 @@
       "urlTemplate": "?modal=import-invoice-items",
       "mountPath": "/sales/transactions/active-sales",
       "label": "Import Invoice Items",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import invoices",
+        "import invoice",
+        "invoices import"
+      ]
     },
     {
       "key": "sales.modal.import-invoices",
@@ -5161,7 +5631,12 @@
       "urlTemplate": "?modal=new-invoice-receipt",
       "mountPath": "/sales/transactions/active-sales",
       "label": "New Invoice Receipt",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "invoice receipt",
+        "new invoice receipt",
+        "paid invoice"
+      ]
     },
     {
       "key": "sales.modal.new-sale",
@@ -5195,7 +5670,11 @@
       "urlTemplate": "?modal=new-subscription-sale",
       "mountPath": "/sales/transactions/active-sales",
       "label": "New Subscription Sale",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "new subscription",
+        "recurring invoice"
+      ]
     },
     {
       "key": "sales.modal.sale-duplicate-order",
@@ -5288,7 +5767,13 @@
       "urlTemplate": "?modal=appearance",
       "mountPath": "/home",
       "label": "Appearance",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "appearance",
+        "theme",
+        "dark mode",
+        "light mode"
+      ]
     },
     {
       "key": "settings.modal.billing_account",
@@ -5318,7 +5803,6 @@
       "requiresId": false,
       "aliases": [
         "chart of accounts",
-        "accounts",
         "chart"
       ]
     },
@@ -5385,7 +5869,13 @@
       "urlTemplate": "?modal=e_signs",
       "mountPath": "/home",
       "label": "E Signs",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "e-signs",
+        "e-sign",
+        "signature",
+        "esign"
+      ]
     },
     {
       "key": "settings.modal.email_templates",
@@ -5408,7 +5898,11 @@
       "urlTemplate": "?modal=field_templates",
       "mountPath": "/home",
       "label": "Field Templates",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "field templates",
+        "field template"
+      ]
     },
     {
       "key": "settings.modal.invite_to_jaz",
@@ -5460,6 +5954,15 @@
       "requiresId": false
     },
     {
+      "key": "settings.modal.payruns",
+      "resource": "settings",
+      "modalType": "payruns",
+      "urlTemplate": "?modal=payruns",
+      "mountPath": "/home",
+      "label": "Payruns",
+      "requiresId": false
+    },
+    {
       "key": "settings.modal.pdf_templates",
       "resource": "settings",
       "modalType": "pdf_templates",
@@ -5489,7 +5992,11 @@
       "urlTemplate": "?modal=report_templates",
       "mountPath": "/home",
       "label": "Report Templates",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "report templates",
+        "report template"
+      ]
     },
     {
       "key": "settings.modal.subscription",
@@ -5683,6 +6190,11 @@
       "paramsAudited": true
     },
     {
+      "resource": "benchmarks",
+      "params": [],
+      "paramsAudited": true
+    },
+    {
       "resource": "capsules",
       "params": [
         {
@@ -5733,7 +6245,8 @@
             "classifiers-item-level",
             "activity-log",
             "bulk-edit-line-items",
-            "new-contact-group"
+            "new-contact-group",
+            "edit-text-row"
           ]
         },
         {
@@ -5828,6 +6341,7 @@
             "delete",
             "claim-custom-field",
             "claim-apply-tags",
+            "claim-fast-fix-currency-settings",
             "claim-new-tracking-tag",
             "claim-classifiers-item-level",
             "claim-classifiers-bt-level",
@@ -5847,7 +6361,33 @@
             "claim-record-payout",
             "claim-disburse-payout",
             "claim-unpost",
-            "employee-new-claim-profile"
+            "employee-new-claim-profile",
+            "add-pay",
+            "new-pay",
+            "edit-pay",
+            "end-pay",
+            "change-end-pay",
+            "cancel-end-pay",
+            "employee-view-payslip",
+            "payrun-delete",
+            "payrun-add-employees",
+            "payrun-edit-payslip",
+            "payrun-preview-payslip",
+            "payrun-view-payslip",
+            "payrun-finalize",
+            "payrun-record-payout",
+            "payrun-disburse-payout",
+            "payrun-unpost",
+            "payrun-edit-payslip-template",
+            "payrun-void",
+            "payrun-edit-void-notes",
+            "payrun-convert-to-active",
+            "payrun-submit-for-approval",
+            "payrun-approve",
+            "payrun-request-changes",
+            "payrun-reject",
+            "payrun-cancel",
+            "payruns-finalize"
           ]
         },
         {
@@ -5869,6 +6409,11 @@
           "name": "actionId"
         }
       ],
+      "paramsAudited": true
+    },
+    {
+      "resource": "favourites",
+      "params": [],
       "paramsAudited": true
     },
     {
@@ -5953,6 +6498,7 @@
             "apply-tax-profile",
             "inventory-item",
             "manage-tags",
+            "edit-void-note",
             "activity-log",
             "opening-balance-adjustment",
             "import-accounts",
@@ -6056,6 +6602,7 @@
             "classifiers-item-level",
             "classifiers-bt-level",
             "purchase-credits-apply-tags",
+            "purchase-credits-edit-void-note",
             "new-tracking-tags",
             "currency-settings",
             "tracking-tags",
@@ -6125,6 +6672,7 @@
             "void-order",
             "delete-order",
             "manage-tags",
+            "edit-void-note",
             "activity-log",
             "classifiers-item-level",
             "edit-line-item",
@@ -6213,6 +6761,7 @@
             "inventory-item",
             "activity-log",
             "manage-tags",
+            "edit-void-note",
             "capsule",
             "new-Capsule",
             "purchase-add-to-batch-payment",
@@ -6267,6 +6816,7 @@
             "preview-email-template",
             "sale-email-template-preview",
             "sale-credits-apply-tags",
+            "sale-credits-edit-void-note",
             "new-tracking-tags",
             "sale-credits-internal-notes",
             "currency-settings",
@@ -6380,6 +6930,7 @@
             "inventory-item",
             "activity-log",
             "manage-tags",
+            "edit-void-note",
             "capsule",
             "new-capsule",
             "sale-add-to-batch-payment",
@@ -6449,6 +7000,7 @@
             "void-order",
             "delete-order",
             "manage-tags",
+            "edit-void-note",
             "activity-log",
             "convert-to-order",
             "create-invoice",
@@ -6541,6 +7093,19 @@
             "new_aggregation_rule",
             "edit_aggregation_rule",
             "delete_aggregation_rule",
+            "new_pay_type",
+            "edit_pay_type",
+            "delete_pay_type",
+            "unable_to_delete_pay_type",
+            "make_inactive_pay_type",
+            "new_pay_profile",
+            "edit_pay_profile",
+            "delete_pay_profile",
+            "unable_to_delete_pay_profile",
+            "make_inactive_pay_profile",
+            "new_payrun_posting_rule",
+            "edit_payrun_posting_rule",
+            "delete_payrun_posting_rule",
             "new_report_template",
             "edit_report_template",
             "duplicate_report_template",

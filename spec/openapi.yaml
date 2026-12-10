@@ -2059,6 +2059,30 @@
       ],
       "type": "object"
     },
+    "BulkCancelPayrunsRequest": {
+      "properties": {
+        "cancellationReason": {
+          "description": "Why the payruns are cancelled, up to 1000 characters. Required; it is kept on every payrun as rejectionReason.",
+          "example": "Replaced by the December payrun",
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "resourceIds": {
+          "description": "Resource IDs of the DRAFT or FOR_APPROVAL payruns to cancel, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "cancellationReason",
+        "resourceIds"
+      ],
+      "type": "object"
+    },
     "BulkClaimActionRequest": {
       "properties": {
         "resourceIds": {
@@ -2100,6 +2124,22 @@
             "type": "string"
           },
           "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "type": "object"
+    },
+    "BulkConvertPayrunsToActiveRequest": {
+      "properties": {
+        "resourceIds": {
+          "description": "Resource IDs of the DRAFT payruns to convert to active, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
           "type": "array"
         }
       },
@@ -2250,6 +2290,81 @@
       },
       "required": [
         "resourceIds"
+      ],
+      "type": "object"
+    },
+    "BulkFinalizeAndPayoutPayrunItem": {
+      "properties": {
+        "payrunResourceId": {
+          "description": "Resource ID of the PROCESSED payrun.",
+          "type": "string"
+        },
+        "payslips": {
+          "description": "Payslips of this payrun given a payout reference of their own, each listed once. Every payslip is still paid all it owes; one not listed takes reference.",
+          "items": {
+            "$ref": "#/definitions/FinalizeAndPayoutPayslipRequest"
+          },
+          "type": "array"
+        },
+        "reference": {
+          "description": "Reference on this payrun's payouts, up to 255 characters. Omitted means the payrun's reference, else its name.",
+          "example": "SEP2026",
+          "maxLength": 255,
+          "type": "string"
+        }
+      },
+      "required": [
+        "payrunResourceId"
+      ],
+      "type": "object"
+    },
+    "BulkFinalizeAndPayoutPayrunsRequest": {
+      "properties": {
+        "hash": {
+          "description": "Key of this request, such as a new UUID for each attempt. Required. Sending the same request again with its hash returns its job; another request with that hash is refused (PAYRUN_PAYOUT_HASH_IN_USE).",
+          "example": "9f1c2b7e-4d55-4b8e-9f3a-2c6d1e0b7a44",
+          "type": "string"
+        },
+        "internalNotes": {
+          "description": "Internal notes on each payout journal, up to 1000 characters.",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "paymentAccountResourceId": {
+          "description": "Resource ID of the bank or cash account the money is paid from, in the payruns' currency. Required.",
+          "type": "string"
+        },
+        "payoutMethod": {
+          "description": "How the net pay is paid out. Required. RECORD, the only method, books money paid outside Jaz, such as a bank transfer, as a journal per payout that debits the net pay account and credits paymentAccountResourceId.",
+          "enum": [
+            "RECORD"
+          ],
+          "type": "string"
+        },
+        "payrunPostingRuleResourceId": {
+          "description": "Resource ID of the payrun posting rule every journal posts with. Omitted means the organization's default rule.",
+          "type": "string"
+        },
+        "payruns": {
+          "description": "Payruns to finalize and pay out, each listed once.",
+          "items": {
+            "$ref": "#/definitions/BulkFinalizeAndPayoutPayrunItem"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "valueDate": {
+          "description": "Day of the journals and of the payouts, in YYYY-MM-DD format (organization timezone). Required.",
+          "example": "2026-09-30",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "paymentAccountResourceId",
+        "payoutMethod",
+        "payruns",
+        "valueDate"
       ],
       "type": "object"
     },
@@ -2716,6 +2831,12 @@
     },
     "BulkRejectPayrunsRequest": {
       "properties": {
+        "rejectionReason": {
+          "description": "Why the payruns are rejected, up to 1000 characters. Optional; it is kept on every payrun as rejectionReason.",
+          "example": "Wrong pay period",
+          "maxLength": 1000,
+          "type": "string"
+        },
         "resourceIds": {
           "description": "Resource IDs of the payruns waiting for approval to reject, each listed once.",
           "items": {
@@ -2777,6 +2898,22 @@
       },
       "required": [
         "message",
+        "resourceIds"
+      ],
+      "type": "object"
+    },
+    "BulkSubmitPayrunsRequest": {
+      "properties": {
+        "resourceIds": {
+          "description": "Resource IDs of the DRAFT payruns to submit for approval, each listed once.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
         "resourceIds"
       ],
       "type": "object"
@@ -11820,7 +11957,7 @@
     "CreatePayrunPayoutsRequest": {
       "properties": {
         "hash": {
-          "description": "Key that makes the request safe to retry: sending it again with the same hash while its job runs returns that job.",
+          "description": "Key of this request, such as a new UUID for each attempt. Required to create payouts; a preview doesn't need it. Sending the same request again with its hash returns its job, running or finished, and a job that failed without paying anyone lets it run again; another request with that hash is refused (PAYRUN_PAYOUT_HASH_IN_USE).",
           "example": "9f1c2b7e-4d55-4b8e-9f3a-2c6d1e0b7a44",
           "type": "string"
         },
@@ -17762,6 +17899,78 @@
       "required": [
         "order",
         "sortBy"
+      ],
+      "type": "object"
+    },
+    "FinalizeAndPayoutPayrunRequest": {
+      "properties": {
+        "hash": {
+          "description": "Key of this request, such as a new UUID for each attempt. Required. Sending the same request again with its hash returns the payrun as it is now and its payout job, whatever became of that job; the hash with any other input is refused (PAYRUN_PAYOUT_HASH_IN_USE).",
+          "example": "9f1c2b7e-4d55-4b8e-9f3a-2c6d1e0b7a44",
+          "type": "string"
+        },
+        "internalNotes": {
+          "description": "Internal notes on each payout journal, up to 1000 characters.",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "paymentAccountResourceId": {
+          "description": "Resource ID of the bank or cash account the money is paid from, in the payrun currency. Required.",
+          "type": "string"
+        },
+        "payoutMethod": {
+          "description": "How the net pay is paid out. Required. RECORD, the only method, books money paid outside Jaz, such as a bank transfer, as a journal per payout that debits the net pay account and credits paymentAccountResourceId.",
+          "enum": [
+            "RECORD"
+          ],
+          "type": "string"
+        },
+        "payrunPostingRuleResourceId": {
+          "description": "Resource ID of the payrun posting rule the journal posts with. Omitted means the organization's default rule.",
+          "type": "string"
+        },
+        "payslips": {
+          "description": "Payslips given a payout reference of their own, each listed once. Every payslip is still paid all it owes; one not listed takes reference.",
+          "items": {
+            "$ref": "#/definitions/FinalizeAndPayoutPayslipRequest"
+          },
+          "type": "array"
+        },
+        "reference": {
+          "description": "Reference on the payrun's payouts, up to 255 characters. Omitted means the payrun's reference, else its name.",
+          "example": "SEP2026",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "valueDate": {
+          "description": "Day of the journal and of the payouts, in YYYY-MM-DD format (organization timezone). Required.",
+          "example": "2026-09-30",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "paymentAccountResourceId",
+        "payoutMethod",
+        "valueDate"
+      ],
+      "type": "object"
+    },
+    "FinalizeAndPayoutPayslipRequest": {
+      "properties": {
+        "payslipResourceId": {
+          "description": "Resource ID of a payslip of the payrun.",
+          "type": "string"
+        },
+        "reference": {
+          "description": "Reference on this payslip's payout, up to 255 characters, such as a cheque number. Omitted means the payrun's reference.",
+          "example": "CHQ100231",
+          "maxLength": 255,
+          "type": "string"
+        }
+      },
+      "required": [
+        "payslipResourceId"
       ],
       "type": "object"
     },
@@ -85977,6 +86186,146 @@
         ]
       }
     },
+    "/api/v1/payruns/bulk/cancel": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Cancel several DRAFT payruns, or ones waiting for approval, in a background job, all with one reason, each as Cancel Payrun does and on its own, so one that can't be cancelled fails with its code (PAYRUN_NOT_CANCELLABLE) and leaves the others cancelled; a CANCELLED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-cancel",
+        "parameters": [
+          {
+            "description": "The payruns to cancel and why.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkCancelPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Cancel Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/bulk/convert-to-active": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Convert several DRAFT payruns to active (PROCESSED) in a background job, each as Approve Payrun does and on its own, so one that can't be approved fails with its code and leaves the others converted; a PROCESSED payrun comes back unchanged and counts as done. The job is listed as a conversion to active, apart from Bulk Approve Payruns. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-convert-to-active",
+        "parameters": [
+          {
+            "description": "The payruns to convert to active.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkConvertPayrunsToActiveRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Convert Payruns to Active",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
     "/api/v1/payruns/bulk/delete": {
       "post": {
         "consumes": [
@@ -86117,12 +86466,158 @@
         ]
       }
     },
+    "/api/v1/payruns/bulk/finalize-and-payout": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Finalize several PROCESSED payruns and record each one's net pay as paid outside Jaz, such as by bank transfer, in a background job. Each payrun is finalized as Finalize Payrun does, with the one payrun posting rule and date given, then its payouts are recorded as Create Payrun Payouts records them: every payslip paid all it still owes, on the same date, from the one payment account. Each payrun is done on its own, so one that can't be finalized gets no payouts, fails with its code, and leaves the others done. Disburse is done in the Jaz web app. Refused before any job starts when a payrun isn't PROCESSED (PAYRUN_NOT_PROCESSED) or is listed twice (PAYRUN_DUPLICATE), or when a payrun's payouts would be refused, with the code Preview Payrun Payouts lists. Returns a job ID. Poll it with Search Background Jobs; each payrun's payouts run in a job of their own, and this job is done once they have all ended. A payrun whose payouts didn't all go through stays finalized and fails with PAYRUN_PAYOUTS_INCOMPLETE.",
+        "operationId": "create-payrun-bulk-finalize-and-payout",
+        "parameters": [
+          {
+            "description": "The payruns to finalize and pay out.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkFinalizeAndPayoutPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Finalize and Pay Out Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/bulk/finalize-and-payout/preview": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Preview what Bulk Finalize and Pay Out Payruns would do with the same input, one entry per payrun in the order given; nothing is posted or recorded. Each entry has the journal finalizing would post, as Preview Payrun Journal shows it, and the payouts that would follow, as Preview Payrun Payouts shows them once the payrun is finalized. payouts is null when the journal can't post, or when the payrun can't be found. Refused when there are more than 100 payruns (PAYRUN_PREVIEW_TOO_MANY) or a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-finalize-and-payout-preview",
+        "parameters": [
+          {
+            "description": "The payruns to preview.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkFinalizeAndPayoutPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Preview Bulk Finalize and Pay Out Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
     "/api/v1/payruns/bulk/reject": {
       "post": {
         "consumes": [
           "application/json"
         ],
-        "description": "Reject several payruns waiting for approval in a background job, without a reason, each as Reject Payrun does and on its own, so one that can't be rejected fails with its code and leaves the others rejected; a REJECTED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Reject several payruns waiting for approval in a background job, all with one optional reason, each as Reject Payrun does and on its own, so one that can't be rejected fails with its code and leaves the others rejected; a REJECTED payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-reject",
         "parameters": [
           {
@@ -86252,6 +86747,76 @@
           }
         ],
         "summary": "Bulk Request Changes on Payruns",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/bulk/submit": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Submit several DRAFT payruns for approval in a background job, each as Submit Payrun does, with its checks, and on its own, so one that can't be submitted fails with its code and leaves the others submitted; a FOR_APPROVAL payrun comes back unchanged and counts as done. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "operationId": "create-payrun-bulk-submit",
+        "parameters": [
+          {
+            "description": "The payruns to submit for approval.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkSubmitPayrunsRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Bulk Submit Payruns",
         "tags": [
           "Payruns"
         ]
@@ -86962,6 +87527,166 @@
           }
         ],
         "summary": "Finalize Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/finalize-and-payout": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Finalize a PROCESSED payrun and record its net pay as paid outside Jaz, such as by bank transfer, all at once. The payrun is finalized as Finalize Payrun does, with the payrun posting rule and date given, and its payouts start as Create Payrun Payouts starts them: every payslip paid all it still owes, on the same date, from the one payment account. Every check of Preview Finalize and Pay Out Payrun is made first, and a problem anywhere, the finalize's own included (such as PAYRUN_PERIOD_LOCKED), refuses the call with its code and changes nothing: the payrun stays PROCESSED. Disburse is done in the Jaz web app. Returns the FINALIZED payrun and its payout job; the payouts then run in that job. Poll it with Search Background Jobs.",
+        "operationId": "create-payrun-finalize-and-payout",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The finalize and payout options.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FinalizeAndPayoutPayrunRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Finalize and Pay Out Payrun",
+        "tags": [
+          "Payruns"
+        ]
+      }
+    },
+    "/api/v1/payruns/{resourceId}/finalize-and-payout/preview": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Preview what Finalize and Pay Out Payrun would do with the same input; nothing is posted or recorded. Returns the journal finalizing would post, as Preview Payrun Journal shows it, and the payouts that would follow, as Preview Payrun Payouts shows them once the payrun is finalized. payouts is null when the journal can't post, or when the payrun can't be found.",
+        "operationId": "create-payrun-finalize-and-payout-preview",
+        "parameters": [
+          {
+            "description": "Resource ID of the payrun.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "The finalize and payout options to preview.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FinalizeAndPayoutPayrunRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Preview Finalize and Pay Out Payrun",
         "tags": [
           "Payruns"
         ]
