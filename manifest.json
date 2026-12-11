@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.23.3",
+  "version": "9.24.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -148,7 +148,7 @@
     },
     {
       "name": "update_invoice",
-      "description": "Update an existing draft invoice (change reference, dates, line items, notes, custom fields). Line items CAN be fully replaced; pass the complete updated lineItems array. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a draft or active invoice (reference, dates, line items, notes, custom fields, linked sale order). Line items CAN be fully replaced; pass the complete updated lineItems array. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_invoice",
@@ -188,7 +188,7 @@
     },
     {
       "name": "update_bill",
-      "description": "Update an existing draft bill (change reference, dates, line items, notes, custom fields). Line items CAN be fully replaced; pass the complete updated lineItems array. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a draft or active bill (reference, dates, line items, notes, custom fields, linked purchase order). Line items CAN be fully replaced; pass the complete updated lineItems array. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_bill",
@@ -464,7 +464,7 @@
     },
     {
       "name": "update_customer_credit_note",
-      "description": "Update a draft customer credit note (change amount, line items, contact, date, notes). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a draft or active customer credit note (change amount, line items, contact, date, notes). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "finalize_customer_credit_note",
@@ -504,7 +504,7 @@
     },
     {
       "name": "update_supplier_credit_note",
-      "description": "Update a draft supplier credit note (change amount, line items, contact, date, notes). If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a draft or active supplier credit note (change amount, line items, contact, date, notes). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "finalize_supplier_credit_note",

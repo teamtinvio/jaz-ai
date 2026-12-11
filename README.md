@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/teamtinvio/jaz-ai/releases"><img src="https://img.shields.io/github/v/release/teamtinvio/jaz-ai?style=for-the-badge&color=blue" alt="GitHub Release"></a>
   <img src="https://img.shields.io/badge/tools-570-blue?style=for-the-badge" alt="570 tools">
-  <img src="https://img.shields.io/badge/API_rules-153-green?style=for-the-badge" alt="153 API rules">
+  <img src="https://img.shields.io/badge/API_rules-154-green?style=for-the-badge" alt="154 API rules">
   <img src="https://img.shields.io/badge/skills-8-purple?style=for-the-badge" alt="8 skills">
   <img src="https://img.shields.io/badge/recipe_playbooks-16-orange?style=for-the-badge" alt="16 Recipe Playbooks">
   <img src="https://img.shields.io/badge/calculators-13-red?style=for-the-badge" alt="13 Calculators">
@@ -65,7 +65,7 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.23.3", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@9.24.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -78,13 +78,13 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.23.3", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@9.24.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@9.23.3` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
+Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@9.24.0` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
 
 ### Remote connector · no install
 
@@ -185,7 +185,7 @@ Ask the agent **"what can you do?"** on any of them; it answers from the connect
 
 | Skill | What it teaches an agent |
 |-------|--------------------------|
-| **jaz-api** | 153 API rules, error catalog, field aliases, response shapes |
+| **jaz-api** | 154 API rules, error catalog, field aliases, response shapes |
 | **jaz-api-reference** | Request/response examples for every core endpoint, the endpoint catalog, search filters, syntax and enums |
 | **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
 | **jaz-conversion** | Xero / QuickBooks / Sage / MYOB / Excel migration, CoA mapping, FX, clearing accounts, TB verification |
@@ -204,7 +204,7 @@ The stack is one binary plus markdown skills, exposed through three layers that 
 
 | Layer | What it is | Use it alone when |
 |-------|------------|-------------------|
-| **Skills** | Domain knowledge as markdown (153 API rules, 16 recipe playbooks, 12 jobs, conversion playbooks). The agent reads these at session start. | Your agent reads markdown but cannot call binaries (e.g., a Custom GPT with no actions). |
+| **Skills** | Domain knowledge as markdown (154 API rules, 16 recipe playbooks, 12 jobs, conversion playbooks). The agent reads these at session start. | Your agent reads markdown but cannot call binaries (e.g., a Custom GPT with no actions). |
 | **CLI** (`jaz-clio`) | A `clio` binary: 85 command groups + 13 offline calculators + job tools (bank matcher, outstanding bills, document ingest, Singapore tax) + live API access. Humans run it; agents shell out to it. | You're scripting CI / running offline calculators / a human is at the terminal. |
 | **MCP server** (`clio mcp`) | The same binary in MCP mode: 570 tools as agent-callable functions with structured envelopes. | This is the default for any agent (Claude / GPT / Gemini / Copilot / Cursor) that takes accounting actions. |
 
@@ -349,7 +349,7 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 | Reference | Content |
 |-----------|---------|
 | `SKILL.md` | Entry point: invocation path, reading order, and the rule index |
-| `rules-*.md` (4 files) | 153 API rules: auth, IDs, dates, FX, payments, field aliases, response shapes, bulk upserts, reconciliation, drafts |
+| `rules-*.md` (4 files) | 154 API rules: auth, IDs, dates, FX, payments, field aliases, response shapes, bulk upserts, reconciliation, drafts |
 | `errors.md` | Error catalog with root causes and fixes |
 | `field-map.md` | Intuitive name → actual field name mapping |
 | `dependencies.md` | Resource creation order (currencies → CoA → transactions) |
@@ -490,7 +490,7 @@ For Cursor / VS Code / Windsurf, validate the JSON and pin the organization. Sig
 ```json
 {
   "command": "npx",
-  "args": ["-y", "jaz-clio@9.23.3", "mcp", "--org", "oauth:<resourceId>"]
+  "args": ["-y", "jaz-clio@9.24.0", "mcp", "--org", "oauth:<resourceId>"]
 }
 ```
 

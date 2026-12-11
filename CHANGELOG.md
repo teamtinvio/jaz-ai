@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.24.0] - 2026-12-11
+
+**Clio can change the order an invoice or bill belongs to, and line discounts keep their type.**
+
+- Clio can link an invoice to a sale order or a bill to a purchase order, move it to another order, or remove the link, on draft and active documents. Other edits keep the order as it is.
+- Clio can give a line a discount as a percentage or an amount when it creates an invoice, bill, credit note or order. A line keeps its discount, and a percentage stays a percentage, when Clio adds or changes lines or finalizes a document, and in the `draft finalize` commands.
+- Clio can update the details of an active credit note.
+
 ## [9.23.3] - 2026-12-10
 
 Internal update to the Clio service. No user-facing changes since 9.23.2.

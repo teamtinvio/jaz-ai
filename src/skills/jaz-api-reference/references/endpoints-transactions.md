@@ -48,6 +48,13 @@
 
 **Invoice payments**: `POST /invoices/{invoiceResourceId}/payments` works reliably as a standalone endpoint.
 
+### PUT /api/v1/invoices/{resourceId}
+
+A full replace: a header field the body leaves out is reset, so send the stored header back with the change.
+
+- **`saleOrderResourceId`**: omitted keeps the linked sale order, an id links the invoice to that order (or moves it), and `""` removes the link. Never fill an unused order field with `""`.
+- **`lineItems`**: leave it out to keep the stored lines, on a draft or a finalized document. Sent, it replaces every line, each with a new `resourceId`. A line `discount` takes `{rateType, rateValue}` as a read returns it; a bare number is a flat amount. Finalizing a draft (`saveAsDraft: false`) needs its lines. See jaz-api rule 167.
+
 ---
 
 ## 8. Bills
@@ -87,6 +94,10 @@ Same structure as invoices. All field names identical. FX currency rules also ap
 The `payments` array uses the same 6-field structure as standalone payments. production clients uses embedded payments for bills.
 
 **Note**: Bill payments do NOT support `TransactionFeeCollected` (model field missing). Only invoice payments support collected transaction fees.
+
+### PUT /api/v1/bills/{resourceId}
+
+As `PUT /api/v1/invoices/{resourceId}`, with `purchaseOrderResourceId` for the linked purchase order: omitted keeps it, an id links or moves it, `""` removes it.
 
 ### Withholding Tax on Line Items
 

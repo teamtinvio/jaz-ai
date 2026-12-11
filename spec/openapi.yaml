@@ -8635,9 +8635,12 @@
           "type": "array"
         },
         "discount": {
-          "description": "Flat discount amount applied to the line item.",
-          "minimum": 0,
-          "type": "number"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LineItemDiscount"
+            }
+          ],
+          "description": "The line's discount: an amount off the line or a percentage of it. A number is read as a flat amount."
         },
         "itemResourceId": {
           "description": "Resource ID of the catalog item.",
@@ -10827,9 +10830,12 @@
           "type": "array"
         },
         "discount": {
-          "description": "Flat discount amount applied to the line item.",
-          "minimum": 0,
-          "type": "number"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LineItemDiscount"
+            }
+          ],
+          "description": "The line's discount: an amount off the line or a percentage of it. A number is read as a flat amount."
         },
         "itemResourceId": {
           "description": "Resource ID of the catalog item.",
@@ -14000,8 +14006,12 @@
           "type": "array"
         },
         "discount": {
-          "description": "Flat discount amount applied to the line item.",
-          "type": "number"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LineItemDiscount"
+            }
+          ],
+          "description": "The line's discount: an amount off the line or a percentage of it. A number is read as a flat amount."
         },
         "itemResourceId": {
           "description": "Resource ID of the catalog item.",
@@ -20927,6 +20937,30 @@
       },
       "type": "object"
     },
+    "LineItemDiscount": {
+      "properties": {
+        "rateType": {
+          "description": "How the discount applies: FLAT takes rateValue off the line, PERCENTAGE takes rateValue percent of it.",
+          "enum": [
+            "FLAT",
+            "PERCENTAGE"
+          ],
+          "example": "PERCENTAGE",
+          "type": "string"
+        },
+        "rateValue": {
+          "description": "The amount off the line (FLAT) or the percentage (PERCENTAGE). Zero or more.",
+          "example": 10,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "rateType",
+        "rateValue"
+      ],
+      "type": "object"
+    },
     "LinkedRecord": {
       "properties": {
         "bankStatementEntryResourceId": {
@@ -22751,9 +22785,12 @@
           "type": "boolean"
         },
         "discount": {
-          "description": "Flat discount amount applied to the line item.",
-          "minimum": 0,
-          "type": "number"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LineItemDiscount"
+            }
+          ],
+          "description": "The line's discount: an amount off the line or a percentage of it. A number is read as a flat amount."
         },
         "itemResourceId": {
           "description": "Resource ID of the catalog item.",
@@ -34991,8 +35028,12 @@
           "type": "array"
         },
         "discount": {
-          "description": "Flat discount amount applied to the line item.",
-          "type": "number"
+          "allOf": [
+            {
+              "$ref": "#/definitions/LineItemDiscount"
+            }
+          ],
+          "description": "The line's discount: an amount off the line or a percentage of it. A number is read as a flat amount."
         },
         "itemResourceId": {
           "description": "Resource ID of the catalog item.",
@@ -40181,7 +40222,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items. Replaces the bill's existing line items.",
+          "description": "Line items. Replaces the bill's existing line items; leave out to keep them. To finalize a draft or submit it for approval, send its line items.",
           "items": {
             "$ref": "#/definitions/CreateBillClientRequestLineItem"
           },
@@ -41321,7 +41362,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items. Replaces the customer credit note's existing line items.",
+          "description": "Line items. Replaces the customer credit note's existing line items; leave out to keep them. To finalize a draft, send its line items.",
           "items": {
             "$ref": "#/definitions/CustomerCreditLineItem"
           },
@@ -41908,7 +41949,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items. Replaces the invoice's existing line items.",
+          "description": "Line items. Replaces the invoice's existing line items; leave out to keep them. To finalize a draft or submit it for approval, send its line items.",
           "items": {
             "$ref": "#/definitions/CreateInvoiceClientRequestLineItem"
           },
@@ -44167,7 +44208,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items. Replaces the supplier credit note's existing line items.",
+          "description": "Line items. Replaces the supplier credit note's existing line items; leave out to keep them. To finalize a draft, send its line items.",
           "items": {
             "$ref": "#/definitions/SupplierCreditLineItem"
           },
@@ -47487,7 +47528,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single bill by its resource ID.",
+        "description": "Get a single bill by its resource ID. The response carries `purchaseOrderResourceIds`, empty when the bill has no purchase order. A linked bill also carries `linkedPurchaseOrderReference`, and `purchaseRequestResourceId` and `linkedPurchaseRequestReference` for that order's purchase request. To unlink or change the order, send `purchaseOrderResourceId` to Update Bill.",
         "operationId": "get-bill",
         "parameters": [
           {
@@ -74146,7 +74187,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single invoice by its resource ID.",
+        "description": "Get a single invoice by its resource ID. The response carries `saleOrderResourceIds`, empty when the invoice has no sale order. A linked invoice also carries `linkedSaleOrderReference`, and `saleQuoteResourceId` and `linkedSaleQuoteReference` for that order's sale quote. To unlink or change the order, send `saleOrderResourceId` to Update Invoice.",
         "operationId": "get-invoice",
         "parameters": [
           {

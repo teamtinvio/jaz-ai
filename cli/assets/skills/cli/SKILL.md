@@ -11,7 +11,7 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "9.23.3"
+  version: "9.24.0"
 ---
 
 # Clio CLI Skill
@@ -35,7 +35,7 @@ You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platf
 | Need | Skill |
 |------|-------|
 | CLI command syntax, flags, output | **jaz-cli** (this skill) |
-| API field names, error codes, 153 API rules | **jaz-api** |
+| API field names, error codes, 154 API rules | **jaz-api** |
 | Endpoint request/response shapes, search filters, search enums | **jaz-api-reference** |
 | IFRS transaction recipes (depreciation, leases, loans) | **jaz-recipes** |
 | Month-end close, bank recon, GST filing workflows | **jaz-jobs** |

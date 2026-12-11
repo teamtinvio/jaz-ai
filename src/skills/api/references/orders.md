@@ -50,6 +50,7 @@ Body: `valueDate` + `dueDate` required; `reference` is required unless you set `
 - **NON-IDEMPOTENT.** Each call creates ANOTHER invoice/bill. On a timeout or uncertain result, do NOT blind-retry; search for one already linked to this order (via the linkage fields below) first.
 - **Source must not be VOID.** The convert tools pre-flight this and return a `repair` hint instead of a bare 422.
 - The reverse link is also exposed as create-time fields: `create_invoice` accepts `saleOrderResourceId` / `saleQuoteResourceId`; `create_bill` accepts `purchaseOrderResourceId` / `purchaseRequestResourceId`. Use these when you build the invoice/bill yourself instead of converting.
+- **The order link can change after create**, on draft and active documents. `update_invoice` takes `saleOrderResourceId` (link it, or move it to another order) or `unlinkSaleOrder: true` (remove the link); `update_bill` takes `purchaseOrderResourceId` or `unlinkPurchaseOrder: true`. Send one or the other, never both. The tools ignore a blank id, so an edit to anything else never removes the order. The REST field itself removes the link on `""` (`PUT /invoices/{resourceId}`, `PUT /bills/{resourceId}`), so a direct call must leave it out to keep the order. A link change sends no lines, so the document keeps its lines and amounts, draft or not (jaz-api rule 167).
 
 ## Fields (create)
 
@@ -77,7 +78,7 @@ Measured live (2026-09-23, one-line sale quote): resending the lines without ids
 To change lines:
 1. `get_sale_order` / `get_purchase_order` and copy every `lineItems[].resourceId`.
 2. Send EVERY stored line with its `resourceId`, in display order: edit fields in place, `deleted: true` to remove, and add new lines without a `resourceId`.
-3. An edited line keeps only what you send: resend every stored field you want kept (tax profile, `taxVatAdjustment`, `withholdingTax`, `discount`, `unit`, `itemResourceId`). Dropping a stored tax profile or a non-zero `taxVatAdjustment` is refused; dropping `withholdingTax` (or the others) is NOT refused, it is silently lost. A GET returns the account as `organizationAccountResourceId`; send it back as `accountResourceId`.
+3. An edited line keeps only what you send: resend every stored field you want kept (tax profile, `taxVatAdjustment`, `withholdingTax`, `discount`, `unit`, `itemResourceId`). Dropping a stored tax profile or a non-zero `taxVatAdjustment` is refused; dropping `withholdingTax` (or the others) is NOT refused, it is silently lost. A GET returns the account as `organizationAccountResourceId`; send it back as `accountResourceId`. Send `discount` back as read, `{"rateType": "PERCENTAGE", "rateValue": 10}`: a bare number is a FLAT amount, so a 10% discount sent as `10` becomes 10 off.
 
 The update tools (and `clio … update --lines`) pre-flight this against the stored document: lines with no `resourceId` at all on a document that already has lines are refused locally (nothing is written) unless `appendLines: true` (CLI `--append-lines`) says adding is the intent; naming some stored lines but not all is refused locally with the missing ids.
 
