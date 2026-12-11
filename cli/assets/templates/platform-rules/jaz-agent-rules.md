@@ -4,11 +4,11 @@ Jaz accounting guidance for this workspace. Load the installed Jaz skills for de
 
 ## Discovery
 
-Jaz exposes **570 tools across 66 namespaces**. Your tool list shows **3, 66, or 570** entries depending on packaging; **never infer capability from its length.**
+Jaz exposes **572 tools across 66 namespaces**. Your tool list shows **3, 66, or 572** entries depending on packaging; **never infer capability from its length.**
 
 - **3**: `search_tools(query)` → `describe_tools(names)` → `execute_tool(name, args)`. Empty query returns the namespace map.
 - **66**: namespace routers; call one with `{ operation, arguments }`.
-- **570**: call operations directly by name.
+- **572**: call operations directly by name.
 
 **Before telling the user Jaz cannot do something, call `describe_capabilities`** (the capability map, on all three).
 

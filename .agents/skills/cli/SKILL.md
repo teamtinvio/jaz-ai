@@ -7,18 +7,18 @@ description: >-
   precedence, output formats, entity resolution, and common workflow patterns.
   Also use when the user asks how to use clio, what commands are available, or
   how to automate accounting tasks from the command line. Covers all
-  85 command groups and 570 tools, including employee-expense claims.
+  85 command groups and 572 tools, including employee-expense claims.
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "9.24.0"
+  version: "9.25.0"
 ---
 
 # Clio CLI Skill
 
 > **Audience note:** for power users and CI/automation. Load this skill only when you're scripting from a terminal, building shell pipelines, or debugging from `clio --json` output. For day-to-day accounting inside Claude Desktop / Cowork, the MCP tools cover the common flows without dropping to the CLI.
 
-You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 85 command groups, 13 calculators, 12 job playbooks (jaz-jobs skill), 570 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
+You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 85 command groups, 13 calculators, 12 job playbooks (jaz-jobs skill), 572 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
 
 ## When to Use This Skill
 
@@ -275,7 +275,7 @@ Sending `lineItems[]` to the FLAT endpoint silently ignores them and creates a $
 **Fixed Assets & Inventory**: `fixed-assets` (alias: `fa`), `inventory` (alias: `inv`)
 
 **Payruns (setup)**: `pay-types`, `payrun-posting-rules` (not `posting-rules`, which is claims), `pay-profiles`, `employee-pay-details` (a raise is a new pay detail, not an update)
-**Payruns**: `payruns` (create `--populate`, search `--payslip <json>`, add/remove employees, `save-lines`, `populate`, `submit`, `approve`, `bulk-approve`, `request-changes`, `bulk-request-changes`, `reject`, `bulk-reject`, `cancel`, `validate`, `preview-journal`, `finalize` (`--posting-rule`), `bulk-finalize`, `unpost`, `void`, `preview-payouts`, `record-payouts` (books only), `void-payout`), `payslips` (search, get, `refresh`, `refresh-payrun`, `generate`)
+**Payruns**: `payruns` (create `--populate`, search `--payslip <json>`, add/remove employees, `save-lines`, `populate`, `submit`, `bulk-submit`, `approve`, `bulk-approve`, `request-changes`, `bulk-request-changes`, `reject`, `bulk-reject`, `cancel`, `bulk-cancel`, `validate`, `preview-journal`, `finalize` (`--posting-rule`), `bulk-finalize`, `unpost`, `void`, `preview-payouts`, `record-payouts` (books only), `void-payout`), `payslips` (search, get, `refresh`, `refresh-payrun`, `generate`)
 
 **Subscriptions & Schedulers**: `subscriptions` (alias: `subs`), `schedulers`
 

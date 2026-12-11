@@ -433,13 +433,15 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft ma
 | `populate <id>` | Fills from pay profiles; existing payslips are not changed. Lists who was added and skipped |
 | `preview-populate <id>` | The same, saving nothing |
 | `submit <id>` | DRAFT to FOR_APPROVAL (locked) for a manager; refused with the first problem's code, as `approve` is. A run already waiting is unchanged |
+| `bulk-submit` | `--ids <list>` (a repeat is sent once); a 202 job |
 | `approve <id>` | DRAFT or FOR_APPROVAL to PROCESSED (locked); an approved run is unchanged. Refused with the first problem's code |
 | `bulk-approve` | `--ids <list>` (a repeat is sent once); a 202 job, poll with `clio background-jobs get <jobId>` |
 | `request-changes <id>` | `--message <text>` (required, up to 1,000). Sends a FOR_APPROVAL run back: a DRAFT again, with changes requested |
 | `bulk-request-changes` | `--ids <list>`, `--message <text>` (one message for all); a 202 job |
 | `reject <id>` | `--reason <text>` (optional, up to 1,000). Rejects a FOR_APPROVAL run for good |
-| `bulk-reject` | `--ids <list>` (no reason); a 202 job |
+| `bulk-reject` | `--ids <list>`, `--reason <text>` (optional, one reason for all); a 202 job |
 | `cancel <id>` | `--reason <text>` (required, up to 1,000). Cancels a DRAFT or FOR_APPROVAL run for good |
+| `bulk-cancel` | `--ids <list>`, `--reason <text>` (required, one reason for all); a 202 job |
 | `validate <id>` | `--journal-date`, `--posting-rule`. Check an approved run as finalize would; saves nothing. Problems print as a list |
 | `preview-journal <id>` | `--journal-date`, `--posting-rule`. The journal finalize would post: its lines, totals, date and the posting rule it used, with the same problems; saves nothing |
 | `finalize <id>` | `--journal-date`, `--posting-rule` (default: the organization's default rule). Posts the journal of an approved run; a finalized run is unchanged. Preview-journal first, then pass the rule and date it printed (`--posting-rule`, `--journal-date`) |
@@ -986,7 +988,7 @@ Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, S
 Universal async tracker: any operation returning a jobId (contacts bulk-upsert, items bulk-upsert, bank import, magic processing) can be polled here.
 
 ### `clio mcp`: MCP stdio server
-Starts an MCP server for Claude Code / AI tool integration. Exposes all 570 operations.
+Starts an MCP server for Claude Code / AI tool integration. Exposes all 572 operations.
 
 ### `clio init`: Skill installer
 Installs AI agent skills into your project.

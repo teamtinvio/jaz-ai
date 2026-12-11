@@ -582,11 +582,11 @@ Needs the Payruns module (402 without it) and an Employees admin user. Searches 
 | POST | `/payruns`, `/payruns/search` | Create a draft payrun (`currencyCode` and `reference` required; the run keeps its reference, which an update changes but never clears or blanks; `populate`, `saveAsDraft`, `idempotencyKey`), search (`payslip` beside `filter`) |
 | GET, PUT, DELETE | `/payruns/:resourceId` | Get with payslips, partial update (draft; template and attachments once approved), delete a draft, rejected, cancelled or void run |
 | POST | `/payruns/bulk/delete` | Delete several draft, rejected, cancelled or void runs; a 202 job |
-| POST | `/payruns/:resourceId/submit` | Submit a draft for approval (FOR_APPROVAL, locked) after approve's checks |
+| POST | `/payruns/:resourceId/submit`, `/payruns/bulk/submit` | Submit a draft for approval (FOR_APPROVAL, locked) after approve's checks; several as a 202 job |
 | POST | `/payruns/:resourceId/approve`, `/payruns/bulk/approve` | Approve a draft or a run waiting for approval (PROCESSED, locked); several as a 202 job |
 | POST | `/payruns/:resourceId/request-changes`, `/payruns/bulk/request-changes` | Send a run waiting for approval back to DRAFT with a `message` (`changesRequested`); several as a 202 job |
-| POST | `/payruns/:resourceId/reject`, `/payruns/bulk/reject` | Reject a run waiting for approval for good (`rejectionReason` optional; none in bulk); several as a 202 job |
-| POST | `/payruns/:resourceId/cancel` | Cancel a draft or a run waiting for approval for good (`cancellationReason`) |
+| POST | `/payruns/:resourceId/reject`, `/payruns/bulk/reject` | Reject a run waiting for approval for good (`rejectionReason` optional, one for all in bulk); several as a 202 job |
+| POST | `/payruns/:resourceId/cancel`, `/payruns/bulk/cancel` | Cancel a draft or a run waiting for approval for good (`cancellationReason`, one for all in bulk); several as a 202 job |
 | POST | `/payruns/:resourceId/employees`, `/payruns/:resourceId/employees/remove` | Add (empty payslip if no pay), remove employees |
 | PUT | `/payruns/:resourceId/lines` | Replace payslips' lines (draft) |
 | POST | `/payruns/:resourceId/populate`, `/payruns/:resourceId/populate/preview` | Fill from pay profiles; preview saves nothing |

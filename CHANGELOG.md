@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.25.0] - 2026-12-11
+
+### Added
+- Bulk submit and bulk cancel for payruns (`clio payruns bulk-submit`, `clio payruns bulk-cancel --reason`).
+- Optional reason when rejecting payruns in bulk (`clio payruns bulk-reject --reason`).
+
 ## [9.24.0] - 2026-12-11
 
 **Clio can change the order an invoice or bill belongs to, and line discounts keep their type.**

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.24.0",
+  "version": "9.25.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1392,11 +1392,19 @@
     },
     {
       "name": "submit_payrun",
-      "description": "Submit ONE DRAFT payrun for approval, only when the person asks to: it becomes FOR_APPROVAL, locked until a manager approves it, sends it back (request_payrun_changes) or rejects it. Refused with the first problem's code, as approve_payrun is. A FOR_APPROVAL run comes back unchanged. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Submit ONE DRAFT payrun for approval (several: bulk_submit_payruns), only when the person asks to: it becomes FOR_APPROVAL, locked until a manager approves it, sends it back (request_payrun_changes) or rejects it. Refused with the first problem's code, as approve_payrun is. A FOR_APPROVAL run comes back unchanged. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "cancel_payrun",
-      "description": "Cancel ONE DRAFT payrun or one waiting for approval, with a reason: it ends CANCELLED, final and read-only, and nothing is posted; it can then be deleted, and a new run starts again. An approved run is refused (PAYRUN_NOT_CANCELLABLE). Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Cancel ONE DRAFT payrun or one waiting for approval, with a reason (several: bulk_cancel_payruns): it ends CANCELLED, final and read-only, and nothing is posted; it can then be deleted, and a new run starts again. An approved run is refused (PAYRUN_NOT_CANCELLABLE). Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+    },
+    {
+      "name": "bulk_submit_payruns",
+      "description": "Submit several DRAFT payruns for approval, each on its own as submit_payrun does, only when the person asks to (ASYNC): one refused fails in errorDetails with its code, the rest become FOR_APPROVAL; a FOR_APPROVAL run counts as done. A Payruns Preparer's list holding another person's run is refused whole (PAYRUN_NOT_FOUND). If the result says it runs in the background, do not poll: its result arrives by itself. If this action involved a judgment call, record it (jot field or jot tool)."
+    },
+    {
+      "name": "bulk_cancel_payruns",
+      "description": "Cancel several DRAFT payruns or ones waiting for approval with one reason, each on its own (ASYNC): one that cannot be (approved, posted or ended) fails in errorDetails (PAYRUN_NOT_CANCELLABLE), the rest end CANCELLED, final, and nothing is posted; a CANCELLED run counts as done. A Payruns Preparer's list holding another person's run is refused whole (PAYRUN_NOT_FOUND). If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_payslips",
@@ -1440,7 +1448,7 @@
     },
     {
       "name": "bulk_reject_payruns",
-      "description": "Reject several payruns waiting for approval, with no reason, each on its own (ASYNC): one not waiting fails in errorDetails, the rest end REJECTED, final; a REJECTED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Reject several payruns waiting for approval, with one reason when the user gave one, each on its own (ASYNC): one not waiting fails in errorDetails, the rest end REJECTED, final; a REJECTED run counts as done. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "validate_payrun",
