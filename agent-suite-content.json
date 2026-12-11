@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.25.0+c244655a2",
+  "contentVersion": "9.25.1+4a327cbd1",
   "counts": {
     "tools": 572,
     "namespaces": 66,
@@ -270,7 +270,7 @@
     },
     {
       "name": "payrun_processing",
-      "description": "Process employee pay runs: send a run waiting for approval back with a message or reject it for good (one or several at once), approve a draft or one waiting (locks it as processed; one or several at once), validate a processed run and preview its journal, finalize payruns (posts one journal each with a posting rule or the default; one or several at once), unpost a finalized run back to processed, void a processed run for good with a reason, and record payouts already paid outside Jaz (preview first; part amounts allowed; books only, no money moves) and void a recorded payout. A Payruns Manager or Employees Manager does these; a Payruns Preparer submits instead (payruns). Not expense claims."
+      "description": "Process employee pay runs: send a run waiting for approval back with a message or reject it for good (one or several at once), approve a draft or one waiting (locks it as processed; one or several at once), validate a processed run and preview its journal, finalize payruns (posts one journal each with a posting rule or the default; one or several at once, each payruns row a payrunResourceId), unpost a finalized run back to processed, void a processed run for good with a reason, and record payouts already paid outside Jaz (preview first; part amounts allowed, each payslips row a payslipResourceId and, for part of it, amount; books only, no money moves) and void a recorded payout. A Payruns Manager or Employees Manager does these; a Payruns Preparer submits instead (payruns). Finalize, unpost and void also need an Accounting Preparer or Admin role, recording a payout an Accounting Admin. Not expense claims."
     },
     {
       "name": "data_transfers",
@@ -2514,7 +2514,7 @@
     {
       "name": "update_employee_pay_detail",
       "namespace": "employee_pay",
-      "description": "Correct a pay detail in place, or end the employee's pay with effectiveToDate (the last day). Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Correct a pay detail no payslip has used yet, or end the employee's pay with effectiveToDate (the last day). One already on a payslip (search_payslips by employeePayDetailResourceId) keeps its figures, as in the web app, though the API takes the change: end it and create a new pay detail from the next day. Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -2563,7 +2563,7 @@
     {
       "name": "add_payrun_employees",
       "namespace": "payruns",
-      "description": "Add employees to a DRAFT payrun. One removed earlier gets their old payslip back; others get one made from their pay in the period (none: an empty payslip, fill it with save_payrun_lines). The first employee who cannot be added (inactive, not payruns-eligible, other frequency or currency, missing figure) refuses the whole call. Eligibility: update_employee isEligiblePayruns, ask first. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Add employees to a DRAFT payrun. One removed earlier gets their old payslip back. On a REGULAR run others get one made from their pay in the period (none: an empty payslip, fill it with save_payrun_lines); on an OFF_CYCLE run each new payslip starts empty: save_payrun_lines, or refresh_payslips to fill it from pay. The first employee who cannot be added (inactive, not payruns-eligible, other frequency or currency, missing figure) refuses the whole call. Eligibility: update_employee isEligiblePayruns, ask first. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": false
     },

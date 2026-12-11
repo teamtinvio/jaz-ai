@@ -1033,7 +1033,11 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 
 ### "NOT_HAVE_ENOUGH_PERMISSION" on a payrun (403)
 **Cause**: The payruns role of the signed-in user or the API key in use does not allow the step: no payruns role, or a Payruns Preparer, who creates, edits, submits and cancels only their own runs and cannot approve, send back, reject, finalize, unpost, void or record or void payouts.
-**Fix**: An approve: submit the run for approval instead (`submit_payrun`). Another manager step: a Payruns Manager or Employees Manager does it. An organization admin can change the role; retrying as the same user or key fails again.
+**Fix**: An approve by a Payruns Preparer: submit the run for approval instead (`submit_payrun`); with no payruns role, neither is possible. Another manager step: a Payruns Manager or Employees Manager does it. An organization admin can change the role; retrying as the same user or key fails again.
+
+### "User doesn't have ADMIN role for Accounting" on a payrun (422)
+**Cause**: Posting steps also need an Accounting role, checked after the payruns role: finalize, bulk finalize, unpost, void and voiding a payout need Accounting Preparer or Admin; recording a payout needs Accounting Admin. The message says ADMIN in every case and carries the user's id, with no error code.
+**Fix**: Say which Accounting role the step needs (above), not the one the message names; an organization admin grants it. Retrying as the same user or key fails again.
 
 ### "NOT_HAVE_ENOUGH_PERMISSION" on an employee write (403)
 **Cause**: Employee writes (create, update, delete, bind user, import, preview import) need the Employees Admin role in the Employees module, for the signed-in user or the API key in use; a Claims Manager is refused. Get and search are unchanged.

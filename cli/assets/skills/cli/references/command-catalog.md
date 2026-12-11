@@ -428,7 +428,7 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft ma
 | `update <id>` | `--name`, `--frequency` (a draft that has none), `--from`, `--to`, `--payment-date`, `--ref`, `--template`, `--notes`, `--void-reason` (a VOID run, sent alone), `--clear-notes`, `--clear-template`. A run keeps its reference: `--ref` changes it, a blank one is refused. A new period rebuilds the payslips; any it could not are listed with the reason |
 | `delete <id>` | A DRAFT, REJECTED, CANCELLED or VOID run; a FOR_APPROVAL run is cancelled first, a PROCESSED run voided first, a FINALIZED one unposted, then voided |
 | `bulk-delete` | `--ids <list>`; a 202 job, poll with `clio background-jobs get <jobId>` |
-| `add-employees <id>`, `remove-employees <id>` | `--employees <list>`. An employee with no pay gets an empty payslip: give it lines with `save-lines` |
+| `add-employees <id>`, `remove-employees <id>` | `--employees <list>`. An employee with no pay gets an empty payslip, and so does each one added to an OFF_CYCLE run: give it lines with `save-lines`, or fill it from pay with `payslips refresh` |
 | `save-lines <id>` | `--payslip <id>` with repeated `--line <payTypeId=amount>` (they REPLACE the payslip's lines), `--notes`, `--clear-notes`; several payslips or kept lines: `--input` `{ "payslips": [...] }` |
 | `populate <id>` | Fills from pay profiles; existing payslips are not changed. Lists who was added and skipped |
 | `preview-populate <id>` | The same, saving nothing |

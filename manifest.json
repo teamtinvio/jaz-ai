@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.25.0",
+  "version": "9.25.1",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1344,7 +1344,7 @@
     },
     {
       "name": "update_employee_pay_detail",
-      "description": "Correct a pay detail in place, or end the employee's pay with effectiveToDate (the last day). Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Correct a pay detail no payslip has used yet, or end the employee's pay with effectiveToDate (the last day). One already on a payslip (search_payslips by employeePayDetailResourceId) keeps its figures, as in the web app, though the API takes the change: end it and create a new pay detail from the next day. Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_payruns",
@@ -1360,7 +1360,7 @@
     },
     {
       "name": "update_payrun",
-      "description": "Edit a DRAFT payrun's header. Partial; a clear flag true empties that field.\n- A new period rebuilds the payslips in the same call. One it could not (no pay in the new period, say) keeps its old amounts and is listed first in payslipsNotRefreshed: name each employee and the reason.\n- PROCESSED or FINALIZED: payslip template and attachments only (generate_payslips remakes a FINALIZED run's PDFs). Name, notes, reference, dates and all else are refused (PAYRUN_NOT_DRAFT): never send them; say so (the fix is a new run once this one is voided in the web app; a FINALIZED one is unposted first).\n- FOR_APPROVAL: locked while it waits; a manager sends it back first (request_payrun_changes). REJECTED or CANCELLED: read-only for good.\n- VOID: voidReason alone. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Edit a DRAFT payrun's header. Partial; a clear flag true empties that field.\n- A new period rebuilds the payslips in the same call. One it could not (no pay in the new period, say) keeps its old amounts and is listed first in payslipsNotRefreshed: name each employee and the reason.\n- PROCESSED or FINALIZED: payslip template and attachments only (generate_payslips remakes a FINALIZED run's PDFs). Name, notes, reference, dates and all else are refused (PAYRUN_NOT_DRAFT): never send them; say so (the fix is a new run once this one is voided; a FINALIZED one is unposted first).\n- FOR_APPROVAL: locked while it waits; a manager sends it back first (request_payrun_changes). REJECTED or CANCELLED: read-only for good.\n- VOID: voidReason alone. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_payrun",
@@ -1372,7 +1372,7 @@
     },
     {
       "name": "add_payrun_employees",
-      "description": "Add employees to a DRAFT payrun. One removed earlier gets their old payslip back; others get one made from their pay in the period (none: an empty payslip, fill it with save_payrun_lines). The first employee who cannot be added (inactive, not payruns-eligible, other frequency or currency, missing figure) refuses the whole call. Eligibility: update_employee isEligiblePayruns, ask first. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Add employees to a DRAFT payrun. One removed earlier gets their old payslip back. On a REGULAR run others get one made from their pay in the period (none: an empty payslip, fill it with save_payrun_lines); on an OFF_CYCLE run each new payslip starts empty: save_payrun_lines, or refresh_payslips to fill it from pay. The first employee who cannot be added (inactive, not payruns-eligible, other frequency or currency, missing figure) refuses the whole call. Eligibility: update_employee isEligiblePayruns, ask first. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "remove_payrun_employees",

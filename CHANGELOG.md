@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.25.1] - 2026-12-12
+
+### Changed
+- Payruns show who created them, and cancelled payruns show their cancellation reason.
+- Payout rows with unsupported fields are rejected before anything is recorded.
+
+### Fixed
+- Partial payrun payouts now record the amount given, not the full payslip amount.
+- Payslip refresh results no longer report failed payslips as rebuilt.
+
 ## [9.25.0] - 2026-12-11
 
 ### Added
