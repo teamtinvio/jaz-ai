@@ -6032,6 +6032,15 @@
       ]
     },
     {
+      "key": "settings.modal.usage",
+      "resource": "settings",
+      "modalType": "usage",
+      "urlTemplate": "?modal=usage",
+      "mountPath": "/home",
+      "label": "Usage",
+      "requiresId": false
+    },
+    {
       "key": "settings.modal.user_management",
       "resource": "settings",
       "modalType": "user_management",
@@ -7164,6 +7173,8 @@
     "onboard",
     "reason",
     "maxCustomUsers",
+    "usageCategory",
+    "usageItem",
     "menu_modal",
     "universal",
     "referer",

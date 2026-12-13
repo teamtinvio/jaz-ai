@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.25.2] - 2026-12-14
+
+**The dashboard page-tool list now matches the live dashboard.**
+
+- Browser agents get four more page tools: `get_report` reads the report on screen, totals included; `set_form_fields` fills many fields of an open form in one call; `open_form_editor` opens a form's notes, tags, discount, payment or address editor; and `create_draft_sale_credit_note` saves a draft customer credit note.
+- Clio no longer lists `get_form`. The dashboard keeps form tools for browser agents only, so Clio could not use it. Clio keeps its 9 page tools for reading and moving around the dashboard.
+- Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+
 ## [9.25.1] - 2026-12-12
 
 ### Changed
