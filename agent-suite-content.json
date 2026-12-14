@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.25.2+975bd15a6",
+  "contentVersion": "9.25.3+2d2fd92e6",
   "counts": {
     "tools": 572,
     "namespaces": 66,
@@ -2514,7 +2514,7 @@
     {
       "name": "update_employee_pay_detail",
       "namespace": "employee_pay",
-      "description": "Correct a pay detail no payslip has used yet, or end the employee's pay with effectiveToDate (the last day). One already on a payslip (search_payslips by employeePayDetailResourceId) keeps its figures, as in the web app, though the API takes the change: end it and create a new pay detail from the next day. Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Correct a pay detail no payslip has used yet, or end the employee's pay with effectiveToDate (the last day). One already on a payslip (search_payslips by employeePayDetailResourceId) keeps its figures: end it and create a new pay detail from the next day. Nothing in Jaz refuses the change. Partial. Not for a raise: create a new pay detail. payTypeInputs replaces EVERY figure. Dates change on the employee's latest pay detail only. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

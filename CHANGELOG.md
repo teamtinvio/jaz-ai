@@ -1,5 +1,17 @@
 # Changelog
 
+## [9.25.3] - 2026-12-14
+
+### Changed
+- Tool errors carry the API's own error code whenever it sends one.
+- Bulk payrun finalize rejects an unknown or misplaced field before anything is posted.
+
+### Fixed
+- Unposting a payrun with recorded payouts now says to void the payouts first.
+- A missing Accounting role on finalize, unpost, void or payouts names the role each step needs.
+- Generating payslip PDFs for a payrun the user cannot see explains why.
+- The pay detail edit tool no longer says the web app locks a pay detail a payslip has used.
+
 ## [9.25.2] - 2026-12-14
 
 **The dashboard page-tool list now matches the live dashboard.**
