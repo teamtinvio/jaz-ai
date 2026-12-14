@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.25.4] - 2026-12-14
+
+### Changed
+- Page tools `list_visible_rows` and `set_list_view` take an optional `limit` (1 to 100) to return only the first rows.
+- Browser agents' `set_form_fields` takes a contact, a line's account or a payment or shipping account by exact name.
+- Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+
 ## [9.25.3] - 2026-12-14
 
 ### Changed
