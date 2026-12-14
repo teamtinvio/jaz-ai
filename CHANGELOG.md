@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.25.5] - 2026-12-14
+
+### Fixed
+- Bank rule guidance names the real allocation types, `PERCENTAGE` and `FIXED_AND_PERCENTAGE`. It no longer offers `FIXED`, which the platform never accepted. Percentage lines are required under both types and must total 100; `FIXED_AND_PERCENTAGE` also needs fixed lines, which are taken first.
+- The column-mapping example now uses `FIXED_AND_PERCENTAGE` with a 100% line for the remainder, instead of a fixed-only rule the platform refuses.
+- A fixed line that takes its amount from a column leaves `amount` out; an amount sent with it is ignored, not rejected. Fixed amounts above an entry's amount fail the rule for that entry.
+
 ## [9.25.4] - 2026-12-14
 
 ### Changed

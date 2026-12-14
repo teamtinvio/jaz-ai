@@ -36,7 +36,7 @@ Inside `configuration.reconcileWithDirectCashEntry`:
   - `contactResourceIdMap`: "Set Contact by" (overrides `contactResourceId` when it resolves).
   - `tagsMap`: "Set Tag by" (appends a tag, target = tag NAME, in addition to static `tags`).
 - On each `fixedAllocation[]` line:
-  - `amountSourceColumnKey`, "Set amount by": take the line's amount from the **absolute value** of a custom AMOUNT column. **Mutually exclusive with `amount`**; omit `amount` when this is set (sending both is rejected).
+  - `amountSourceColumnKey`, "Set amount by": take the line's amount from the **absolute value** of a custom AMOUNT column. **Replaces `amount`**: leave `amount` out when this is set (an `amount` sent with it is ignored).
   - `organizationAccountResourceIdMap`: "Set Account by" (in lieu of a static `organizationAccountResourceId`).
   - `taxProfileResourceIdMap`: "Set Tax by".
   - `classifierConfigMap`: "Set Classifier by" (target = nano-classifier / classifier class UUID; see `list_nano_classifiers`).
@@ -53,7 +53,7 @@ Inside `configuration.reconcileWithDirectCashEntry`:
 ```jsonc
 {
   "reconcileWithDirectCashEntry": {
-    "amountAllocationType": "FIXED",
+    "amountAllocationType": "FIXED_AND_PERCENTAGE",
     "reference": "AUTO-{{column:category}}",
     "contactResourceIdMap": { "columnKey": "payee", "mappings": [{ "matchType": "CONTAINS", "matchValue": "acme", "targetResourceId": "<contact-uuid>" }] },
     "fixedAllocation": [
@@ -67,7 +67,9 @@ Inside `configuration.reconcileWithDirectCashEntry`:
           ]
         }
       }
-    ]
+    ],
+    // Required under both types: what the fixed line leaves goes to suspense. A fixed amount above the entry's fails the rule for that entry.
+    "percentageAllocation": [{ "organizationAccountResourceId": "<suspense-acct-uuid>", "amount": 100 }]
   }
 }
 ```

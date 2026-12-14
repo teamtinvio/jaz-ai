@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.25.4",
+  "version": "9.25.5",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1060,7 +1060,7 @@
     },
     {
       "name": "create_bank_rule",
-      "description": "Bank reconciliation rule: auto-matches bank records. Use directly on request; don't just list existing.\n\nRequired: name, appliesToReconciliationAccount (bank account UUID, no \"ResourceId\" suffix), configuration.\n\nconfiguration MUST nest under reconcileWithDirectCashEntry: reference (REQUIRED), amountAllocationType (\"PERCENTAGE\" | \"FIXED\"; don't send \"FIXED_AND_PERCENTAGE\"), percentageAllocation[] / fixedAllocation[] of { organizationAccountResourceId, amount }. Advanced: column-value mapping; amountSourceColumnKey + the *Map fields drive amount/account/tax/classifier/contact/tags from a bank column (amount XOR amountSourceColumnKey).\n\nsearchFilter = the WHEN side; without it the rule is never suggested.\n\nOptional fields, the minimum payload, the mapping shape and the condition grammar: jaz-api skill (bank rules, 90d). Dynamic strings: {{bankReference}}, {{bankPayee}}, {{bankDescription}}. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Bank reconciliation rule: auto-matches bank records. Use directly on request; don't just list existing.\n\nRequired: name, appliesToReconciliationAccount (bank account UUID, no \"ResourceId\" suffix), configuration.\n\nconfiguration MUST nest under reconcileWithDirectCashEntry: reference (REQUIRED), amountAllocationType (\"PERCENTAGE\" | \"FIXED_AND_PERCENTAGE\"), percentageAllocation[] (always) / fixedAllocation[] (FIXED_AND_PERCENTAGE) of { organizationAccountResourceId, amount }. Advanced: column-value mapping; amountSourceColumnKey + the *Map fields drive amount/account/tax/classifier/contact/tags from a bank column (amount XOR amountSourceColumnKey).\n\nsearchFilter = the WHEN side; without it the rule is never suggested.\n\nOptional fields, the minimum payload, the mapping shape and the condition grammar: jaz-api skill (bank rules, 90d). Dynamic strings: {{bankReference}}, {{bankPayee}}, {{bankDescription}}. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "update_bank_rule",

@@ -873,7 +873,7 @@ Returns {data: {errors: []}} on success. accountResourceId must be a bank-type C
 
 Required: name, appliesToReconciliationAccount (bank account UUID, no "ResourceId" suffix), configuration.
 
-configuration MUST nest under reconcileWithDirectCashEntry: reference (REQUIRED), amountAllocationType ("PERCENTAGE" | "FIXED"; don't send "FIXED_AND_PERCENTAGE"), percentageAllocation[] / fixedAllocation[] of { organizationAccountResourceId, amount }. Advanced: column-value mapping; amountSourceColumnKey + the *Map fields drive amount/account/tax/classifier/contact/tags from a bank column (amount XOR amountSourceColumnKey).
+configuration MUST nest under reconcileWithDirectCashEntry: reference (REQUIRED), amountAllocationType ("PERCENTAGE" | "FIXED_AND_PERCENTAGE"), percentageAllocation[] (always) / fixedAllocation[] (FIXED_AND_PERCENTAGE) of { organizationAccountResourceId, amount }. Advanced: column-value mapping; amountSourceColumnKey + the *Map fields drive amount/account/tax/classifier/contact/tags from a bank column (amount XOR amountSourceColumnKey).
 
 searchFilter = the WHEN side; without it the rule is never suggested.
 
