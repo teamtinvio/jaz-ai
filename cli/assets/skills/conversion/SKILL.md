@@ -10,7 +10,7 @@ description: >-
   import, or switching accounting software, whenever a customer's prior system
   is Xero, QuickBooks, Sage, MYOB, or an Excel-based ledger.
 metadata:
-  version: "9.25.5"
+  version: "9.25.6"
 ---
 
 # Jaz Conversion Skill

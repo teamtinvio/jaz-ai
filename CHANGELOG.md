@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.25.6] - 2026-12-15
+
+### Fixed
+- The hosted connector is harder to knock offline with a flood of invalid sign-ins.
+
 ## [9.25.5] - 2026-12-14
 
 ### Fixed
