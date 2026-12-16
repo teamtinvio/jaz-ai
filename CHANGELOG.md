@@ -1,5 +1,16 @@
 # Changelog
 
+## [9.26.1] - 2026-12-17
+
+### Security
+- Fetching a file or link refuses internal and private addresses written in any IPv6 form, including IPv6 forms that carry an IPv4 address (such as `[::ffff:10.0.0.1]`). Only public IPv6 addresses are fetched.
+- A redirect to a bare internal IP address is refused, as a direct link to one already was.
+- CSV and audio attachments in chat, email and Telegram are fetched through the same address checks as every other link.
+- Every download has an overall time limit, so a server that sends data very slowly can no longer hold a request open.
+
+### Changed
+- `--timeout` sets the total time allowed for a download, in milliseconds. The default grows with the size of the file allowed, and `--timeout` only raises it.
+
 ## [9.26.0] - 2026-12-16
 
 ### Added
