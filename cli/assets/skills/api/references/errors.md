@@ -943,6 +943,14 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 **Cause**: A claim was submitted under a claim profile whose `taxMode` is `INCLUSIVE`, but a line carries no tax ("The claim profile is INCLUSIVE — the claim must be tax-inclusive and every line item must carry a tax profile"). Lines inherit tax from their **claim type's** `taxProfileResourceId`; a claim type created without one yields tax-less lines that can't submit under an INCLUSIVE profile. (A `NO_TAX` profile has no such requirement.)
 **Fix**: Give the claim type a `taxProfileResourceId` (e.g. a Standard-Rated Purchases profile; find one via `search_tax_profiles`) so its lines inherit tax, or set tax on the line, then resubmit. The draft saves fine without tax; this only fires at submit.
 
+### "CLAIM_COMMIT_PAYOUT_DATE_BEFORE_JOURNAL_DATE" (422)
+**Cause**: `convert_claims_to_journal` recorded a payout with a `payoutValueDate` earlier than its `valueDate` ("The payout date (...) cannot be before the journal date ..."). Refused before anything is posted.
+**Fix**: Send a `payoutValueDate` on or after `valueDate`, or leave it out to date the payouts on the journal date.
+
+### "CLAIM_COMMIT_PAYOUT_REFERENCE_TOO_LONG" (422)
+**Cause**: `payoutReference` is over 255 characters. Refused before anything is posted.
+**Fix**: Shorten it, or leave it out for a generated reference.
+
 ### "CLAIM_TYPE_EXPENSE_ACCOUNT_REQUIRED" (422)
 **Cause**: `create_claim_type` was called without `expenseAccountResourceId` ("ClaimType expenseAccountResourceId is required"). The field reads as optional in the schema but the server requires it on create.
 **Fix**: Find an expense GL account via `search_accounts`; `accountType` is a **display label** (`"Operating Expense"`, `"Direct Costs"`), NOT an enum like `"EXPENSE"` (which returns zero rows); then pass its `resourceId` as `expenseAccountResourceId`.

@@ -7532,6 +7532,17 @@
           "description": "Create reimbursement DCEs for employees with a positive projected balance.",
           "type": "boolean"
         },
+        "payoutReference": {
+          "description": "Reference shown on every reimbursement payout this conversion records. Hidden characters are\nremoved and the value is trimmed. Omitted or blank means a generated reference. Only used when a\npayout is recorded.",
+          "example": "-06",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "payoutValueDate": {
+          "description": "Date of the reimbursement payouts this conversion records, in YYYY-MM-DD format. Must be on or\nafter valueDate. Omitted means valueDate. Only used when a payout is recorded.",
+          "example": "2026-06-25",
+          "type": "string"
+        },
         "postingRuleResourceId": {
           "description": "Resource ID of the posting rule to apply. Omitted means the organization's default rule.",
           "type": "string"
@@ -53822,7 +53833,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Atomically convert a PROCESSED claim batch into journals (and, when includeReimbursementPayout=true, reimbursement DCEs); each converted claim becomes FINALIZED. Only PROCESSED claims convert. Supply a stable idempotencyKey and reuse it on retries; it MUST NOT start with \"CONV:\" or \"CONV-\" (reserved). valueDate is the journal header date (YYYY-MM-DD).",
+        "description": "Atomically convert a PROCESSED claim batch into journals (and, when includeReimbursementPayout=true, reimbursement DCEs); each converted claim becomes FINALIZED. Only PROCESSED claims convert. Supply a stable idempotencyKey and reuse it on retries; it MUST NOT start with \"CONV:\" or \"CONV-\" (reserved). valueDate is the journal header date (YYYY-MM-DD). payoutValueDate is the date of the reimbursement payouts: omitted means the journal date (valueDate); it must be on or after valueDate; it is only used when the payout is recorded. payoutReference is printed on every recorded payout; omitted or blank means a generated reference.",
         "operationId": "create-claim-conversion-commit",
         "parameters": [
           {

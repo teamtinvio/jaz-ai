@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "9.25.6+978d3ad03",
+  "contentVersion": "9.26.0+5406c12cf",
   "counts": {
     "tools": 572,
     "namespaces": 66,
@@ -3529,7 +3529,7 @@
     {
       "name": "convert_claims_to_journal",
       "namespace": "claim_processing",
-      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). Preview first and confirm erroredClaims is empty. includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is not exposed. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

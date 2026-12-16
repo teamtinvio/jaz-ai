@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.26.0] - 2026-12-16
+
+### Added
+- `convert_claims_to_journal` and `clio claims convert` set the date and reference of the reimbursement payouts they record: `payoutValueDate` / `--payout-date` (on or after the journal date; defaults to it) and `payoutReference` / `--payout-reference` (up to 255 characters; generated if left out).
+- The API reference documents the two refusals: a payout date before the journal date, and a payout reference over 255 characters.
+
 ## [9.25.6] - 2026-12-15
 
 ### Fixed

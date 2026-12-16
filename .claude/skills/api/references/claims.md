@@ -128,7 +128,10 @@ Turn PROCESSED claims into journal entries, and record books-only employee payou
   `idempotencyKey` auto-generated (pass your own to dedup across calls; it must NOT start
   with `CONV:` / `CONV-`). Returns `{ committedJournalResourceIds, convertedClaimResourceIds,
   expenseSubTotal, idempotencyKey }`; the claim moves to **FINALIZED**.
-  Reverse with `unpost_claim`.
+  Reverse with `unpost_claim`. With `includeReimbursementPayout`, `payoutValueDate`
+  (YYYY-MM-DD, on or after `valueDate`; omitted = `valueDate`) dates the recorded payouts and
+  `payoutReference` (max 255; omitted or blank = generated) is printed on each. Without a
+  recorded payout both are ignored, not refused.
 - **Payout flow**: `POST` (journals only) or `POST_AND_RECORD` (+ a books-only
   reimbursement DCE). The real-money **disburse** path (PayMongo) is **not exposed**; this
   surface records, it never disburses.

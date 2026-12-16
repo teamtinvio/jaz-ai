@@ -265,7 +265,7 @@ Every `<id>` is a payment record ID (from an invoice or bill paymentRecords, or 
 | `delete-attachment <id> <attId>` | remove one receipt |
 | `from-attachment` | `--file` / `--source-url` / `--html` (inline or `@path`): OCR a receipt into a DRAFT claim (async) |
 | `preview-conversion` | `--ids`, `--posting-rule`, `--payout-flow` |
-| `convert` | `--ids`, `--value-date`*, `--posting-rule`, `--include-payout`, `--idempotency-key` |
+| `convert` | `--ids`, `--value-date`*, `--posting-rule`, `--include-payout`, `--payout-date` (on or after `--value-date`), `--payout-reference` (max 255), `--idempotency-key` |
 | `record-payout` | `--employee`, `--amount`, `--payment-account`, `--payout-for` (REIMBURSEMENT / ADVANCE) |
 | `payouts` | `--employee-resource-id`, `--employee-name`, `--reference`, `--payout-status`, `--payout-type` |
 | `tracking-tags` / `custom-field-values` | picker arrays |

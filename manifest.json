@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.25.6",
+  "version": "9.26.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1924,7 +1924,7 @@
     },
     {
       "name": "convert_claims_to_journal",
-      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). valueDate (YYYY-MM-DD) required. Preview first and confirm erroredClaims is empty. idempotencyKey is auto-generated (pass your own to dedup retries). includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is intentionally not exposed. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Convert a PROCESSED claim batch into journals (atomic write; each claim becomes FINALIZED). Preview first and confirm erroredClaims is empty. includeReimbursementPayout adds a books-only reimbursement DCE; real-money disburse is not exposed. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "record_employee_payout",
