@@ -48,7 +48,7 @@ For a guided setup, copy the [Jaz agent setup prompt](agent-setup-prompt.md) and
 | **Claude.ai · ChatGPT · Cowork** (hosted, no install) | Add a custom connector → `https://mcp.jaz.ai/mcp` → sign in. See [Remote connector](#remote-connector--no-install). |
 | **Microsoft 365 Copilot · Copilot Studio** (hosted, no install) | Add an MCP tool → `https://mcp.jaz.ai/mcp` → OAuth sign-in. See [Microsoft 365 Copilot](#microsoft-365-copilot--copilot-studio). |
 | **Claude Code** | `/plugin marketplace add teamtinvio/jaz-ai` |
-| **Claude Desktop** | Install the `.mcpb` from [latest release](https://github.com/teamtinvio/jaz-ai/releases/latest) |
+| **Claude Desktop** | Install the `.mcpb` from [latest release](https://github.com/teamtinvio/jaz-ai/releases/latest), then enter a Jaz API key in its settings |
 | **Cursor / Windsurf** | Add the stdio MCP config (below) |
 | **VS Code (incl. GitHub Copilot)** | Add the VS Code MCP config (below) to `.vscode/mcp.json` |
 | **Gemini CLI** | `gemini extensions install https://github.com/teamtinvio/jaz-ai` |
@@ -65,7 +65,7 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.26.3", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@9.26.4", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -78,13 +78,13 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.26.3", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@9.26.4", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@9.26.3` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
+Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@9.26.4` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
 
 ### Remote connector · no install
 
@@ -154,7 +154,7 @@ The block is wrapped in version-stamped markers (`<!-- BEGIN jaz-agent-rules vX.
 
 ## Sign in with OAuth
 
-OAuth is the default for new setups. Hosted connectors handle sign-in inside the agent. For the CLI, local MCP, Claude Code plugin, Desktop extension, or Gemini extension, run `npx -y jaz-clio@latest auth login` on the computer that runs Jaz. The browser opens for Jaz sign-in and consent; local tools share the saved session and refresh it automatically. No key belongs in the MCP configuration.
+OAuth is the default for new setups. Hosted connectors handle sign-in inside the agent. For the CLI, local MCP, Claude Code plugin, or Gemini extension, run `npx -y jaz-clio@latest auth login` on the computer that runs Jaz. The browser opens for Jaz sign-in and consent; local tools share the saved session and refresh it automatically. No key belongs in the MCP configuration. The Claude Desktop extension is the exception: it is set up with an API key, created in Jaz under Settings > Access Management > API Keys and entered in the extension's settings. The Free plan has no API access, by sign-in or by key: subscribe first.
 
 If several organizations are available, choose one after sign-in. Agents can use `auth login --json` to obtain the choices, then `auth select <resourceId> --json`. Pin commands and local MCP with `--org oauth:<resourceId>`. Use `auth organizations --json` to refresh the list. Install skills independently of authentication.
 
@@ -490,7 +490,7 @@ For Cursor / VS Code / Windsurf, validate the JSON and pin the organization. Sig
 ```json
 {
   "command": "npx",
-  "args": ["-y", "jaz-clio@9.26.3", "mcp", "--org", "oauth:<resourceId>"]
+  "args": ["-y", "jaz-clio@9.26.4", "mcp", "--org", "oauth:<resourceId>"]
 }
 ```
 

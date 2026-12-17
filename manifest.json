@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.26.3",
+  "version": "9.26.4",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -51,15 +51,16 @@
         "${__dirname}/server/index.js"
       ],
       "env": {
-        "JAZ_API_KEY": "${user_config.api_key}"
+        "JAZ_API_KEY": "${user_config.api_key}",
+        "JAZ_MCP_EXTENSION": "1"
       }
     }
   },
   "user_config": {
     "api_key": {
       "type": "string",
-      "title": "Optional API key or personal access token",
-      "description": "Sign in first on this computer: run npx -y jaz-clio@latest auth login in a terminal. Leave this empty to use that sign-in. Optionally supply an API key or personal access token instead.",
+      "title": "Jaz API key",
+      "description": "The Free plan has no API access: subscribe first at https://app.jaz.ai/home?modal=subscription. Then create an API key at https://app.jaz.ai/home?modal=user_management&selectedTab=apiKeys and paste it here. A personal access token also works.",
       "required": false,
       "sensitive": true
     }

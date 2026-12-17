@@ -9,7 +9,7 @@
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| `No API key configured` | No auth source found in resolution chain | `clio auth login`; optional API-key access uses `clio auth add` |
+| `No Jaz authentication configured` | No auth source found in resolution chain | `clio auth login`. The Free plan has no API access by any credential: subscribe (https://app.jaz.ai/home?modal=subscription). For API-key access instead, make a key in Jaz under Settings > Access Management > API Keys (https://app.jaz.ai/home?modal=user_management&selectedTab=apiKeys) and run `clio auth add <key>` |
 | `Invalid API key` | Key doesn't start with `jk-` or is malformed | Verify key format: must be `jk-` prefix + UUID |
 | `Unauthorized (401)` | Session/key expired, revoked, or wrong org | Run `clio auth whoami` to check; reconnect OAuth with `clio auth login`, or repair the chosen API-key profile |
 | `--api-key and --org cannot be used together` | Conflicting auth flags | Use one or the other, not both |
@@ -70,6 +70,7 @@
 | `429 Too Many Requests` | Rate limited by API | Wait 30-60 seconds and retry |
 | `API error 422: ...` | Server-side validation failure | Read the error message -- it names the bad field |
 | `API error 400: ...` | Malformed request body | Check JSON syntax in `--lines` or `--input` |
+| `API error 402: ...` | Not in the organization's plan (on Free, every call) | Retrying will not help: subscribe or upgrade at https://app.jaz.ai/home?modal=subscription |
 | `API error 404: ...` | Endpoint or resource not found | Verify resourceId exists; check command spelling |
 | `API error 500: ...` | Server-side error | Retry once; if persistent, check API status |
 

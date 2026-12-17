@@ -1,5 +1,16 @@
 # Changelog
 
+## [9.26.4] - 2026-12-18
+
+### Changed
+- With no API key set, the Claude Desktop extension says to subscribe first, then where to create a key and enter it.
+- Other local MCP setups with no sign-in say to sign in, and to subscribe if the organization is on the Free plan.
+- A request the organization's plan does not include links straight to its Subscription screen.
+
+### Fixed
+- `clio auth add` no longer calls a working key invalid when the organization's plan has no API access.
+- `clio auth login` and `clio auth select` say when the organization's plan has no API access, with a link to subscribe.
+
 ## [9.26.3] - 2026-12-17
 
 ### Fixed
