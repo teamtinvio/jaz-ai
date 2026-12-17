@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.26.5] - 2026-12-18
+
+### Changed
+- The AI usage limit message gives a date to try again (`16 Jan 2027`), or `tomorrow` within 24 hours.
+- The daily API limit message reads "API usage limit reached for today. It resets tomorrow."
+
 ## [9.26.4] - 2026-12-18
 
 ### Changed
