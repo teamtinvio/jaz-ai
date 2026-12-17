@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.26.3] - 2026-12-17
+
+### Fixed
+- When an organization reaches its daily API call limit, the CLI and MCP tools show the limit message, including when to try again, and no longer retry the call.
+
 ## [9.26.2] - 2026-12-17
 
 Internal update to the Clio service. No user-facing changes since 9.26.1.

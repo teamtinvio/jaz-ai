@@ -12,7 +12,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, load the jaz-api skill alongside this one.
 metadata:
-  version: "9.26.2"
+  version: "9.26.3"
 ---
 
 # Jaz Pseudo-SQL Skill
