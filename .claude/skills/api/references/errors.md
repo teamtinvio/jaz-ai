@@ -812,6 +812,14 @@ The same applies on update: `PUT /cash-in-entries/:id` with `saveAsDraft: true` 
 **Cause**: Too many concurrent requests.
 **Fix**: Limit to 5 concurrent requests. Use exponential backoff: 1s, 2s, 4s.
 
+### `plan_upgrade_required` (402)
+**Cause**: The organization's plan does not include the endpoint or module. On Free, every call.
+**Fix**: Do not retry. The organization subscribes or upgrades at `https://app.jaz.ai/home?modal=subscription`.
+
+### `USAGE_CAP_REACHED` (402): 30-day limit on new records
+**Cause**: A create past the organization's limit on new records of one type (invoices, bills, journals and so on) over a rolling 30 days. The message names the type and the day room next frees up, day first (`02/01/27` is 2 Jan 2027), or "tomorrow". More room comes back day by day after that. `error_details`: `error_args` is [record type, used, refusal point, resetsAt (ISO)] as strings, `resets_on` the org-local day (`yyyy-mm-dd`). A batch refused before it was saved also carries `needed` and `room`: how many records it needs and how many still fit. The refusal point includes a margin, so it is not the plan's stated limit. Retry-After is the wait in seconds (at least 60).
+**Fix**: Not a plan restriction: upgrading does not lift it. For a batch, send at most `room` records now; otherwise try again on that day. Only Jaz raises the limit (support@jaz.ai).
+
 ### "resourceId must be a valid version 4 UUID" (422)
 **Cause**: Passing a non-UUID string where a resource ID is expected.
 **Fix**: Ensure all resource IDs are valid UUIDs (format: `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`).

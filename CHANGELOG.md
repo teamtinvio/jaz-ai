@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.26.7] - 2026-12-18
+
+### Changed
+- Sign-in and plan messages in chat show labelled links (Settings > Subscription) instead of long web addresses.
+
+### Fixed
+- Reaching the 30-day limit on new records no longer asks to upgrade: it names the day to try again and who to contact.
+- A batch refused at the 30-day limit says how many records it needs and how many still fit.
+- `clio mcp-call` now includes when a daily or 30-day limit resets, and that retrying will not help.
+
 ## [9.26.6] - 2026-12-18
 
 Internal update to the Clio service. No user-facing changes since 9.26.5.
