@@ -59,7 +59,7 @@ jobs:
           mkdir -p mcpb-build/server
           cp cli/cli.mjs mcpb-build/server/bundle.js
           cat > mcpb-build/server/index.js << 'JSEOF'
-          if (process.versions?.electron) {
+          if (process.versions?.electron && !process.defaultApp) {
             process.argv = [process.execPath, 'mcp'];
           } else {
             process.argv = [process.execPath, 'jaz-clio', 'mcp'];

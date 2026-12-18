@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.26.8] - 2026-12-18
+
+### Fixed
+- The extension starts again in Claude Desktop 19.39161, where it closed at launch with "Server disconnected".
+
 ## [9.26.7] - 2026-12-18
 
 ### Changed
