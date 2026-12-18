@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.26.12] - 2026-12-19
+
+Internal update to the Clio service. No user-facing changes since 9.26.11.
+
 ## [9.26.11] - 2026-12-18
 
 Internal update to the Clio service. No user-facing changes since 9.26.10.
