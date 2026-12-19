@@ -1,5 +1,9 @@
 # Changelog
 
+## [9.27.0] - 2026-12-19
+
+Internal hosted-agent model update. No user-facing changes since 9.26.13.
+
 ## [9.26.13] - 2026-12-19
 
 Internal update to the Clio service. No user-facing changes since 9.26.12.
