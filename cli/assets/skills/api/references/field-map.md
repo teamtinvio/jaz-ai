@@ -231,7 +231,7 @@ Copy all four from one `list_withholding_codes` row; a field left out is not sto
 | `lines` | `journalEntries` | Same |
 | `entries` | `journalEntries` | Same |
 | `debit` / `credit` (entry) | `amount` + `type` | `amount`: number, `type`: `"DEBIT"` or `"CREDIT"` (UPPERCASE) |
-| `currency: "USD"` (string) | `currency: { sourceCurrency: "USD" }` | **Object form**, same as invoices/bills. Auto-fetches platform rate. Add `exchangeRate: 0.74` for custom rate. Omit for base currency. |
+| `currency: "USD"` (string) | `currency: { sourceCurrency: "USD" }` | **Object form**, same as invoices/bills. Auto-fetches platform rate. Add `exchangeRate: 0.74` for custom rate. No org or platform rate for that date: refused (422); send exchangeRate. Omit for base currency. |
 
 ### Bulk upsert (`POST /journals/bulk-upsert`)
 

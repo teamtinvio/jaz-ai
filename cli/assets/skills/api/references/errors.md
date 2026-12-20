@@ -98,13 +98,9 @@ Or call `list_account_classifications`, authoritative for that organisation.
 { "name": "PO Number", "printOnDocuments": false, "appliesTo": { "invoices": true } }
 ```
 
-### WITHDRAWN: "do not send appliesTo" on custom fields
-This entry said `appliesTo` caused "Invalid request body" and told callers to send `type` and `options` instead. Re-probed live 2026-09-02: the opposite is true.
-- `appliesTo` as an OBJECT works: `{ "invoices": true, "bills": true }` returns 200 and sets `applyToSales`/`applyToPurchase` to `SHOW`. **Omitting it leaves every `applyTo*` at `NULL`, so the field appears on nothing.** The old entry's example sent an ARRAY (`["INVOICE"]`), which is the likely source of the original 400.
-- `type`, `fieldType`, `entityType`, `datatypeCode` and `options` are all silently dropped: sent with a value they return 200 and the field is created as plain TEXT. There is no NUMBER/DATE/DROPDOWN custom field.
-- `format` is the real control: `CUSTOM` (default) = free text, `ALL_*` = a picklist of that population.
+### Custom field `appliesTo` (re-probed 2026-09-02)
+Send `appliesTo` as an OBJECT (`{ "invoices": true, "bills": true }`): it sets `applyToSales`/`applyToPurchase` to `SHOW`. Omitted, every `applyTo*` stays `NULL` and the field shows on nothing. An ARRAY (`["INVOICE"]`) is likely the source of the old 400. `type`, `fieldType`, `entityType`, `datatypeCode` and `options` are dropped (always plain TEXT; no NUMBER/DATE/DROPDOWN field). `format` controls it: `CUSTOM` (default) = free text, `ALL_*` = a picklist of that population.
 ```json
-// Correct:
 { "name": "PO Number", "printOnDocuments": false, "appliesTo": { "invoices": true, "bills": true } }
 ```
 
@@ -219,7 +215,7 @@ hyphenated `/organization-currencies/...` rate paths still resolve but are
 
 ### `currencyCode` string silently ignored (NO ERROR, major gotcha)
 **Cause**: Using `currencyCode: "MYR"` (string) on invoice/bill creation for a foreign currency transaction.
-**Behavior**: The API returns 201 (success!) but **silently ignores** the `currencyCode` field. The invoice is created in the org's base currency (e.g., SGD) with rate 1:1. No error is returned.
+**Behavior**: 201, but `currencyCode` is ignored: the invoice is booked in the base currency at 1:1, with no error.
 **Fix**: MUST use the `currency` OBJECT form:
 ```json
 // WRONG; silently ignored, invoice created in base currency (SGD):
@@ -228,7 +224,7 @@ hyphenated `/organization-currencies/...` rate paths still resolve but are
 // WRONG; string causes "Invalid request body" (400):
 { "contactResourceId": "uuid", "currency": "MYR", "lineItems": [...] }
 
-// CORRECT; object form, platform auto-fetches ECB rate:
+// CORRECT; object form, platform rate (no rate for the date: 422, below):
 { "contactResourceId": "uuid", "currency": { "sourceCurrency": "MYR" }, "lineItems": [...] }
 
 // CORRECT (object form with custom rate):
@@ -239,6 +235,10 @@ hyphenated `/organization-currencies/...` rate paths still resolve but are
 - `rateSource: "EXTERNAL"`, `providerName: "FRANKFURTER"`: auto-fetched from ECB
 - `rateSource: "INTERNAL_TRANSACTION"`, `providerName: "CUSTOM"`: user-specified `exchangeRate`
 - `rateSource: "INTERNAL_ORG"`: org-level rate (set via `/organization/currencies/:code/rates`)
+
+### "no exchange rate available for USD on that date. Send currency.exchangeRate to set one." (422)
+**Cause**: No org or platform rate for that date: refused (422); send exchangeRate. Common on back-dated imports; nothing is written; the message names the caller's rate field (`currency.exchangeRate`, `journalEntries[].exchangeRate`).
+**Fix**: Send that field, or set an organization rate for the date. A conversion takes no rate: change `valueDate` or set an organization rate.
 
 ### "Invalid request body" (400): `currency` as string
 **Cause**: Using `currency: "USD"` (string) instead of object form.
@@ -412,6 +412,22 @@ Fields:
 
 ---
 
+## Order Errors
+
+### ORDER_PLAN_LIMIT_REACHED
+**Cause**: Free and Essentials without Orders: 50 of each order type (Basic Comply: none); one at the cap blocks all four. Voided and deleted records count.
+**Fix**: Do not retry; the organization upgrades. Existing orders still convert and link.
+
+### VOID_NOT_ALLOWED (voiding a quote, request or order)
+**Cause**: A live order is linked to the quote/request, or a live invoice/bill (drafts too) to the order, whatever the message says.
+**Fix**: Void or unlink it first.
+
+### INVOICE_LINKED_TO_MANY_ORDERS / BILL_LINKED_TO_MANY_ORDERS
+**Cause**: An unlink or another order on a document linked to several orders.
+**Fix**: Leave the order field out; change the split in the app.
+
+---
+
 ## Item Errors
 
 ### "appliesToSale is required if [salePrice saleAccountResourceId saleTaxProfile] is present" (422)
@@ -457,8 +473,12 @@ ctx.coaIds[acct.name] = acct.resourceId;
 **Fix**: For inventory items, `purchaseAccountResourceId` MUST point to a CoA account with `accountType: "Inventory"` (NOT Direct Costs). Check CoA accounts via `GET /chart-of-accounts` and find one with `accountType: "Inventory"`.
 
 ### INVALID_COST_PRICE (422)
-**Cause**: Using `costingMethod: "FIXED"`; the FIXED method requires a valid cost price but the exact field name is not documented.
-**Fix**: Use `costingMethod: "WAC"` (Weighted Average Cost) which works without specifying a cost price upfront.
+**Cause**: `costingMethod: "FIXED"` without a cost: a Fixed Cost item needs a purchase price of 0 or more.
+**Fix**: Send `purchaseItemPrice` (MCP/CLI `purchasePrice`). Never switch to WAC to dodge it: the costing method cannot change later.
+
+### CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM (row failure in an items bulk-upsert job)
+**Cause**: A row changes a saved inventory item's `costingMethod`.
+**Fix**: Leave it out or send the saved value; only that row fails.
 
 ---
 
@@ -665,7 +685,7 @@ asset). A missing `depositContactType` key, or a flag without `restrictPaymentOv
 ## Journal Errors
 
 ### Multi-currency journals: `currency` object
-Journals support a top-level `currency` object to create entries in a foreign currency, **same format as invoices/bills**: `{ "sourceCurrency": "USD" }` (auto-fetch platform rate) or `{ "sourceCurrency": "USD", "exchangeRate": 0.74 }` (custom rate). The currency must be enabled for the org. Omit the field for base currency journals.
+Journals support a top-level `currency` object to create entries in a foreign currency, **same format as invoices/bills**: `{ "sourceCurrency": "USD" }` (auto-fetch platform rate) or `{ "sourceCurrency": "USD", "exchangeRate": 0.74 }` (custom rate). No org or platform rate for that date: refused (422); send exchangeRate. The currency must be enabled for the org. Omit the field for base currency journals.
 
 ```json
 // Base currency journal (omit currency):

@@ -1,5 +1,21 @@
 # Changelog
 
+## [9.28.0] - 2026-12-21
+
+### Added
+- Inventory item create takes a purchase price, which a Fixed Cost item needs.
+
+### Changed
+- New inventory items block stock going below zero by default, as in the app; `--no-block-insufficient` turns it off.
+
+### Fixed
+- Purchase orders are created active: they have no draft, and the draft option no longer applies to them.
+- Deleting a voided order, a voided quote or request, or an order still for review now works.
+- A Fixed Cost inventory item with no purchase price is refused with a clear message before it is sent.
+- Sales and purchase order lines no longer need an account, as in the app.
+- Order, inventory and e-sign expiry guidance now matches what the app does.
+- Foreign-currency guidance says a document with no rate for its date needs one sent.
+
 ## [9.27.3] - 2026-12-20
 
 Internal update to the Clio service. No user-facing changes since 9.27.2.

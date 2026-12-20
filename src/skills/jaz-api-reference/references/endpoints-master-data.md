@@ -511,17 +511,19 @@ The contact's usual values for one transaction type (`SALE`, `PURCHASE`, `SALE_C
   "saleItemName": "Premium Coffee Beans",
   "salePrice": 45.00,
   "saleAccountResourceId": "uuid",
-  "saleTaxProfileResourceId": "uuid",
+  "saleTaxProfile": "uuid",
   "appliesToPurchase": true,
   "purchaseItemName": "Premium Coffee Beans",
-  "purchasePrice": 25.00,
+  "purchaseItemPrice": 25.00,
   "purchaseAccountResourceId": "uuid",
-  "purchaseTaxProfileResourceId": "uuid"
+  "purchaseTaxProfile": "uuid"
 }
 
 // Response:
 { "data": { "resourceId": "uuid", ... } }
 ```
+
+The REST names are `saleTaxProfile`, `purchaseTaxProfile` and `purchaseItemPrice`. The MCP and CLI item tools take `saleTaxProfileResourceId`, `purchaseTaxProfileResourceId` and `purchasePrice` and rename them; sent raw, those three names are not read.
 
 ### POST /api/v1/items/bulk-upsert
 
@@ -545,11 +547,11 @@ Create or update items in bulk (max 500). Provide `resourceId` to update (partia
   ]
 }
 
-// Response:
-{ "data": { "resourceId": null, "resourceIds": ["uuid1", "uuid2"] } }
+// Response (async job):
+{ "data": { "jobId": "uuid", "status": "QUEUED", "totalRecords": 2 } }
 ```
 
-Create defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`. Update: only send changed fields.
+Asynchronous: poll `POST /background-jobs/search` with the `jobId` as `resourceId` until `SUCCESS`, `FAILED` or `PARTIAL_SUCCESS`; a refused row fails alone and is listed in `errorDetails` (`rowIndex` 0-based). Create defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`. Update: only send changed fields; a left-out `blockInsufficientDeductions` keeps the saved value. A row that changes a saved inventory item's `costingMethod` fails with `CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM`.
 
 ---
 
@@ -665,14 +667,14 @@ Returns full custom field definition including `applyToSales`, `applyToPurchase`
   "saleItemName": "Widget A",
   "salePrice": 50.00,
   "saleAccountResourceId": "uuid-operating-revenue",
-  "saleTaxProfileResourceId": "uuid-tax",
+  "saleTaxProfile": "uuid-tax",
   "purchaseItemName": "Widget A",
-  "purchasePrice": 30.00,
+  "purchaseItemPrice": 30.00,
   "purchaseAccountResourceId": "uuid-inventory-account",
-  "purchaseTaxProfileResourceId": "uuid-tax",
+  "purchaseTaxProfile": "uuid-tax",
   "costingMethod": "WAC",
   "cogsResourceId": "uuid-direct-costs",
-  "blockInsufficientDeductions": false
+  "blockInsufficientDeductions": true
 }
 
 // Response:
@@ -682,8 +684,9 @@ Returns full custom field definition including `applyToSales`, `applyToPurchase`
 **CRITICAL notes from live testing**:
 - Send `name`, not `internalName`. The endpoint declares no `name` property and marks `internalName` required, but the API populates `internalName` from the `name` you send (verified by readback 2026-09-02)
 - `unit` is REQUIRED (e.g., `"pcs"`, `"box"`, `"kg"`); omitting causes ITEM_UNIT_EMPTY_ERROR
-- `blockInsufficientDeductions` is REQUIRED and is NOT defaulted server-side; omitting it fails with "blockInsufficientDeductions is a required field"
-- `costingMethod` must be `"FIXED"` or `"WAC"` (NOT `"FIXED_COST"`)
+- `blockInsufficientDeductions` is REQUIRED; omitting it fails with "blockInsufficientDeductions is a required field". The app turns it on for a new item, and `create_inventory_item` / `clio inventory create` send `true` unless told otherwise
+- `costingMethod` must be `"FIXED"` or `"WAC"` (NOT `"FIXED_COST"`), and cannot be changed once saved
+- `"FIXED"` needs `purchaseItemPrice` of 0 or more (`INVALID_COST_PRICE` otherwise); on a WAC item `purchaseItemPrice` is the cost used until the first purchase sets the average
 - `cogsResourceId` is required, and MUST point to a Direct Costs account; wrong type causes INVALID_ACCOUNT_TYPE_DIRECT_COST
 - `purchaseAccountResourceId` MUST point to an Inventory-type CoA account (NOT Direct Costs); wrong type causes INVALID_ACCOUNT_TYPE_INVENTORY. An inventory purchase debits the asset; COGS is recognised on sale
 - Because `cogsResourceId` is always required, so are `purchaseAccountResourceId`, `saleAccountResourceId`, `appliesToSale` and `appliesToPurchase`; the API reports them as "required if [cogsResourceId] is present", but that condition always holds

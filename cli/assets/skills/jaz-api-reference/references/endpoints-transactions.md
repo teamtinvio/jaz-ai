@@ -36,14 +36,14 @@
 **GET response note**: When fetching invoices via GET, line items use `organizationAccountResourceId` (not `accountResourceId`). POST uses `accountResourceId`. Request-side aliases resolve `issueDate` → `valueDate`, `bankAccountResourceId` → `accountResourceId`, etc.
 
 **FX (foreign currency) invoices**: For invoices in a non-base currency, use the `currency` OBJECT form:
-- **`currency: { sourceCurrency: "MYR" }`**: platform auto-fetches rate from ECB (FRANKFURTER). Response shows `rateSource: "EXTERNAL"`, `providerName: "FRANKFURTER"`.
+- **`currency: { sourceCurrency: "MYR" }`**: platform auto-fetches rate from ECB (FRANKFURTER). Response shows `rateSource: "EXTERNAL"`, `providerName: "FRANKFURTER"`. No org or platform rate for that date: refused (422); send exchangeRate.
 - **`currency: { sourceCurrency: "MYR", exchangeRate: 3.15 }`**: custom rate. Response shows `rateSource: "INTERNAL_TRANSACTION"`, `providerName: "CUSTOM"`.
 - **`currencyCode: "MYR"` (string) is SILENTLY IGNORED**: the invoice is created in the org's base currency (e.g., SGD) with rate 1:1. No error returned. This is a major gotcha.
 - **`currency: "USD"` (string)** causes "Invalid request body" error (400).
 
 **Rate hierarchy** (when using `currency: { sourceCurrency }` without `exchangeRate`):
 1. Org-level rate (set via `/organization/currencies/:code/rates`), auto-filled if exists
-2. Platform rate (ECB via FRANKFURTER), auto-fetched if no org rate
+2. Platform rate (ECB via FRANKFURTER), auto-fetched if no org rate. No org or platform rate for that date: refused (422); send exchangeRate.
 3. Transaction-level rate (via `exchangeRate` in the `currency` object), overrides all
 
 **Invoice payments**: `POST /invoices/{invoiceResourceId}/payments` works reliably as a standalone endpoint.
@@ -52,7 +52,7 @@
 
 A full replace: a header field the body leaves out is reset, so send the stored header back with the change.
 
-- **`saleOrderResourceId`**: omitted keeps the linked sale order, an id links the invoice to that order (or moves it), and `""` removes the link. Never fill an unused order field with `""`.
+- **`saleOrderResourceId`**: omitted keeps the linked sale order, an id links the invoice to that order (or moves it), and `""` removes the link. Never fill an unused order field with `""`. An invoice linked to several orders (`saleOrderResourceIds` holds 2+ ids) refuses `""` or another id with `INVOICE_LINKED_TO_MANY_ORDERS`.
 - **`lineItems`**: leave it out to keep the stored lines, on a draft or a finalized document. Sent, it replaces every line, each with a new `resourceId`. A line `discount` takes `{rateType, rateValue}` as a read returns it; a bare number is a flat amount. Finalizing a draft (`saveAsDraft: false`) needs its lines. See jaz-api rule 167.
 
 ---
@@ -97,7 +97,7 @@ The `payments` array uses the same 6-field structure as standalone payments. pro
 
 ### PUT /api/v1/bills/{resourceId}
 
-As `PUT /api/v1/invoices/{resourceId}`, with `purchaseOrderResourceId` for the linked purchase order: omitted keeps it, an id links or moves it, `""` removes it.
+As `PUT /api/v1/invoices/{resourceId}`, with `purchaseOrderResourceId` for the linked purchase order: omitted keeps it, an id links or moves it, `""` removes it. A bill linked to several orders refuses `""` or another id with `BILL_LINKED_TO_MANY_ORDERS`.
 
 ### Withholding Tax on Line Items
 

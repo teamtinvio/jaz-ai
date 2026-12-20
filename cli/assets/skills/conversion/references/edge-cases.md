@@ -44,13 +44,13 @@ The `exchangeRate` field overrides Jaz's rate auto-fetch. This is essential beca
 
 ### FX Rate Fallback
 
-If no explicit rate is available for a currency, omit `exchangeRate` from the `currency` object. Jaz will auto-fetch ECB rates via the Frankfurter provider based on `valueDate`. This is acceptable for Full conversion (original rates per transaction), but for Quick conversion you should always provide an explicit FYE rate to ensure zero UGL.
+If no explicit rate is available for a currency, omit `exchangeRate` from the `currency` object. Jaz will auto-fetch ECB rates via the Frankfurter provider based on `valueDate`. No org or platform rate for that date: refused (422); send exchangeRate. Back-dated migrations hit this most. This is acceptable for Full conversion (original rates per transaction), but for Quick conversion you should always provide an explicit FYE rate to ensure zero UGL.
 
 FX rates must be positive; a zero or negative rate is always an error in the source data. Validate before using.
 
 ### Full Conversion: Original Transaction Rates
 
-Full conversion uses the **original exchange rate** from each transaction (the rate at the time the invoice/bill was created). If the source provides per-transaction rates, pass them via `exchangeRate`. If not, Jaz auto-fetches ECB rates via the Frankfurter provider based on `valueDate`.
+Full conversion uses the **original exchange rate** from each transaction (the rate at the time the invoice/bill was created). If the source provides per-transaction rates, pass them via `exchangeRate`. If not, Jaz auto-fetches ECB rates via the Frankfurter provider based on `valueDate`. No org or platform rate for that date: refused (422); send exchangeRate.
 
 ### Unrealized FX Gains/Losses: Quick vs. Full
 

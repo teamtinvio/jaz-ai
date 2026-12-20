@@ -590,7 +590,7 @@ Rules that hold on every route below:
 ```
 
 - **Required:** `docType`, `name` (max 255), `invitationEmail` (`subject` + `body`).
-- Defaults: `defaultExpiryDays` 30 (1-365), `declineReasonRequired` / `voidReasonRequired` true, `onExpiryAction` `AUTO_VOID` (`ALERT_THEN_VOID`, `MANUAL_ONLY`), `postCompletionAction` `DO_NOTHING`, cadence `MILESTONES_ONLY` (`EVERY_EVENT`, `COMPLETION_ONLY`, `NONE`).
+- Defaults: `defaultExpiryDays` 30 (1-365), `declineReasonRequired` / `voidReasonRequired` true, `onExpiryAction` `AUTO_VOID` (`ALERT_THEN_VOID`, `MANUAL_ONLY`; AUTO_VOID "Cancel e-sign" cancels the signature request, MANUAL_ONLY "Mark e-sign as expired" marks it expired, ALERT_THEN_VOID is accepted and acts as MANUAL_ONLY; no email is sent and the quote or request keeps its status), `postCompletionAction` `DO_NOTHING`, cadence `MILESTONES_ONLY` (`EVERY_EVENT`, `COMPLETION_ONLY`, `NONE`).
 - `postCompletionAction`: `AUTO_ACCEPT_AND_INVOICE` is for sale quotes only, `AUTO_ACCEPT_AND_BILL` for purchase requests only (422 otherwise).
 - `stopAfterDays: 0` reminds until expiry; `alertAfterDaysOfNoActivity: 0` turns the alert off.
 - `defaultAppendices` (`[{ fileId, fileName, fileType?, fileUrl }]`, up to 10, each once): the PDFs merged after the document, in order. Each is a file `POST /api/v1/signature-profiles/appendices` answered, passed as is, or one the profile holds, sent back as read; anything else is 422.

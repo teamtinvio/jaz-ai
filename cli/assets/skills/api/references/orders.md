@@ -16,14 +16,14 @@ Two MCP namespaces wrap these: **`sale_orders`** (Sale Quotes + Sale Orders) and
 | `SALE_QUOTE` | DRAFT (default) / CREATED (saveAsDraft:false) | **accept** (CREATED → ACCEPTED) | VOID | yes (default true) |
 | `SALE_ORDER` | CREATED | **confirm** → CONFIRMED | VOID | **no** (always CREATED) |
 | `PURCHASE_REQUEST` | DRAFT (default) / ACTIVE (saveAsDraft:false) | **accept** (ACTIVE → ACCEPTED) | VOID | yes (default true) |
-| `PURCHASE_ORDER` | DRAFT (default) / ACTIVE (saveAsDraft:false) | **confirm** → CONFIRMED | VOID | yes (default true) |
+| `PURCHASE_ORDER` | ACTIVE | **confirm** → CONFIRMED | VOID | **no** (always ACTIVE) |
 
 - **Quotes & Requests use `accept`. Orders use `confirm`.** Each is its own tool: `accept_sale_quote`, `confirm_sale_order`, `accept_purchase_request`, `confirm_purchase_order`.
 - **`accept` works on the ISSUED state, not DRAFT**: a Sale Quote must be CREATED, a Purchase Request must be ACTIVE. Accepting a DRAFT returns `422 Invalid status` (verified live). **Issue an existing DRAFT in place** with the update tool's flag: `update_sale_order` `isDraftToActiveSaleQuote: true` (→ CREATED), `update_purchase_order` `isDraftToActivePurchaseRequest: true` (→ ACTIVE). Send every stored line with its `resourceId` in the SAME update: a flag-only update is refused with `422 SALE_LINE_ITEMS_REQUIRED` (verified live 2026-09-23 on a sale quote). It keeps the document's number and line ids (verified live: DRAFT → CREATED, same reference, same line `resourceId`; a line without an account issued fine), so never create a second quote/request to issue one. (Update with `saveAsDraft:false` does NOT issue a DRAFT, verified live.) To create one already issued, pass `saveAsDraft:false` on create.
-- **Sale Orders have no draft state**: `saveAsDraft` is ignored; created directly as `CREATED`.
+- **Sale Orders and Purchase Orders have no draft state**: `saveAsDraft` is ignored; a sale order is created `CREATED`, a purchase order `ACTIVE`.
 - **PENDING orders.** Jaz Magic creates Sale Orders and Purchase Orders as `PENDING`. Take one live with `update_sale_order` `isPendingToActiveSaleOrder: true` / `update_purchase_order` `isPendingToActivePurchaseOrder: true`. Search accepts `status: PENDING`.
 - **Each activation flag belongs to one documentType** (`isDraftToActiveSaleQuote` → SALE_QUOTE, `isPendingToActiveSaleOrder` → SALE_ORDER, `isDraftToActivePurchaseRequest` → PURCHASE_REQUEST, `isPendingToActivePurchaseOrder` → PURCHASE_ORDER). The update tools refuse a flag sent for the other type.
-- Statuses verified live: SQ create → `DRAFT` (or `CREATED` with `saveAsDraft:false`); SQ accept (from CREATED) → `ACCEPTED`; SO create → `CREATED`; SO confirm → `CONFIRMED`; PR create → `DRAFT` (or `ACTIVE` with `saveAsDraft:false`); PR accept (from ACTIVE) → `ACCEPTED`; PO `saveAsDraft:false` → `ACTIVE`; PO confirm → `CONFIRMED`.
+- Statuses verified live: SQ create → `DRAFT` (or `CREATED` with `saveAsDraft:false`); SQ accept (from CREATED) → `ACCEPTED`; SO create → `CREATED`; SO confirm → `CONFIRMED`; PR create → `DRAFT` (or `ACTIVE` with `saveAsDraft:false`); PR accept (from ACTIVE) → `ACCEPTED`; PO create → `ACTIVE`; PO confirm → `CONFIRMED`.
 
 ## Linking (quote → order, request → PO)
 
@@ -44,13 +44,15 @@ Both directions are now first-class endpoints:
 
 - **`convert_sale_order_to_invoice`** (documentType `SALE_QUOTE` | `SALE_ORDER`) → creates a new Invoice from the source.
 - **`convert_purchase_order_to_bill`** (documentType `PURCHASE_REQUEST` | `PURCHASE_ORDER`) → creates a new Bill from the source.
+- **From a quote or request, an order is created between them**: the invoice (bill) links to that new order, never to the quote (request).
 
 Body: `valueDate` + `dueDate` required; `reference` is required unless you set `autoReference: true`, which takes the next number from your org's own numbering series; omitting both is an error. Optional `terms`, `notes` (sales → `invoiceNotes`), `internalNotes`, `tag`, `saveAsDraft` (defaults true → the new document lands as a DRAFT; pass false to post immediately).
 
-- **NON-IDEMPOTENT.** Each call creates ANOTHER invoice/bill. On a timeout or uncertain result, do NOT blind-retry; search for one already linked to this order (via the linkage fields below) first.
+- **NON-IDEMPOTENT.** Each call creates ANOTHER invoice/bill. On a timeout or uncertain result, do NOT blind-retry; search for one already linked to this order (via the linkage fields below) first. From a quote: `search_sale_orders` `saleQuoteId` (several: the newest, created at the call's time), then `search_invoices` `saleOrderId` on it; a request likewise with `purchaseRequestId` and `search_bills` `purchaseOrderId`.
 - **Source must not be VOID.** The convert tools pre-flight this and return a `repair` hint instead of a bare 422.
 - The reverse link is also exposed as create-time fields: `create_invoice` accepts `saleOrderResourceId` / `saleQuoteResourceId`; `create_bill` accepts `purchaseOrderResourceId` / `purchaseRequestResourceId`. Use these when you build the invoice/bill yourself instead of converting.
 - **The order link can change after create**, on draft and active documents. `update_invoice` takes `saleOrderResourceId` (link it, or move it to another order) or `unlinkSaleOrder: true` (remove the link); `update_bill` takes `purchaseOrderResourceId` or `unlinkPurchaseOrder: true`. Send one or the other, never both. The tools ignore a blank id, so an edit to anything else never removes the order. The REST field itself removes the link on `""` (`PUT /invoices/{resourceId}`, `PUT /bills/{resourceId}`), so a direct call must leave it out to keep the order. A link change sends no lines, so the document keeps its lines and amounts, draft or not (jaz-api rule 167).
+- **A document split across orders** (2+ ids in `saleOrderResourceIds` / `purchaseOrderResourceIds`) refuses an unlink or another order (`INVOICE_LINKED_TO_MANY_ORDERS` / `BILL_LINKED_TO_MANY_ORDERS`); the split is changed in the app.
 
 ## Fields (create)
 
@@ -58,7 +60,7 @@ Required: `valueDate`, and `reference` unless you set `autoReference: true` (tak
 
 - `currency: { sourceCurrency, exchangeRate?, rateDirection? }` (all four documents). Omit for the org's base currency; the currency must be enabled on the org. A linked order must name the same currency as its quote/request. Currency is fixed at create: the update body has no currency field. CLI: `--currency <code>` (+ `--exchange-rate`, `--rate-direction`), same as invoices.
 
-- Line items reuse the standard shape: `{ name, quantity, unitPrice, accountResourceId?, taxProfileResourceId?, … }`. `accountResourceId` is **required on each line when the document is not a draft** (i.e. always for Sale Orders; for quotes/requests/POs when `saveAsDraft:false`). The `create_*` tools pre-flight this.
+- Line items reuse the standard shape: `{ name, quantity, unitPrice, accountResourceId?, taxProfileResourceId?, … }`. `accountResourceId` is **required on each line of an issued quote or request** (`saveAsDraft:false`); on a Sale Order or Purchase Order it is optional. The `create_*` tools pre-flight this.
 - Notes field differs by side: **sales** use `invoiceNotes`, **purchases** use `purchaseNotes`. The `notes` tool param maps to the right one automatically.
 - Other optional fields: `dueDate`, `terms` (0/7/15/30/45/60), `tag`, `customFields`, `billTo`, `billFrom`, `capsuleResourceId`, `expectedTotal`.
 
@@ -86,8 +88,16 @@ To change a few fields on some lines without resending the document, use `quick_
 
 ## Delete vs Void
 
-- **DELETE is draft-only** (422 on anything non-draft). `delete_sale_order` / `delete_purchase_order` pre-flight the status and return a `repair` pointing at the void tool for a non-draft record.
-- **VOID** (`void_sale_order` / `void_purchase_order`) cancels any non-draft quote/request/order; optional `internalNotes` reason.
+- **DELETE** takes a VOID record, a DRAFT quote/request or a PENDING order; void a live one first. `delete_sale_order` / `delete_purchase_order` pre-flight the status and return a `repair` pointing at the void tool.
+- **VOID** (`void_sale_order` / `void_purchase_order`) cancels a live quote/request/order; optional `internalNotes` reason. Refused (`VOID_NOT_ALLOWED`) while a live invoice/bill (drafts too) is linked to the order, or a live order to the quote/request: unlink or void that first.
+
+## Over-fulfilment
+
+Linked documents may go past the parent's total unless the `allowOverFulfillment*` transaction default is `false` (all four default `true`; new documents only). Blocked: `*_FULLY_INVOICED` / `*_FULLY_BILLED` / `*_FULLY_ORDERED` / `*_EXPECTED_TOTAL_EXCEEDS_*`. A linked invoice or bill cannot drop below its linked amount (`*_TOTAL_BELOW_LINKED_ORDERS`).
+
+## Plan limit
+
+Creates past the plan's order cap: `ORDER_PLAN_LIMIT_REACHED` in errors.md. Do not retry.
 
 ## MCP tools
 
@@ -130,7 +140,7 @@ clio sale-orders get <quoteId> -t quote --json | jq .orderState
 clio sale-orders convert-to-invoice <orderId> -t order --date 2026-05-30 --due 2026-06-29 --json
 ```
 
-Purchase side is symmetric: `create -t request --finalize` (→ ACTIVE) → (optional) `accept` → `create -t order --request <id> --finalize` → `confirm` → `convert-to-bill <orderId> -t order --date … --due …`.
+Purchase side is symmetric: `create -t request --finalize` (→ ACTIVE) → (optional) `accept` → `create -t order --request <id>` (always ACTIVE) → `confirm` → `convert-to-bill <orderId> -t order --date … --due …`.
 
 ## Search
 

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.27.3",
+  "version": "9.28.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -213,7 +213,7 @@
     },
     {
       "name": "create_sale_order",
-      "description": "Create a Sale Quote or Sale Order (pick via documentType). lineItem text field = `name`. Dates YYYY-MM-DD. `reference` unique per org; set autoReference:true for the org's next number.\n\nSALE_QUOTE: DRAFT by default. Lifecycle DRAFT → (issue) → CREATED → (accept_sale_quote) → ACCEPTED. A DRAFT quote can't be linked or accepted: issue it via update_sale_order isDraftToActiveSaleQuote:true, never a second quote.\nSALE_ORDER: created directly as CREATED (no draft state). Link to a quote via saleQuoteResourceId: the quote MUST be CREATED or ACCEPTED (not DRAFT/VOID). Lifecycle CREATED → CONFIRMED (confirm_sale_order). Jaz Magic orders start PENDING (activate via update_sale_order).\n\nA linked order must use its quote's currency. accountResourceId is required on each lineItem when the document is not a draft. Invoice it with convert_sale_order_to_invoice. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a Sale Quote or Sale Order (pick via documentType). lineItem text field = `name`. Dates YYYY-MM-DD. `reference` unique per org; set autoReference:true for the org's next number.\n\nSALE_QUOTE: DRAFT by default. Lifecycle DRAFT → (issue) → CREATED → (accept_sale_quote) → ACCEPTED. A DRAFT quote can't be linked or accepted: issue it via update_sale_order isDraftToActiveSaleQuote:true, never a second quote.\nSALE_ORDER: created directly as CREATED (no draft state). Link to a quote via saleQuoteResourceId: the quote MUST be CREATED or ACCEPTED (not DRAFT/VOID). Lifecycle CREATED → CONFIRMED (confirm_sale_order). Jaz Magic orders start PENDING (activate via update_sale_order).\n\nA linked order must use its quote's currency. accountResourceId is required on each lineItem of an issued quote (an order's lines need none). Invoice it with convert_sale_order_to_invoice. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "get_sale_order",
@@ -241,15 +241,15 @@
     },
     {
       "name": "void_sale_order",
-      "description": "Void (cancel) a Sale Quote or Sale Order that is not a draft. For a draft use delete_sale_order. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Void (cancel) a live Sale Quote or Sale Order (a DRAFT Sale Quote: delete_sale_order instead). Refused while a live document is linked to it: unlink or void that first. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_sale_order",
-      "description": "Delete a DRAFT Sale Quote or Sale Order. Anything issued: void_sale_order. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete a voided sale quote or sale order, a DRAFT sale quote or a PENDING (For Review) sale order. A live one: void_sale_order first. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "create_purchase_order",
-      "description": "Create a Purchase Request or Purchase Order (pick via documentType). lineItem text field = `name`. Dates YYYY-MM-DD. `reference` unique per org; set autoReference:true for the org's next number.\n\nPURCHASE_REQUEST: DRAFT by default. Lifecycle DRAFT → (issue) → ACTIVE → (accept_purchase_request) → ACCEPTED. A DRAFT request can't be linked or accepted: issue it via update_purchase_order isDraftToActivePurchaseRequest:true, never a second request.\nPURCHASE_ORDER: DRAFT by default (saveAsDraft:false → ACTIVE). Link a request via purchaseRequestResourceId: it MUST be ACTIVE or ACCEPTED. Lifecycle DRAFT → ACTIVE → CONFIRMED (confirm_purchase_order). Jaz Magic orders start PENDING (activate via update_purchase_order).\n\nA linked order must use its request's currency. accountResourceId is required on each lineItem when not a draft. Bill it with convert_purchase_order_to_bill. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a Purchase Request or Purchase Order (pick via documentType). lineItem text field = `name`. Dates YYYY-MM-DD. `reference` unique per org; set autoReference:true for the org's next number.\n\nPURCHASE_REQUEST: DRAFT by default. Lifecycle DRAFT → (issue) → ACTIVE → (accept_purchase_request) → ACCEPTED. A DRAFT request can't be linked or accepted: issue it via update_purchase_order isDraftToActivePurchaseRequest:true, never a second request.\nPURCHASE_ORDER: A purchase order has no draft: it is always created ACTIVE. Link a request via purchaseRequestResourceId: it MUST be ACTIVE or ACCEPTED. Lifecycle ACTIVE → CONFIRMED (confirm_purchase_order). Jaz Magic orders start PENDING (activate via update_purchase_order).\n\nA linked order must use its request's currency. accountResourceId is required on each lineItem of an issued request (an order's lines need none). Bill it with convert_purchase_order_to_bill. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "get_purchase_order",
@@ -277,19 +277,19 @@
     },
     {
       "name": "void_purchase_order",
-      "description": "Void (cancel) a Purchase Request or Purchase Order that is not a draft. For a draft use delete_purchase_order. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Void (cancel) a live Purchase Request or Purchase Order (a DRAFT Purchase Request: delete_purchase_order instead). Refused while a live document is linked to it: unlink or void that first. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_purchase_order",
-      "description": "Delete a DRAFT Purchase Request or Purchase Order. Anything issued: void_purchase_order. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Delete a voided purchase request or purchase order, a DRAFT purchase request or a PENDING (For Review) purchase order. A live one: void_purchase_order first. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "convert_sale_order_to_invoice",
-      "description": "Convert a Sale Quote or Sale Order (pick via documentType) into an Invoice. Creates a NEW invoice; NON-IDEMPOTENT: each call makes another invoice. On a timeout or uncertain result, do NOT blind-retry: first look for the invoice it may have made (an order's: search_invoices saleOrderId; a quote's: same customer, amount and date). `reference` is required by the API; set autoReference:true for the org's next number. `saveAsDraft` defaults true (lands as a DRAFT). The source must not be VOID. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Convert a Sale Quote or Sale Order (pick via documentType) into an Invoice. Creates a NEW invoice; NON-IDEMPOTENT: each call makes another invoice. On a timeout or uncertain result, do NOT blind-retry: first look for the invoice it may have made (search_invoices saleOrderId; from a quote, first the order it made: search_sale_orders saleQuoteId, the one created at the call's time, newest). `reference` is required by the API; set autoReference:true for the org's next number. `saveAsDraft` defaults true (lands as a DRAFT). The source must not be VOID. Rate: the source's hand-set rate, else the rate for the new date, else the source's stored rate (a no-rate 1:1 placeholder counts as none), else refused (422): change valueDate or set an organization rate. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "convert_purchase_order_to_bill",
-      "description": "Convert a Purchase Request or Purchase Order (pick via documentType) into a Bill. Creates a NEW bill; NON-IDEMPOTENT: each call makes another bill. On a timeout or uncertain result, do NOT blind-retry: first look for the bill it may have made (an order's: search_bills purchaseOrderId; a request's: same supplier, amount and date). `reference` is required by the API; set autoReference:true for the org's next number. `saveAsDraft` defaults true (lands as a DRAFT). The source must not be VOID. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Convert a Purchase Request or Purchase Order (pick via documentType) into a Bill. Creates a NEW bill; NON-IDEMPOTENT: each call makes another bill. On a timeout or uncertain result, do NOT blind-retry: first look for the bill it may have made (search_bills purchaseOrderId; from a request, first the order it made: search_purchase_orders purchaseRequestId, the one created at the call's time, newest). `reference` is required by the API; set autoReference:true for the org's next number. `saveAsDraft` defaults true (lands as a DRAFT). The source must not be VOID. Rate: the source's hand-set rate, else the rate for the new date, else the source's stored rate (a no-rate 1:1 placeholder counts as none), else refused (422): change valueDate or set an organization rate. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_sale_order_line_items",
@@ -745,7 +745,7 @@
     },
     {
       "name": "update_transaction_defaults",
-      "description": "Change some of a family's defaults: left out or null keeps a value; \"\" clears notes, an id or paymentMethod, never currency. Send ALL of a family's changes in ONE call: back-to-back updates can undo each other. Existing documents keep their numbers; new ones use the change (see get_next_reference). A field outside the family is refused. Returns the defaults as written. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Change some of a family's defaults: left out or null keeps a value; \"\" clears notes, an id or paymentMethod, never currency. Send ALL of a family's changes in ONE call: back-to-back updates can undo each other. Existing documents keep their numbers; new ones use the change (see get_next_reference). A field outside the family is refused. Returns the defaults as written. allowOverFulfillment*: default true (going over allowed). If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "upload_data_transfer_file",
@@ -1985,7 +1985,7 @@
     },
     {
       "name": "create_inventory_item",
-      "description": "Create a new inventory-tracked item. Requires itemCode, name, unit, costingMethod (FIXED or WAC) and three account links. Use --input for full JSON body. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a new inventory-tracked item. Requires itemCode, name, unit, costingMethod (FIXED or WAC) and three account links; FIXED also needs purchasePrice. Costing method is permanent. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_contact",

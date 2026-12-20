@@ -89,7 +89,7 @@ Four entities sharing one shape. Replace `{entity}` with `sale-quotes`, `sale-or
 | POST | `/{entity}` | Create. Optional `currency { sourceCurrency, exchangeRate? }`. Sale Order links via `saleQuoteResourceId`; Purchase Order via `purchaseRequestResourceId` (parent must be issued, not a DRAFT/VOID, and in the same currency). |
 | POST | `/{entity}/search` | Advanced search with filters |
 | PUT | `/{entity}/:resourceId` | Update. `lineItems` edits by line `resourceId` (`deleted: true` removes; a line without one is ADDED): send every stored line once any names a resourceId. `isDraftToActiveSaleQuote` / `isDraftToActivePurchaseRequest` issue a DRAFT; `isPendingToActiveSaleOrder` / `isPendingToActivePurchaseOrder` take a PENDING order live. |
-| DELETE | `/{entity}/:resourceId` | Delete (DRAFT only; else use void) |
+| DELETE | `/{entity}/:resourceId` | Delete a VOID record, a DRAFT quote/request or a PENDING order; void a live one first |
 | POST | `/{entity}/:resourceId/void` | Void (cancel) |
 | POST | `/sale-quotes\|purchase-requests/:resourceId/accept` | Accept (→ ACCEPTED) |
 | POST | `/sale-orders\|purchase-orders/:resourceId/confirm` | Confirm (→ CONFIRMED) |
@@ -803,7 +803,7 @@ These features exist in the Jaz platform and may affect API responses or cause u
 
 ### Inventory
 - Items can be PRODUCT (inventory-tracked) or SERVICE (non-tracked)
-- Inventory items have costing methods: Fixed Cost or Weighted Average Cost (set at creation, cannot change)
+- Inventory items have costing methods: Fixed Cost or Weighted Average Cost (set at creation, cannot change; an items bulk-upsert row that tries fails with `CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM`)
 - Stock can block insufficient deductions (orange quantity field indicator)
 - Inventory adjustments have no API write path: `POST /api/v1/inventory/adjustments` and its sibling spellings return 404 (rule 47)
 
