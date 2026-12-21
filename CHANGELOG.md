@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.29.1] - 2026-12-22
+
+### Changed
+- Delete tools on the mcp.jaz.ai/connector/mcp address describe only what they do.
+- Tools on the mcp.jaz.ai/connector/mcp address have shorter descriptions, so the whole list loads faster.
+
 ## [9.29.0] - 2026-12-21
 
 ### Added
