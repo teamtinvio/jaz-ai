@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.28.2] - 2026-12-21
+
+### Fixed
+- Locking or unlocking an account is no longer reported as failed when it worked but the change took a moment to show.
+
 ## [9.28.1] - 2026-12-21
 
 ### Added
