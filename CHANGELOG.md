@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.29.2] - 2026-12-22
+
+### Changed
+- Tools on the mcp.jaz.ai/connector/mcp address name the Jaz API they call.
+
 ## [9.29.1] - 2026-12-22
 
 ### Changed
