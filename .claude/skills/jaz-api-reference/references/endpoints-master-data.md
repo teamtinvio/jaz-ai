@@ -126,6 +126,8 @@ A field that does not apply to the family, or was never saved, is absent. No `nu
 
 A row with `resourceId` updates that account; a row without one creates an account. Names are unique per organization, and a name match does NOT update: a create whose name is already taken fails with `ORGANIZATION_CHART_OF_ACCOUNT_DUPLICATED`. The call is synchronous and partial: each failed row is in `failedRows[]` (`rowIndex`, `columnName`, `columnValue`, `errorCode`, `errorMessage`), the other rows still commit, and `resourceIds` holds one ID per row that succeeded. Read `failedRows` before treating the import as done (jaz-api rule 141).
 
+**Lock dates** (staging, 2026-12-21): a row's `lockDate` (`YYYY-MM-DD`) sets the account's lock and `null` removes it. A row naming an existing account WITHOUT `lockDate` removes its lock too, and `""` is refused (422), so an edit of a locked account must send its current lock (`bulk_upsert_chart_of_accounts` and `clio accounts bulk-upsert` do). Those take `clearLockDate: true` to remove a lock and ignore a null or blank `lockDate`, which an agent may fill in for a field it does not use. `PUT /api/v1/chart-of-accounts/:id` differs: omitting `lockDate` keeps the lock, `null` removes it. Reads return the lock as `accountLockDate`, an ISO timestamp, absent when there is none; the PUT response leaves it out, so read the account back to confirm a change.
+
 **CRITICAL: CoA code mapping (match by NAME, not code)**:
 - Pre-existing accounts may have different codes than your templates
 - Example: "Cost of Goods Sold" = code 310 in the API, but code 5000 in template

@@ -551,25 +551,25 @@ Aliases: `bttype:` = `type:`, `documenttype:` = `doctype:`, `workflowstatus:` = 
 `id` `btid` `type` `name` `date` `currency` `ref`
 
 ### Sale Orders
-`id` `ref` `date` `due` `approved` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status` `customfields`
+`id` `ref` `date` `due` `approved` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status`
 
 ### Sale Order Line Items
 `id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdat`
 
 ### Sale Quotes
-`id` `ref` `date` `due` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status` `customfields` `signing` `changesrequested`
+`id` `ref` `date` `due` `currency` `amount` `customer` `regid` `taxid` `tag` `created` `status` `signing` `changesrequested`
 
 ### Sale Quote Line Items
 `id` `name` `currency` `amount` `customer` `status` `ref` `date` `createdat`
 
 ### Purchase Orders
-`id` `ref` `date` `due` `approved` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status` `customfields`
+`id` `ref` `date` `due` `approved` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status`
 
 ### Purchase Order Line Items
 `id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdat`
 
 ### Purchase Requests
-`id` `ref` `date` `due` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status` `customfields` `signing` `changesrequested`
+`id` `ref` `date` `due` `currency` `amount` `supplier` `regid` `taxid` `tag` `created` `status` `signing` `changesrequested`
 
 ### Purchase Request Line Items
 `id` `name` `currency` `amount` `supplier` `status` `ref` `date` `createdat`
@@ -578,13 +578,13 @@ Aliases: `bttype:` = `type:`, `documenttype:` = `doctype:`, `workflowstatus:` = 
 `id` `name` `email` `phone` `currency` `employmenttype` `beneficiary` `paymentmethod` `manager` `claimprofile` `created` `updated`
 
 ### Employees / Claims
-`id` `ref` `currency` `date` `created` `amount` `employee` `vendor` `customfields` `hasattachment` `createdby` `changesrequested` `tags`
+`id` `ref` `currency` `date` `created` `amount` `employee` `vendor` `hasattachment` `createdby` `changesrequested` `tags`
 
 ### Employees / Payouts
 `employee` `ref` `type` `valuedate`
 
 ### Employees / Payruns
-`name` `ref` `type` `frequency` `currency` `employees` `netpay` `created` `paymentdate` `periodstart` `periodend` `customfields` `status`
+`name` `ref` `type` `frequency` `currency` `employees` `netpay` `created` `paymentdate` `periodstart` `periodend` `status`
 
 ---
 

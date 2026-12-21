@@ -151,6 +151,7 @@ Every `<id>` is a payment record ID (from an invoice or bill paymentRecords, or 
 | `get <id>` | `--json` |
 | `create` | `--name`, `--code`, `--type`, `--currency`, `--status`, `--input` |
 | `delete <id>` | |
+| `bulk-upsert` | `--input <file>` (`{ "accounts": [...] }`, max 500), `--allow-earlier-lock-dates`, `--json`: per-row `lockDate` sets the lock, `"clearLockDate": true` removes it, a row with neither keeps it; exit 1 when a lock is not applied or not read back. Sync |
 | `deposit-accounts` | `--type CUSTOMER\|SUPPLIER` (required), `--limit`, `--offset`, `--all` |
 | `flag-deposit-accounts` | `--account <id...>`, `--type CUSTOMER\|SUPPLIER`, `--restrict-overdraft true\|false` (required to flag), `--unflag`, `--input`: changes org setup |
 

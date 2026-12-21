@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.28.0",
+  "version": "9.28.1",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -101,11 +101,11 @@
     },
     {
       "name": "update_account",
-      "description": "Update a chart of accounts entry: rename, re-code, set its period lock date, or remove an existing lock date. Setting lockDate (YYYY-MM-DD) is how an individual ledger account is locked for a period: it blocks recording or editing any transaction on that account dated on or before the lock date. Pass clearLockDate to remove (unlock) an existing lock. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a chart of accounts entry: rename, re-code, or set or remove (clearLockDate) its period lock date. lockDate (YYYY-MM-DD) locks the account: no transaction on it dated on or before it can be recorded or edited. Locking or unlocking over 3 accounts: one bulk_upsert_chart_of_accounts call. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_upsert_chart_of_accounts",
-      "description": "Bulk create/update CoA entries (max 500). SYNC: returns { resourceIds, failedRows: [{rowIndex, columnName, columnValue, errorCode, errorMessage}], failedCount }; no jobId polling. PARTIAL_SUCCESS: failed rows surface in failedRows[]; others still succeed.\n\nresourceId per row → update; omit → create. Note: dedup is by NAME (not code); duplicate name surfaces ORGANIZATION_CHART_OF_ACCOUNT_DUPLICATED per row. Accepts all 23 accountType values (see create_account); common variants normalized via normalizeAccountType.\n\nUse for CoA imports / IFRS 18 migration / template seeding. For one-off creates with dedup, use create_account. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Bulk create/update CoA entries (max 500). SYNC, no jobId: returns { resourceIds, failedRows, failedCount }. PARTIAL_SUCCESS: failed rows are in failedRows[], the rest commit.\n\nresourceId per row → update; omit → create; dedup is by NAME (not code): a taken name fails its row with ORGANIZATION_CHART_OF_ACCOUNT_DUPLICATED.\n\nlockDate per row: YYYY-MM-DD sets, clearLockDate: true unlocks, neither keeps. A lock moved earlier reopens a period: held until the user confirms, then retry with allowEarlierLockDates: true. lockDates.notApplied: locks not applied.\n\nFor CoA imports, migrations, seeding, and locking or unlocking many accounts. One-off create with dedup: create_account. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "list_contacts",

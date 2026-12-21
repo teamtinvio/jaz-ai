@@ -1,5 +1,16 @@
 # Changelog
 
+## [9.28.1] - 2026-12-21
+
+### Added
+- Set or remove period lock dates on many accounts in one bulk chart of accounts call (up to 500).
+
+### Fixed
+- Removing an account's lock date now removes it; before, the lock stayed while the update reported success.
+- A bulk chart of accounts edit keeps each account's lock date unless the row changes it.
+- Moving a lock date earlier waits for your confirmation, since it reopens a locked period.
+- A lock date the platform did not apply is reported, never shown as done.
+
 ## [9.28.0] - 2026-12-21
 
 ### Added

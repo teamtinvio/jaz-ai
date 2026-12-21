@@ -161,14 +161,13 @@ POST /api/v1/journals
 ### Phase 4: Lock & Verify
 
 #### 4.1 Lock Date
-Set the lock date on **each account individually** to the FYE date:
+Set the lock date on **each account** to the FYE date, in one bulk call (up to 500 rows):
 
 ```
-PUT /api/v1/chart-of-accounts/<accountResourceId>
-{ "lockDate": "<FYE date>" }
+bulk_upsert_chart_of_accounts({ accounts: [{ resourceId: "<accountResourceId>", lockDate: "<FYE date>" }, ...] })
 ```
 
-This is NOT a single org-level call; it requires N API calls (one per account). The lock date prevents accidental edits to the converted data on or before the FYE date.
+There is no org-level lock: every account carries its own. Read `lockDates.notApplied` in the result for any account the platform did not lock. The lock date prevents accidental edits to the converted data on or before the FYE date.
 
 #### 4.2 Verify
 Pull the Trial Balance from Jaz at the FYE date. Compare against the source TB.
