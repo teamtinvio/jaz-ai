@@ -1,5 +1,10 @@
 # Changelog
 
+## [9.29.0] - 2026-12-21
+
+### Added
+- New connector address, mcp.jaz.ai/connector/mcp: each area has its own read, write and delete tools.
+
 ## [9.28.2] - 2026-12-21
 
 ### Fixed
