@@ -3,14 +3,14 @@ name: jaz-jobs
 description: >-
   Use this skill for recurring accounting workflows: month/quarter/year-end
   close, bank reconciliation, GST/VAT filing, payment runs, credit control,
-  supplier recon, audit prep, and fixed asset review. 11 job playbooks that
+  supplier recon, audit prep, and fixed asset review. Job playbooks that
   sequence real platform tools into complete business processes. Also use when
   the user mentions closing the books, period-end, tax filing, or any
   operational accounting task.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
 metadata:
-  version: "11.0.1"
+  version: "11.0.2"
 ---
 
 # Jobs Skill

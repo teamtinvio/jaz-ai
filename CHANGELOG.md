@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.0.2] - 2026-12-22
+
+### Removed
+- Claude directory plugin leaves out Jaz Kit and document collection; both stay in the terminal plugin.
+
 ## [11.0.1] - 2026-12-22
 
 ### Fixed

@@ -3,14 +3,14 @@ name: jaz-jobs
 description: >-
   Use this skill for recurring accounting workflows: month/quarter/year-end
   close, bank reconciliation, GST/VAT filing, payment runs, credit control,
-  supplier recon, audit prep, and fixed asset review. 11 job playbooks that
+  supplier recon, audit prep, and fixed asset review. Job playbooks that
   sequence real platform tools into complete business processes. Also use when
   the user mentions closing the books, period-end, tax filing, or any
   operational accounting task.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
 metadata:
-  version: "11.0.1"
+  version: "11.0.2"
 ---
 
 # Jobs Skill
@@ -43,7 +43,6 @@ FX revaluation is a check only: Jaz revalues foreign-currency balances itself, s
 
 - Closing the books for a month, quarter, or year
 - Catching up on bank reconciliation (with automated pre-matching)
-- Collecting and uploading client documents (invoices, bills, bank statements)
 - Preparing GST/VAT returns for filing
 - Running a payment batch to clear outstanding bills
 - Chasing overdue invoices (credit control)
@@ -68,7 +67,6 @@ Period-close jobs build on each other. Quarter = month + extras. Year = quarter 
 | Job | Reference | Description |
 |-----|-----------|-------------|
 | **Bank Recon** | `references/bank-recon.md` | Clear unreconciled items: match, categorize, resolve. **Match to EXISTING open bills/invoices/payments (`reconcile_with_payments`) is the primary path; create-new only when nothing matches.** Drive end-to-end via the `view_auto_reconciliation` decision gate: per-entry, so fetch ids with `search_bank_records` first (auto-commit `autoCommitEligible` suggestions, checkpoint the rest; see `references/bank-recon.md` Step 4a). Cascade matcher: `references/bank-match.md` (no operation; you apply it). |
-| **Document Collection** | `references/document-collection.md` | Scan and classify client documents from local directories and cloud links (Dropbox, Drive, OneDrive). Outputs file paths for upload via Jaz Magic. Ingest: `classify_documents`, then `extract_documents`. |
 | **GST/VAT Filing** | `references/gst-vat-filing.md` | Tax ledger review, discrepancy check, filing summary. |
 | **Payment Run** | `references/payment-run.md` | Select outstanding bills by due date, process payments. Outstanding bills: `search_bills` (`status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo`). |
 | **Credit Control** | `references/credit-control.md` | AR aging review, overdue chase list, bad debt assessment. Run on-demand when AR aging deteriorates. |
@@ -95,7 +93,6 @@ For payload shapes, read the operation's own parameters: `describe_capabilities`
 |------|-----------|-------|
 | Bank recon pre-match | none | Start with `view_auto_reconciliation`; for the rest, apply the cascade in `references/bank-match.md` (tolerance 0.01, date window 14 days) to `search_bank_records` + `search_cashflow_transactions` rows. |
 | Payment run outstanding bills | `search_bills` | `status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo: <cutoff>`, `contactId` (resolve the supplier with `search_contacts` first; `contactName` is a contains match), `currencyCode`, `view: "full"`; group by supplier yourself. |
-| Document collection ingest | `classify_documents`, then `extract_documents` | `source`: a cloud share link or .zip link (or a .zip attached); then `collectionId`, plus `bankAccountId` for bank statements. |
 
 ## Relationship to Other Skills
 
@@ -112,7 +109,6 @@ For payload shapes, read the operation's own parameters: `describe_capabilities`
 - **[references/year-end-close.md](./references/year-end-close.md)**: Year-end close: quarterly + annual extras
 - **[references/bank-recon.md](./references/bank-recon.md)**: Bank reconciliation catch-up
 - **[references/bank-match.md](./references/bank-match.md)**: Bank reconciliation matcher: 5-phase cascade algorithm (1:1, N:1, 1:N, N:M matches)
-- **[references/document-collection.md](./references/document-collection.md)**: Document collection: scan, classify, upload; local + cloud (Dropbox, Drive, OneDrive)
 - **[references/gst-vat-filing.md](./references/gst-vat-filing.md)**: GST/VAT filing preparation
 - **[references/payment-run.md](./references/payment-run.md)**: Payment run (bulk bill payments)
 - **[references/credit-control.md](./references/credit-control.md)**: Credit control / AR chase

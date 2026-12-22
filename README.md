@@ -15,7 +15,7 @@
   <a href="https://github.com/teamtinvio/jaz-ai/stargazers"><img src="https://img.shields.io/github/stars/teamtinvio/jaz-ai?style=flat-square&logo=github" alt="GitHub stars"></a>
 </p>
 
-[Jaz](https://jaz.ai) is built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write from any agent: Claude, ChatGPT, Gemini, Codex, Copilot, Cursor. Tools load only when needed, so your agents stay lean and fast.
+[Jaz](https://jaz.ai) is built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write from Claude, Gemini, Codex, Copilot and Cursor. In ChatGPT, Jaz covers the areas its listing names. Tools load only when needed, so your agents stay lean and fast.
 
 > Also fully compatible with [Juan Accounting](https://juan.ac) (same API surface).
 
@@ -63,7 +63,7 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.0.1", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.0.2", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -76,13 +76,13 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.0.1", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.0.2", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@11.0.1` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
+Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@11.0.2` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
 
 ### Remote connector · no install
 
@@ -250,7 +250,7 @@ Built so any model sees the right tool fast and calls it once.
 | What | How |
 |------|-----|
 | **MCP delivery: local, plugin, `.mcpb`** | 3 meta-tools (~360 tokens) instead of schemas for all 571 operations (~78KB). The agent searches into the catalog only when needed. |
-| **MCP delivery: hosted connector** | 65 namespace tools (~28.6k tokens) with every operation documented inline. No discovery round-trip; fits ChatGPT's ~5k-per-tool cap. |
+| **MCP delivery: hosted connector** | 65 namespace tools (~28.6k tokens) with every operation documented inline. No discovery round-trip. ChatGPT gets one tool per operation for the areas its listing names. |
 | **Discovery ranker** | In-memory, no network round-trip. Scans tool name + description + searchHint + namespace. |
 | **Disambiguation** | Every tricky pair (`download_export` vs `export_records`, `view_auto_reconciliation` vs `quick_reconcile`, `validate_drafts` vs per-entity validators) has explicit "USE THIS, not X" preambles. Cuts the 1-3 wrong-tool retries. |
 | **Median tool call** | Subsecond for read tools; bounded by the Jaz API + network. |
@@ -462,7 +462,7 @@ For Cursor / VS Code / Windsurf, validate the JSON and pin the organization. Sig
 ```json
 {
   "command": "npx",
-  "args": ["-y", "jaz-clio@11.0.1", "mcp", "--org", "oauth:<resourceId>"]
+  "args": ["-y", "jaz-clio@11.0.2", "mcp", "--org", "oauth:<resourceId>"]
 }
 ```
 

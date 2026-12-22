@@ -166,7 +166,7 @@ Period-close jobs layer on each other; the ad-hoc jobs slot into the period clos
 
 | Job | Builds on / invokes |
 |-----|---------------------|
-| `month-end-close` | foundation: bank-recon (step 3), document-collection (capture late bills), per-schedule finalize (accruals, prepaid, deferred, depreciation, loan) |
+| `month-end-close` | foundation: bank-recon (step 3), late-bill capture (`create_transaction_from_document`), per-schedule finalize (accruals, prepaid, deferred, depreciation, loan) |
 | `quarter-end-close` | month-end-close ×3 + GST/VAT filing, ECL review, bonus true-up, intercompany recon, provision unwinding |
 | `year-end-close` | quarter-end-close ×4 + FA reconciliation, true-ups, dividends, retained-earnings rollover; hands off to audit-prep |
 | `audit-prep` | runs after year-end-close; consumes fa-review, supplier-recon (majors), bank-recon outputs; its pack goes to the tax agent |
