@@ -12,7 +12,7 @@ Agent skills for the [Jaz](https://jaz.ai) accounting platform. Works with [Clau
 | **jaz-api-reference** | Request/response examples for every core endpoint, the endpoint catalog, search filters, syntax and enums. Load with jaz-api. |
 | **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
 | **jaz-conversion** | Xero, QuickBooks, Sage, MYOB, Excel migration: CoA mapping, FX, clearing accounts, trial balance verification |
-| **jaz-jobs** | 12 job playbooks (month / quarter / year-end, bank-recon, document-collection, GST/VAT, payment-run, credit-control, supplier-recon, audit-prep, FA-review, statutory-filing) + Singapore Form C-S |
+| **jaz-jobs** | 11 job playbooks (month / quarter / year-end, bank-recon, document-collection, GST/VAT, payment-run, credit-control, supplier-recon, audit-prep, FA-review) |
 | **jaz-pseudo-sql** | Read-only pseudo-SQL over the curated reporting schema for ad-hoc questions |
 | **jaz-kit** | Multi-organization operator workspace: per-org context, resumable closes, review queue |
 

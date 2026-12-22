@@ -1,6 +1,6 @@
 {
   "name": "jaz-clio",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "description": "Fastest ledger for agents. Jaz accounting CLI and MCP server: invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close.",
   "type": "module",
   "bin": {

@@ -192,4 +192,3 @@ Save the filing summary for the quarter. The user files via the appropriate port
 
 - `quarter-end-close.md` Q1: this job is the canonical Q1 detail of quarter-end close.
 - `audit-prep.md` step 9: annual reconciliation (sum of 4 quarterly filings = annual VAT ledger).
-- SG Form C-S statutory filing (see the SG Form C-S section in `SKILL.md`): separate filing flow (corporate income tax), not GST.

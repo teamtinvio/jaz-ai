@@ -12,7 +12,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, use the report operations; `describe_capabilities` (`capabilities_read` on the connector) lists each one's parameters.
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
 # Jaz Pseudo-SQL Skill
@@ -27,7 +27,7 @@ You are running ad-hoc data queries against the **curated reporting schema** in 
 
 ## Source of truth for the schema
 
-**Call `get_pseudo_sql_schema` first for the live curated catalog** (~70 tables, 91 join edges, 47 functions). Pass `table` to scope it to one table and its joins; the whole catalog is ~18k tokens, one table is ~1k.
+**Call `get_pseudo_sql_schema` first for the live curated catalog** (~70 tables, 91 join edges, 47 functions). Set `table` to scope it to one table and its joins; the whole catalog is ~18k tokens, one table is ~1k.
 
 The syntax guide is a SEPARATE call, `get_pseudo_sql_syntax`, returning the syntax rules, worked examples and functions in `agentSkillsDoc.content`; the per-table columns and joins are `get_pseudo_sql_schema` with `table`. It is static (identical for every organization), so fetch it once, cache on `version`, and skip it entirely if you already have this skill loaded. The two were one response until 2026-09-03; combined they cost ~35k tokens on a call documented as "before any query", of which 42% was the unchanging guide.
 
@@ -51,7 +51,7 @@ Don't write a pseudo-SQL query from memory. The catalog grows; column names chan
 - **`get_pseudo_sql_syntax`**: the syntax rules, worked examples and functions in `agentSkillsDoc.content`. Static across organizations; fetch once, cache on `version`, or skip it if this skill is already in context.
 - **`preview_pseudo_sql`**: sync, ≤100 rows. Use for any agent-loop question where you need to look at the data quickly.
 - **`export_pseudo_sql` + `get_pseudo_sql_export`**: async kickoff + polling. Use when you want explicit job control (manual retry, parallel jobs, polling at your own cadence) or when the result set is too big for preview's 100-row cap.
-- **`run_pseudo_sql_and_download`**, one-shot composite: kickoff + poll + fetch CSV. Use for "give me the file" flows. Default returns the CSV buffer; pass `downloadToFile=true` to write to `~/Downloads/`.
+- **`run_pseudo_sql_and_download`**, one-shot composite: kickoff + poll + fetch CSV. Use for "give me the file" flows. Default returns the CSV buffer; set `downloadToFile=true` to write to `~/Downloads/`.
 
 ## DSL rules (load-bearing)
 

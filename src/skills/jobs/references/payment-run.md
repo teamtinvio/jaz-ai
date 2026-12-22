@@ -17,7 +17,7 @@
 
 ### Outstanding bills by supplier
 - No single operation returns outstanding bills grouped by supplier. Run `search_bills` (`status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo: <cutoff>`, `currencyCode: "SGD"`, `view: "full"`), derive each bill's outstanding as in step 2, and group the rows by `contactResourceId` yourself (step 2 + step 4 grouping).
-- For one supplier, do not filter by `contactName`: it is a contains match, so "Acme" also returns "Acme Holdings". Resolve the supplier first with `search_contacts` (`name`), then pass its `resourceId` as `contactId` to `search_bills`.
+- For one supplier, do not filter by `contactName`: it is a contains match, so "Acme" also returns "Acme Holdings". Resolve the supplier first with `search_contacts` (`name`), then send its `resourceId` as `contactId` to `search_bills`.
 
 ### Cross-references
 - Run inside the month-end close (between mid-month and month-end, so the close has fewer outstanding payables) and as a final pre-filing run before GST/VAT filing.

@@ -41,9 +41,9 @@
 - **IAS 37 provisions**: present value and unwinding to FY-end.
 
 ### Cross-references
-- Runs after year-end-close; it's the bridge between year-end close and statutory filing.
+- Runs after year-end-close; it's the bridge between year-end close and the corporate income tax filing, which the company's tax agent prepares.
 - Org inputs this job needs (confirm with the user when not already on file): whether a statutory audit is required, the tax jurisdiction (`SG` | `PH`), and the FY-end; these scope the deliverables.
-- Sibling jobs: `year-end-close.md` (must complete BEFORE this job; audit-prep assumes books are closed), plus the SG Form C-S / PH ITR statutory filing that consumes the pack this job produces (see step 13).
+- Sibling jobs: `year-end-close.md` (must complete BEFORE this job; audit-prep assumes books are closed), plus the corporate income tax filing (SG: with IRAS; PH: ITR with BIR) that consumes the pack this job produces (see step 13).
 - Payload shapes: each operation's own parameters (`describe_capabilities` with its namespace; on the connector, `capabilities_read`). Watch: `endDate` not `startDate` for AR/AP point-in-time reports, `generate_general_ledger` pages by ROW offset, not page number, and response dates are epoch ms.
 
 ---
@@ -56,7 +56,7 @@
 | Tax filing only | All companies file Form C / C-S with IRAS | All companies file ITR with BIR |
 | Compilation by accountant | Small exempt private companies | N/A |
 
-Even small exempt SG companies need this pack for the external accountant who prepares the financial statements + Form C-S.
+Even small exempt SG companies need this pack for the external accountant who prepares the financial statements and the tax return.
 
 ## Step 1: Scope the deliverables
 
@@ -221,15 +221,13 @@ update_account(resourceId: <CoA root>, lockDate: '2025-12-31')
 
 This prevents backdated entries during fieldwork. If the auditor needs to post AJEs, lift the lock temporarily, post, re-lock; do NOT leave it open during fieldwork.
 
-## Step 13: Hand-off to statutory filing
+## Step 13: Hand-off to the tax agent
 
-The pack is now ready. The SG Form C-S statutory filing (see the SG Form C-S section in `SKILL.md`) consumes:
-- TB + P&L + BS for Form C-S Lite eligibility check (revenue ≤ S$200K)
+The pack is now ready. Jaz does not compute corporate income tax: hand the pack to the company's tax agent, or to whoever files with IRAS (SG) or BIR (PH). They use:
+- TB + P&L + BS for the tax computation and the form's eligibility checks
 - Audit-analyses for management-letter content
-- Loan / lease / FA schedules for tax computation add-backs
-- VAT ledger annual reconciliation for IRAS Box 1-7 cross-tie
-
-The SG Form C-S wizard walks the user field-by-field through the C-S form, prefilling from the audit-prep pack and assembling the computation (see `sg-tax/wizard-workflow.md`; no Jaz operation runs the Form C-S engine).
+- Loan / lease / FA schedules for tax add-backs and capital allowances
+- VAT ledger annual reconciliation for the GST/VAT return cross-tie
 
 ---
 
@@ -261,6 +259,6 @@ The SG Form C-S wizard walks the user field-by-field through the C-S form, prefi
 ## Cross-references
 
 - `year-end-close.md`: must complete first; audit-prep assumes the books are closed.
-- SG Form C-S statutory filing (see the SG Form C-S section in `SKILL.md`): audit-prep is the bridge into it; the deliverables prefill the Form C-S wizard.
+- Corporate income tax filing: done by the company's tax agent from this pack (step 13); Jaz does not compute it.
 - `gst-vat-filing.md`: keeps per-quarter F5 reconciliations clean; audit-prep step 9 trusts those.
 - `jaz-conversion` skill: when a conversion happened mid-FY (rare), the audit pack must include a "conversion period" note explaining the mid-FY data load.

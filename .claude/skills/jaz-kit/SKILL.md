@@ -10,7 +10,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Codex CLI, Cursor, Copilot, Claude Cowork, Claude.ai, and any agent that reads markdown. Reaches Jaz through its tools (the Jaz connector, or the CLI in a terminal); the workspace folder needs an agent that can write files, and without one the kit keeps its state in the conversation. Load alongside jaz-jobs for close playbooks and jaz-conversion for migrations.
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
 # Jaz Kit
@@ -40,7 +40,7 @@ Jaz Kit gives each organization a folder: what the organization is, how it likes
       workpapers/                permanent audit file
 ```
 
-ORG.md's `organization_id` identifies the company's ledger. Sign-in belongs to the connection (the Jaz connector's own sign-in, or the CLI's); tokens never enter the kit. When several organizations are reachable, `list_organizations` names them and every call passes the recorded ID as `org_id`; if `list_organizations` isn't offered, the connection reaches one organization. Verify with `get_organization` that the connection returns that ID before work. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
+ORG.md's `organization_id` identifies the company's ledger. Sign-in belongs to the connection (the Jaz connector's own sign-in, or the CLI's); tokens never enter the kit. When several organizations are reachable, `list_organizations` names them and every call sends the recorded ID as `org_id`; if `list_organizations` isn't offered, the connection reaches one organization. Verify with `get_organization` that the connection returns that ID before work. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
 
 **No folder?** Where Claude cannot write files (Claude.ai, a connector-only chat), the kit runs without one: show the ORG.md and CLOSE.md text in the conversation for the user to keep (a Claude Project's knowledge is a good home), record each decision with `jot` as the flows already do, and read past ones back with `recall`. The ledger stays authoritative either way.
 

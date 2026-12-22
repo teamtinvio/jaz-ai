@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "10.0.0+d12f6bfc7",
+  "contentVersion": "11.0.0+0d9e5dffa",
   "counts": {
     "tools": 571,
     "namespaces": 65,
-    "jobs": 12,
+    "jobs": 11,
     "skills": 7,
     "commands": 87,
     "apiRules": 154
@@ -4379,8 +4379,7 @@
     "supplier-recon",
     "audit-prep",
     "fa-review",
-    "document-collection",
-    "statutory-filing"
+    "document-collection"
   ],
   "urls": {
     "github": "https://github.com/teamtinvio/jaz-ai",

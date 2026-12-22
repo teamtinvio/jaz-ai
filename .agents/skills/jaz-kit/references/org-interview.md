@@ -4,7 +4,7 @@ Fill ORG.md from the platform first, then ask only what the platform cannot know
 
 ## Read first
 
-Every call targets the organization chosen in setup: pass its ID as `org_id` whenever more than one is reachable.
+Every call targets the organization chosen in setup: send its ID as `org_id` whenever more than one is reachable.
 
 | Call | Fills |
 |---|---|

@@ -11,14 +11,14 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
 # Clio CLI Skill
 
 > **Audience note:** for power users and CI/automation. Load this skill only when you're scripting from a terminal, building shell pipelines, or debugging from `clio --json` output. For day-to-day accounting inside Claude Desktop / Cowork, the MCP tools cover the common flows without dropping to the CLI.
 
-You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 84 command groups, 12 job playbooks (jaz-jobs skill), 571 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
+You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 84 command groups, 11 job playbooks (jaz-jobs skill), 571 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
 
 ## When to Use This Skill
 
@@ -287,7 +287,7 @@ Sending `lineItems[]` to the FLAT endpoint silently ignores them and creates a $
 
 **Judgment journal**: `jots` (create, recall, dispose). Every write command also takes `--jot "<one line>"` to log the judgment behind that specific write inline, no extra call (see `--jot` in Common Flags).
 
-**Jobs**: `jobs` (`bank-recon match`, `payment-run outstanding`, `document-collection ingest`, `statutory-filing sg-cs`, `statutory-filing sg-ca`). The job playbooks themselves are in the **jaz-jobs** skill.
+**Jobs**: `jobs` (`bank-recon match`, `payment-run outstanding`, `document-collection ingest`). The job playbooks themselves are in the **jaz-jobs** skill.
 
 **Organization**: `org` (info), `org-users`, `auth`
 
@@ -299,7 +299,7 @@ See `references/command-catalog.md` for the full catalog with subcommands and fl
 
 ## Offline vs Online
 
-Offline commands (no auth needed): `jobs bank-recon match`, `jobs statutory-filing sg-cs` / `sg-ca`, `help-center`, `init`, `versions`, `update`
+Offline commands (no auth needed): `jobs bank-recon match`, `help-center`, `init`, `versions`, `update`
 
 Everything else requires authentication (API key).
 
@@ -401,5 +401,5 @@ See [references/agent-gotchas.md](./references/agent-gotchas.md) for the full li
 
 - See [references/field-guide.md](./references/field-guide.md) for field mapping and CLI-specific gotchas
 - See [references/jaz-kit-terminal.md](./references/jaz-kit-terminal.md) for a Jaz Kit workspace in a terminal: per-company API keys, the keys flow, scheduled runs, and personal commands for taught procedures
-- **jaz-jobs**: 12 accounting job playbooks (month-end close, bank recon, GST/VAT filing, etc.)
+- **jaz-jobs**: 11 accounting job playbooks (month-end close, bank recon, GST/VAT filing, etc.)
 - **jaz-conversion**: Data migration workflows from Xero, QuickBooks, Sage, MYOB, and Excel

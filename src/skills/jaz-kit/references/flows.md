@@ -8,7 +8,7 @@ Schemas live in `workspace.md` (KIT.md, ORG.md) and `close-state.md` (CLOSE.md, 
 
 ## Ground rules for every flow
 
-1. **One organization per session; ORG.md decides which.** Pass its `organization_id` as `org_id` on every call whenever more than one organization is reachable. Never rely on whichever organization happens to be active. If `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId` with ORG.md. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
+1. **One organization per session; ORG.md decides which.** Send its `organization_id` as `org_id` on every call whenever more than one organization is reachable. Never rely on whichever organization happens to be active. If `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId` with ORG.md. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
 2. **Draft first.** The raw API defaults `saveAsDraft` to `false` (omitting it posts live); Jaz's operations default it to `true`. The defaults disagree, so always send it explicitly: every write in a Jaz Kit flow sets `saveAsDraft: true` unless the org's `rules/` explicitly relaxes that transaction type. Finalization happens in the review flow, never as a side effect.
 3. **Never print a key.** No credential ever goes into chat, a message, an error or the workspace. `jk-` strings are redacted on sight.
 4. **Judgment gets recorded.** When the user accepts a variance, carries a residual, or overrides a default, call `jot` at that moment. Mechanical steps never jot.

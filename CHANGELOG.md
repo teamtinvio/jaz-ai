@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.0.0] - 2026-12-22
+
+### Removed
+- Singapore Form C-S computation: the Statutory Filing job, `clio jobs statutory-filing` and `/jaz-tax-sg`.
+
 ## [10.0.0] - 2026-12-22
 
 ### Added

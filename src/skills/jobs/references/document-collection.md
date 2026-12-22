@@ -14,7 +14,7 @@
 - **`classify_documents(source: <link>)`**: step 2 ingest cloud: a Dropbox / Google Drive / OneDrive shared link or a direct .zip link, fetched by the Jaz server; or a .zip attached to the call. Recursive folder traversal. Returns a manifest (per-file `{filename, folder, documentType, confidence, encrypted, reason}` + `summary`) and a `collectionId`. Creates nothing.
 - **`classify_documents(source: <local-dir>)`**: step 2 ingest local: works only when the tool runs on the practitioner's own machine (a local install); on a hosted connector, zip the folder and attach it, or share it as a cloud link.
 - **`extract_documents(collectionId, documentTypes?, bankAccountId?)`**: steps 4 + 6 in one call: uploads each classified file to Jaz Magic (bills, invoices, credit notes) or the statement import (bank statements; `bankAccountId` required then). Returns workflow ids and `whereToSee[]`.
-- **step 3 decryption needs a local install with `qpdf`.** On a local install, the same `classify_documents` call detects password-protected PDFs and decrypts them via `qpdf`; if `__pw__<password>` is in the filename, it extracts and uses the password. On the hosted connector, `classify_documents` runs on the Jaz server, which has no `qpdf`: decrypt the files before sharing them, or pass each decrypted file to `create_transaction_from_document`.
+- **step 3 decryption needs a local install with `qpdf`.** On a local install, the same `classify_documents` call detects password-protected PDFs and decrypts them via `qpdf`; if `__pw__<password>` is in the filename, it extracts and uses the password. On the hosted connector, `classify_documents` runs on the Jaz server, which has no `qpdf`: decrypt the files before sharing them, or send each decrypted file to `create_transaction_from_document`.
 
 ### External dependencies
 - **`qpdf`** binary: required for encrypted PDF decryption, and only available on a local install. There, ingest detects encryption and invokes qpdf; if qpdf is missing, surface the install instruction (`brew install qpdf` on macOS, `apt-get install qpdf` on Linux). On the hosted connector the server has no qpdf: the client decrypts the files before sharing them.
@@ -71,7 +71,7 @@ Keep the ingest result for the period.
 
 For files where `encrypted: true`:
 
-On the hosted connector: the Jaz server has no `qpdf`, so encrypted files cannot be decrypted there. Ask the practitioner to decrypt them before sharing, or to pass each decrypted file to `create_transaction_from_document`; continue with the rest of the batch.
+On the hosted connector: the Jaz server has no `qpdf`, so encrypted files cannot be decrypted there. Ask the practitioner to decrypt them before sharing, or to send each decrypted file to `create_transaction_from_document`; continue with the rest of the batch.
 
 On a local install with `qpdf`, nothing extra to call: the step 2 `classify_documents` call already handled them. Decryption flow:
 - Filename `Bill_Invoice__pw__supersecret.pdf` → ingest extracts `supersecret` from `__pw__<password>` token, invokes `qpdf --password=supersecret --decrypt` to a temp file.
@@ -168,7 +168,7 @@ Auditor sample-test traces from a posted bill back to the source PDF. Audit trai
 |--------|-------|----------|
 | Step 2 ingest | Cloud link returns 404 / shared-link expired | Practitioner re-shares link; re-run ingest. |
 | Step 2 ingest | Local directory empty | Confirm the staging directory with the user; the path may be wrong. |
-| Step 3 decryption | `qpdf` binary missing | Local install: `brew install qpdf` (macOS) / `apt-get install qpdf` (Linux), then re-run `classify_documents`. Hosted connector: the server has no qpdf; decrypt the files before sharing, or pass each decrypted file to `create_transaction_from_document`. |
+| Step 3 decryption | `qpdf` binary missing | Local install: `brew install qpdf` (macOS) / `apt-get install qpdf` (Linux), then re-run `classify_documents`. Hosted connector: the server has no qpdf; decrypt the files before sharing, or send each decrypted file to `create_transaction_from_document`. |
 | Step 3 decryption | Password wrong (file remains encrypted) | Surface to practitioner with the file path. Manual decryption + re-ingest. |
 | Step 4 Magic | 422 `unsupported_file_type` | Convert to PDF / JPG first. Excel / Word formats not supported by Magic OCR. |
 | Step 4 Magic | Workflow still pending after > 5 minutes | Magic queue is backed up. Call `wait_for_magic_workflows` again with the pending ids; consider manual posting if blocking close. |

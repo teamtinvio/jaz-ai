@@ -861,15 +861,13 @@ To post a multi-step entry the registers do not hold (accrual, provision, divide
 ## Jobs (Working Tools)
 
 ### `clio jobs`: job tools
-Five working sub-tools. The job playbooks themselves (month-end close, GST/VAT filing, audit prep, ...) are reference docs in the jaz-jobs skill, not commands.
+Three working sub-tools. The job playbooks themselves (month-end close, GST/VAT filing, audit prep, ...) are reference docs in the jaz-jobs skill, not commands.
 
 | Subcommand | Auth | Key flags |
 |------------|------|-----------|
 | `bank-recon match` | Offline | `--input` (bank records + transactions JSON), `--tolerance`, `--date-window`, `--max-group`, `--currency`, `--find-all`, `--json` |
 | `payment-run outstanding` | Required | `--due-before`, `--currency`, `--supplier`, `--limit`, `--json` (outstanding bills grouped by supplier) |
 | `document-collection ingest` | Only with `--upload` | `--source` (local dir, .zip, or share URL), `--type`, `--upload`, `--bank-account`, `--timeout`, `--json` |
-| `statutory-filing sg-cs` | Offline | `--input`, or `--ya`, `--revenue`, `--profit`, `--depreciation`, `--exemption`, `--json` (Singapore Form C-S) |
-| `statutory-filing sg-ca` | Offline | `--input`, or `--ya`, `--cost`, `--category`, `--acquired`, `--json` (Singapore capital allowances) |
 
 ---
 

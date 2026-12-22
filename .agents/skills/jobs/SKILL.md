@@ -3,14 +3,14 @@ name: jaz-jobs
 description: >-
   Use this skill for recurring accounting workflows: month/quarter/year-end
   close, bank reconciliation, GST/VAT filing, payment runs, credit control,
-  supplier recon, audit prep, fixed asset review, and Singapore Form C-S tax
-  computation. 12 job playbooks that sequence real platform tools into complete
-  business processes. Also use when the user mentions closing the books,
-  period-end, tax filing, or any operational accounting task.
+  supplier recon, audit prep, and fixed asset review. 11 job playbooks that
+  sequence real platform tools into complete business processes. Also use when
+  the user mentions closing the books, period-end, tax filing, or any
+  operational accounting task.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
 # Jobs Skill
@@ -75,7 +75,6 @@ Period-close jobs build on each other. Quarter = month + extras. Year = quarter 
 | **Supplier Recon** | `references/supplier-recon.md` | AP vs supplier statement, identify mismatches. Run for major suppliers and at year-end for audit AP confirmations. |
 | **Audit Preparation** | `references/audit-prep.md` | Compile reports, schedules, reconciliations for auditor/tax. |
 | **FA Review** | `references/fa-review.md` | Fixed asset register review, disposal/write-off processing. Run as part of year-end. |
-| **Statutory Filing** | `references/sg-tax/wizard-workflow.md` | Corporate income tax computation (Form C-S and the capital allowance schedule). See the SG Form C-S section below. |
 
 ## How Jobs Work
 
@@ -97,8 +96,6 @@ For payload shapes, read the operation's own parameters: `describe_capabilities`
 | Bank recon pre-match | none | Start with `view_auto_reconciliation`; for the rest, apply the cascade in `references/bank-match.md` (tolerance 0.01, date window 14 days) to `search_bank_records` + `search_cashflow_transactions` rows. |
 | Payment run outstanding bills | `search_bills` | `status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo: <cutoff>`, `contactId` (resolve the supplier with `search_contacts` first; `contactName` is a contains match), `currencyCode`, `view: "full"`; group by supplier yourself. |
 | Document collection ingest | `classify_documents`, then `extract_documents` | `source`: a cloud share link or .zip link (or a .zip attached); then `collectionId`, plus `bankAccountId` for bank statements. |
-
-Form C-S and the capital allowance schedule have no operation; see the Singapore Form C-S section below.
 
 ## Relationship to Other Skills
 
@@ -122,55 +119,3 @@ Form C-S and the capital allowance schedule have no operation; see the Singapore
 - **[references/supplier-recon.md](./references/supplier-recon.md)**: Supplier statement reconciliation
 - **[references/audit-prep.md](./references/audit-prep.md)**: Audit preparation pack
 - **[references/fa-review.md](./references/fa-review.md)**: Fixed asset register review
-
-## Tax Computation: Singapore Form C-S
-
-Corporate income tax computation for Singapore-incorporated companies. The AI agent acts as the **tax wizard**, pulling data from Jaz, classifying GL items, asking the user targeted questions, and assembling the input for the Form C-S computation.
-
-**Scope:** Form C-S (revenue ≤ $5M, 18 fields) and Form C-S Lite (revenue ≤ $200K, 6 fields). NOT Form C.
-
-### How It Works
-
-```
-┌──────────────────────────────┐     ┌───────────────────────────────┐
-│  Reference Docs (this skill) │     │  Form C-S Computation          │
-│  "The Wizard Script"         │     │  (no Jaz operation runs it)    │
-│  - Guides AI agent           │     │  - Pure deterministic math     │
-│  - Operations to call        │     │  - Structured input            │
-│  - Questions to ask user     │     │  - Outputs workpaper +         │
-│  - Classification rules      │     │    Form C-S fields +           │
-│  - SG tax rules reference    │     │    carry-forwards              │
-└──────────────┬───────────────┘     └───────────────┬───────────────┘
-               │                                      │
-               └────────►  AI Agent  ◄────────────────┘
-                    1. Reads reference docs
-                    2. Pulls Jaz data (report operations)
-                    3. Classifies GL items
-                    4. Asks user questions
-                    5. Assembles the input
-                    6. Computes Form C-S + capital allowances
-                    7. Presents results + filing guidance
-```
-
-### Running the computation
-
-No Jaz operation computes Form C-S or the capital allowance schedule, and the Jaz app has no screen for it. Compute both yourself, field by field, from the rules in `references/sg-tax/` (the order in `wizard-workflow.md`, rates and caps in `capital-allowances-guide.md`, `exemptions-and-rebates.md` and `losses-and-carry-forwards.md`), showing the working for every figure in the workpaper. Two modes, as before:
-
-- **Full computation:** the assembled wizard input (YA, basis period, revenue, accounting profit, add-backs, further deductions, capital allowances, exemption type, brought-forward losses / CA / donations).
-- **Simple mode:** YA, revenue, profit, depreciation and exemption type only, for a quick estimate.
-- **Capital allowance schedule (standalone):** per asset, its cost, category and acquisition date for the YA.
-
-In a terminal, the jaz-cli skill's statutory-filing engine runs the same computation.
-
-### Tax Reference Files
-
-- **[references/sg-tax/overview.md](./references/sg-tax/overview.md)**: SG CIT framework: 17% rate, YA concept, Form C-S eligibility, key deadlines
-- **[references/sg-tax/form-cs-fields.md](./references/sg-tax/form-cs-fields.md)**: All 18 Form C-S + 6 C-S Lite fields with IRAS labels and CLI mapping
-- **[references/sg-tax/wizard-workflow.md](./references/sg-tax/wizard-workflow.md)**: Step-by-step wizard procedure for AI agents (the main playbook)
-- **[references/sg-tax/data-extraction.md](./references/sg-tax/data-extraction.md)**: How to pull P&L, TB, GL, FA data from Jaz API for tax purposes
-- **[references/sg-tax/add-backs-guide.md](./references/sg-tax/add-backs-guide.md)**: Classification guide: which expenses are non-deductible
-- **[references/sg-tax/capital-allowances-guide.md](./references/sg-tax/capital-allowances-guide.md)**: CA rules per asset category with IRAS sections
-- **[references/sg-tax/ifrs16-tax-adjustment.md](./references/sg-tax/ifrs16-tax-adjustment.md)**: IFRS 16 lease reversal procedure
-- **[references/sg-tax/enhanced-deductions.md](./references/sg-tax/enhanced-deductions.md)**: R&D, IP, donations 250%, S14Q renovation
-- **[references/sg-tax/exemptions-and-rebates.md](./references/sg-tax/exemptions-and-rebates.md)**: SUTE, PTE, CIT rebate schedule
-- **[references/sg-tax/losses-and-carry-forwards.md](./references/sg-tax/losses-and-carry-forwards.md)**: Set-off order, loss/CA/donation carry-forward rules

@@ -47,7 +47,7 @@ FX rates must be positive; a zero or negative rate is always an error in the sou
 
 ### Full Conversion: Original Transaction Rates
 
-Full conversion uses the **original exchange rate** from each transaction (the rate at the time the invoice/bill was created). If the source provides per-transaction rates, pass them via `exchangeRate`. If not, Jaz auto-fetches ECB rates via the Frankfurter provider based on `valueDate`. No org or platform rate for that date: refused (422); send exchangeRate.
+Full conversion uses the **original exchange rate** from each transaction (the rate at the time the invoice/bill was created). If the source provides per-transaction rates, send them as `exchangeRate`. If not, Jaz auto-fetches ECB rates via the Frankfurter provider based on `valueDate`. No org or platform rate for that date: refused (422); send exchangeRate.
 
 ### Unrealized FX Gains/Losses: Quick vs. Full
 

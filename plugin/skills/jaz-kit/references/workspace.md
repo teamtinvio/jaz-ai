@@ -90,7 +90,7 @@ Estimation methods for accruals must match what the jobs skill's month-end playb
 
 ## Authentication
 
-Sign-in belongs to the connection, never the kit. Store only `organization_id` in ORG.md. The Jaz connector signs in through its own OAuth; the CLI in a terminal through its own sign-in, with tokens in Jaz's private local configuration. Through the connector, pass the recorded ID as `org_id` on every organization-scoped call whenever more than one organization is reachable; if `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId`. In a terminal, select the organization with `--org oauth:<organization_id>` on each CLI command (see the jaz-cli skill). Never rely on whichever organization happens to be active.
+Sign-in belongs to the connection, never the kit. Store only `organization_id` in ORG.md. The Jaz connector signs in through its own OAuth; the CLI in a terminal through its own sign-in, with tokens in Jaz's private local configuration. Through the connector, send the recorded ID as `org_id` on every organization-scoped call whenever more than one organization is reachable; if `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId`. In a terminal, select the organization with `--org oauth:<organization_id>` on each CLI command (see the jaz-cli skill). Never rely on whichever organization happens to be active.
 
 Before opening a company, call `get_organization` with that ID and compare `resourceId` with ORG.md. Refuse a mismatch. Reauthenticate when access expires or is revoked; never silently switch to an API key.
 

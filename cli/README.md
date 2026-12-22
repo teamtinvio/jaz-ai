@@ -9,7 +9,7 @@
 
 <p align="center"><b>Fastest ledger for agents.</b><br>Jaz accounting on the command line, and inside any AI agent.</p>
 
-571 tools · 84 command groups · 7 skills · 12 job playbooks · 154 field-tested API rules.
+571 tools · 84 command groups · 7 skills · 11 job playbooks · 154 field-tested API rules.
 
 ```bash
 npm install -g jaz-clio
@@ -74,7 +74,7 @@ clio modules list                                      # which features are swit
 clio navigate reports.profit-and-loss                  # deep link into the Jaz dashboard (offline)
 ```
 
-84 command groups, 17 report types, 12 job playbooks. Every command takes `--json`. Run `clio --help` for the full list.
+84 command groups, 17 report types, 11 job playbooks. Every command takes `--json`. Run `clio --help` for the full list.
 
 Command groups by area:
 
@@ -144,7 +144,7 @@ OAuth can reach the organizations granted at sign-in; `--org` pins one, and with
 
 ## Skills
 
-154 API rules from production testing: field-name maps, error-recovery patterns, response-shape quirks, plus 12 job playbooks. Installable into any agent project, no server involved.
+154 API rules from production testing: field-name maps, error-recovery patterns, response-shape quirks, plus 11 job playbooks. Installable into any agent project, no server involved.
 
 ```bash
 clio init                     # auto-detect the agent, install skills + agent-rules

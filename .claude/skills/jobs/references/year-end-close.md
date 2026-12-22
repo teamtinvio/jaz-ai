@@ -34,7 +34,7 @@
 
 ### Cross-references
 - Org inputs this job needs (confirm with the user when not already on file): the FY-end, whether a statutory audit is required, the tax jurisdiction (`SG` | `PH`), the dividend policy, and headcount (for the leave true-up).
-- Sibling jobs: `quarter-end-close.md` (must run for all 4 quarters before this job's annual extras), `audit-prep.md` (consumes year-end-close output), and the SG Form C-S statutory filing (consumes the audit-prep pack; see the SG Form C-S section in `SKILL.md`).
+- Sibling jobs: `quarter-end-close.md` (must run for all 4 quarters before this job's annual extras), and `audit-prep.md` (consumes year-end-close output; its pack goes to the tax agent for the corporate income tax filing).
 - Figures you compute: dividends, the year-end ECL true-up, employee true-ups (manual journals), IAS 37 provisions; formulas in `building-blocks.md` § Scheduled entries. Loans and leases are in their registers (`loans`, `leases`).
 
 ---
@@ -153,7 +153,7 @@ Per capsule, recompute the present value at FY-end with the current best estimat
 
 ### Y6: Current/non-current reclassification (manual journals)
 
-Skip loans and leases kept in the `loans` / `leases` registers: they post the move every month-end. Verify the split with `get_loan_totals(endDate: '2025-12-31')` (`currentPortion`, `nonCurrentPortion`) and `get_lease_totals(endDate: '2025-12-31')`. A covenant breached at FY-end with no waiver before it makes the whole loan current (IAS 1.74): `reclassify_loan_as_current(resourceId, reclassificationDate)` on the user's yes (it has no preview; pass `waiverDate` when the bank waived the breach, since a waiver cannot be added later). This step is only for loans and leases kept manually in capsules.
+Skip loans and leases kept in the `loans` / `leases` registers: they post the move every month-end. Verify the split with `get_loan_totals(endDate: '2025-12-31')` (`currentPortion`, `nonCurrentPortion`) and `get_lease_totals(endDate: '2025-12-31')`. A covenant breached at FY-end with no waiver before it makes the whole loan current (IAS 1.74): `reclassify_loan_as_current(resourceId, reclassificationDate)` on the user's yes (it has no preview; set `waiverDate` when the bank waived the breach, since a waiver cannot be added later). This step is only for loans and leases kept manually in capsules.
 
 For each loan capsule, take the next-12-months principal from the lender's repayment schedule, or compute it from the outstanding balance at FY-end (B), the monthly rate (i = annual rate / 12) and the installments left (n):
 ```
@@ -205,7 +205,7 @@ Locks FY2025. Auditor may need temporary lift for AJEs: lift, post, re-lock. Do 
 
 ### Y9: Handoff to audit-prep
 
-Invoke `audit-prep.md` job. Year-end-close output (TB final, all reports, all reconciliations) feeds into audit-prep's report-pack assembly + audit-analyses pre-empt step + statutory filing.
+Invoke `audit-prep.md` job. Year-end-close output (TB final, all reports, all reconciliations) feeds into audit-prep's report-pack assembly + audit-analyses pre-empt step + the tax agent's filing.
 
 ---
 
@@ -228,12 +228,11 @@ Invoke `audit-prep.md` job. Year-end-close output (TB final, all reports, all re
 - **Run in January for prior FY.** Standalone mode includes all 4 quarter closes; allow 5-10 days for full FY catch-up if quarterly cadence has slipped.
 - **External audit timeline:** auditor typically arrives 4-6 weeks after FY-end. Year-end-close + audit-prep should complete within 6 weeks of FY-end. Faster = cheaper audit.
 - **Reclassification reversal:** the Y6 entries are FY-specific. Next year's first monthly close (or a Y1 reverse step in next year's year-end-close) should reverse them before fresh classification.
-- **Form C-S timing:** SG IRAS deadline is November 30 of the FOLLOWING year. ECI: within 3 months of FY-end. Plan year-end-close to feed audit-prep within 3 months for ECI compliance.
+- **Corporate tax timing:** SG IRAS deadline is November 30 of the FOLLOWING year. ECI: within 3 months of FY-end. Plan year-end-close to feed audit-prep within 3 months for ECI compliance.
 
 ---
 
 ## Cross-references
 
 - `audit-prep.md`: Y9 handoff. Year-end-close output is required input.
-- SG Form C-S statutory filing (see the SG Form C-S section in `SKILL.md`): consumes the audit-prep pack post Y9.
 - `month-end-close.md`, `quarter-end-close.md`: prerequisites; Phase 1-7 invokes them in standalone mode.

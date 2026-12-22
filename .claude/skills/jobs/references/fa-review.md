@@ -17,7 +17,7 @@
 - **`bulk_update_journals(items: [{resourceId: <id>, saveAsDraft: false}, ...])`**, step 4: finalize any pending manual declining-balance depreciation DRAFTs on older `NO_DEPRECIATION` assets.
 
 ### Cross-references
-- Run as part of year-end; the FA review feeds audit-prep. The Form C-S capital allowance schedule reads the register's cost and acquisition dates, not its book depreciation (see `sg-tax/capital-allowances-guide.md`).
+- Run as part of year-end; the FA review feeds audit-prep.
 - Sibling jobs: `audit-prep.md` step 8 (auditor reviews FA register + recon summary), `month-end-close.md` step 9 (monthly depreciation; this job is the periodic comprehensive review).
 - Disposals are booked by the register (`calculate_fixed_asset_disposal`, then `mark_fixed_asset_sold` or `discard_fixed_asset`); declining balance is a custom schedule (`building-blocks.md` § Scheduled entries).
 - Payload shapes: the `fixed_assets` operations' own parameters (`describe_capabilities` with `namespace: 'fixed_assets'`; on the connector, `capabilities_read`).
@@ -147,6 +147,6 @@ These feed `audit-prep.md` step 8 supporting schedules.
 
 - `year-end-close.md`: runs this job for the year-end FA review; ask the user for any pre-flagged disposal candidates.
 - `audit-prep.md` step 8: consumes the snapshot files for the audit pack.
-- SG Form C-S statutory filing (see the SG Form C-S section in `SKILL.md`): capital allowances computation reads from the FA register; this job's reconciliation must be clean before the tax computation.
+- Corporate income tax: the tax agent's capital allowance (SG) or tax depreciation (PH) claim reads the register's cost and acquisition dates, so this job's reconciliation must be clean before the pack goes to them.
 - `month-end-close.md` step 9: monthly depreciation (the register posts straight-line and custom-schedule assets; older manual declining-balance journals); this job is the periodic comprehensive register review (typically annual).
 - Register operations: `calculate_fixed_asset_disposal` + `mark_fixed_asset_sold` / `discard_fixed_asset` (per disposal), `get_fixed_asset_schedule` + `preview_fixed_asset_custom_schedule` (per declining-balance asset).

@@ -14,7 +14,7 @@ description: >-
 license: MIT
 compatibility: Uses Jaz OAuth by default; organization API keys remain supported. Works with Claude Code, Google Antigravity, OpenAI Codex, GitHub Copilot, Cursor, and any agent that reads markdown.
 metadata:
-  version: "10.0.0"
+  version: "11.0.0"
 ---
 
 # Jaz API Skill
@@ -161,6 +161,6 @@ When the user wants to OPEN, SEE, or SHARE something in the Jaz dashboard ("open
 ## See Also
 
 - **Registers** (`leases`, `loans`, `deferrals`, `fixed_assets`): multi-period schedules
-- **jaz-jobs**: 12 accounting job playbooks (month-end close, bank recon, GST/VAT filing, etc.)
+- **jaz-jobs**: 11 accounting job playbooks (month-end close, bank recon, GST/VAT filing, etc.)
 - **jaz-conversion**: Data migration workflows from Xero, QuickBooks, Sage, MYOB, and Excel
 - **jaz-cli**: CLI command reference, auth, output formats, pagination, and workflow patterns
