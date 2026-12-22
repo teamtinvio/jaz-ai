@@ -1,6 +1,6 @@
 # Building Blocks for Jobs
 
-> Shared concepts every job uses. Names of platform tools + Jaz primitives + the calculate-then-post flow. Read this before any per-job reference.
+> Shared concepts every job uses. Names of platform tools + Jaz primitives + the register-or-compute-then-post flow. Read this before any per-job reference.
 
 ## Accounting periods
 
@@ -17,7 +17,7 @@ Period derivation:
 - June FY org (FY-end `06-30`): `2025-Q1` = `2024-07-01` to `2024-09-30` (FY2025 starts Jul 2024).
 
 **Period boundaries matter for:**
-- `search_*` filters: `{valueDate: {between: [<period-start>, <period-end>]}}` per `jaz-api/SKILL.md` rule 2.
+- `search_*` filters: `{valueDate: {between: [<period-start>, <period-end>]}}` (transaction dates are always `valueDate`).
 - Reports: each tool names its own dates: `endDate` (trial balance, aged AR/AP, cash balance), `snapshotDate` (balance sheet), `startDate` + `endDate` (P&L, cashflow, general ledger, VAT ledger), `primarySnapshotStartDate` + `primarySnapshotEndDate` (FA summary/recon, equity movement, bank recon), `primarySnapshotDate` (bank balance summary).
 - Lock dates: `update_account` lockDate sets the close marker.
 
@@ -48,22 +48,60 @@ Standard assertions:
 - TB AP == `generate_aged_payables(endDate)` total.
 - TB Cash == `generate_bank_balance_summary(primarySnapshotDate)` per-bank total (via `bank-recon.md`).
 
-## Calculated schedules: calculate, capsule, post
+## Scheduled entries: register first, otherwise compute and post
 
-Loans, leases, prepaid expenses and deferred revenue are kept in their registers (`loans`, `leases`, `deferrals`), which post their own entries, never cash; use the three steps below for those only when the register is not available to the organization and the user asks for journals. There is no one-call "recipe" execution. Any other job step that needs a schedule (accrual, ECL, provision, dividend, disposal) is three steps you perform yourself:
+Jaz has no offline calculator. A schedule comes from one of two places.
+
+### 1. A register, which posts its own entries
+
+When the item belongs in a register, keep it there: the register books every period itself, and a close step only verifies what it posted. Preview before saving; nothing a preview returns is posted.
+
+| Item | Register operations | Preview (saves nothing) | Verify at period end |
+|------|---------------------|-------------------------|----------------------|
+| Fixed assets, straight-line | `create_fixed_asset` (from a bill or journal line), `transfer_fixed_asset` (bought before Jaz) | none needed | `get_fixed_asset_totals`, `get_fixed_asset_schedule`, `generate_fixed_assets_summary`, `generate_fixed_assets_reconciliation_summary` |
+| Fixed assets, any other pattern (declining balance, units of use) | same, with `depreciationMethod: 'CUSTOM_SCHEDULE'` and `customSchedule` month ranges | `preview_fixed_asset_custom_schedule` (save only when `FULLY_SCHEDULED`) | same |
+| Disposal of a registered asset | `mark_fixed_asset_sold`, `discard_fixed_asset` (each books the disposal and final depreciation itself) | `calculate_fixed_asset_disposal` | `get_fixed_asset_disposal_totals` |
+| Prepaid expenses, deferred revenue | `create_deferral` from the posted bill, invoice or journal lines (`search_deferral_eligible_lines`) | `preview_deferral_custom_schedule` (uneven releases only) | `get_deferral_totals` (once per `category`), `generate_deferrals_summary`, `generate_deferrals_reconciliation_summary` |
+| Leases (IFRS 16), hire purchase | `create_lease` (`typeCode: 'HIRE_PURCHASE'` for hire purchase); exits with `terminate_lease` | `preview_lease_rent_schedule` (checks the rent ranges against the term; the liability needs a saved draft lease), `calculate_lease_flat_rate` (hire purchase flat rate), `calculate_lease_termination` | `get_lease_totals`, `get_lease_schedule`, `generate_leases_summary`, `generate_leases_reconciliation_summary` |
+| Loans (term and on-demand) | `create_loan`; every later change is a `loan_events` operation (`record_loan_drawdown`, `prepay_loan`, `change_loan_rate`, `settle_loan`, `reclassify_loan_as_current`, ...) | `preview_loan_schedule`; `preview: true` on each event that has a calculate step (not `refinance_loan`, `reclassify_loan_as_current` or `undo_loan_event`); `calculate_loan_opening_balance` after a missed or partial payment | `get_loan_totals`, `get_loan_schedule`, `generate_loans_roll_forward`, `generate_loans_reconciliation_summary` |
+
+Registers never post cash. Rent, loan drawdowns and installments, and the bill or invoice behind a deferral are the user's own entries, coded to the accounts the register names (rent to the current lease liability, each loan installment in full to the current loan liability). A reconciliation summary that shows a difference almost always means one of those entries is missing, late or coded elsewhere.
+
+Not in any register: fixed deposits and loans the company gives, foreign-currency loans, revolving credit. Those use route 2. If a register refuses (403, the module is not on the organization's plan), tell the user and offer route 2 with manual journals; never switch to it unasked.
+
+**Depreciation that is not straight-line goes in the register as a custom schedule.** Work out the charge per year, spread each year evenly over its months, and send the ranges:
+
+- Double declining balance: rate = 2 / useful life in years (150% declining balance: 1.5 / life). Year charge = opening net book value × rate, never taking net book value below the residual value. From the year where straight-line over the remaining life (remaining depreciable amount / remaining years) is higher, use that instead.
+- Each year becomes one range: `{fromPeriod, toPeriod, amount: <year charge / 12>}`, rounded to 2 dp. `amount` is charged every month of its range, so a range adds amount × its months. The ranges must add up to the depreciable value (cost less residual): take the cumulative rounding difference off the last month of the last year and give it a final one-month range of its own (that month's amount plus the difference).
+- Check with `preview_fixed_asset_custom_schedule(depreciableValueAmount, depreciationStartDate, effectiveLife, customSchedule)` and save only when its status is `FULLY_SCHEDULED`.
+
+### 2. Everything else: compute the figure, then post it
+
+ECL, IAS 37 provisions and their unwinding, accrued expenses, leave and bonus accruals, dividends, fixed-deposit interest, loans outside the register and the FX revaluation check have no operation that computes them. Work the figure out yourself with the method below, show the user the working line by line, and post only after they agree:
+
+| Item | Method |
+|------|--------|
+| ECL (IFRS 9 simplified) | Required allowance = Σ (aging-bucket balance × the org's loss rate for that bucket). Adjustment = required − the TB balance of Allowance for Doubtful Debts. Above 0: Dr Bad Debt Expense / Cr Allowance; below 0: the reverse. |
+| IAS 37 provision | Initial carrying amount = expected outflow / (1 + r/12)^n, with r the annual pre-tax discount rate and n the months to settlement. Each month's unwinding = opening carrying amount × r/12 (Dr Finance Cost / Cr Provision); the last month takes the rounding so the carrying amount reaches the expected outflow. |
+| Accrued expense | Amount per the accrual's estimation method. Accrual at period end (Dr Expense / Cr Accrued Liabilities) and its reversal on the first day of the next period. |
+| Leave accrual | Monthly = headcount × leave days per year × average daily rate / 12, rounded to 2 dp; the last month of the year takes the rounding. |
+| Bonus accrual | Estimated full-year bonus × months elapsed / 12, less what is already accrued. |
+| Dividend | Declaration: Dr Retained Earnings / Cr Dividends Payable for the gross amount. Withholding = gross × withholding rate; cash paid = gross − withholding. |
+| Loan given, foreign-currency loan, revolving credit | Each month: interest = opening balance × monthly rate (annual rate / 12); principal = installment − interest; closing balance = opening balance − principal. Revolving credit has no fixed installment: interest is the month's average drawn balance × monthly rate, and the balance moves with each drawdown and repayment. Post one journal a month for the interest (loan taken: Dr Interest Expense / Cr Loan Payable; loan given: Dr Loan Receivable / Cr Interest Income); each installment is the user's own cash entry against the loan account. At year end, current portion = the principal due in the next 12 months (`year-end-close.md` Y6). |
+| Fixed deposit interest | Simple: principal × annual rate × days / 365 for the period. Compounding monthly: principal × ((1 + r/12)^n − 1) to date. Accrue monthly (Dr Accrued Interest Receivable / Cr Interest Income); at maturity the cash-in clears principal and accrued interest. |
+| FX revaluation (check only) | For each foreign-currency balance: value at closing rate − value at book rate, in the base currency. A `list_currency_rates` rate is functional-to-source, so base value = foreign amount / rate; an everyday "1 USD = 1.35 SGD" quote multiplies. Jaz posts revaluation itself: never post this figure. |
+
+Then group and post:
 
 ```
-calculate(type: 'prepaid-expense', amount: 12000, periods: 12, startDate: '2025-01-01')
 list_capsule_types()
-create_capsule(capsuleTypeResourceId: <type id>, title: <blueprint.capsuleName>, description: <blueprint.capsuleDescription>)
-create_journal(valueDate: <step date>, autoReference: true, journalEntries: [<step lines>], capsuleResourceId: <capsule id>)
+create_capsule(capsuleTypeResourceId: <type id>, title: <what the schedule is, e.g. 'ECL Provision FY2025'>)
+create_journal(valueDate: <period-end>, autoReference: true, journalEntries: [<lines from your working>], capsuleResourceId: <capsule id>)
 ```
 
-1. **`calculate`** is offline and read-only (local CLI: `clio calc <type> ... --json`). It returns the schedule and, when `startDate` is given, a `blueprint`: `capsuleType`, `capsuleName`, `capsuleDescription`, and `steps[]`, each with an `action` (`journal`, `bill`, `invoice`, `cash-in`, `cash-out`, `fixed-asset`, `note`), a `date`, and `lines[]` of `{account, debit, credit}`. Without a start date most calculators return the schedule only. It posts nothing.
-2. **Capsule:** `list_capsule_types`, match the blueprint's `capsuleType` by name, then `create_capsule`. If the type is missing, `create_capsule_type(displayName: <capsuleType>)` first.
-3. **Post each step** with the tool its `action` names: `create_journal`, `create_bill`, `create_invoice`, `create_cash_in`, `create_cash_out`, each with `capsuleResourceId`. The blueprint's `account` values are generic names ("Prepaid Asset", "Cash / Bank Account"): resolve each to the org's own account with `search_accounts` and confirm the mapping with the user before posting. A cash step can only carry lines on the side opposite the bank: if a cash-in or cash-out step has another line on the bank's side (for example withholding tax), post the net cash entry and a separate journal for that line. A fixed amount repeating every period can be one `create_scheduled_journal` instead of N journals.
-
-`fx-reval` is verification only: Jaz revalues foreign-currency balances at period end, so posting its result double-counts.
+1. **Capsule:** `list_capsule_types`, match the type by name (see Capsule conventions below), then `create_capsule`. If the type is missing, `create_capsule_type(displayName: <type name>)` first.
+2. **Post** each entry with `create_journal`, `create_cash_in` or `create_cash_out`, each with `capsuleResourceId`. Resolve every account in your working to the org's own account with `search_accounts` and confirm the mapping with the user before posting. A cash entry can only carry lines on the side opposite the bank: when a cash step has another line on the bank's side (for example withholding tax), post the net cash entry and a separate journal for that line. A fixed amount repeating every period can be one `create_scheduled_journal` instead of N journals.
+3. Round every line to 2 dp and let the last period absorb the difference, so the schedule adds up to the total exactly.
 
 ## Future-dated DRAFT journal pattern
 
@@ -78,29 +116,24 @@ For Jaz-scheduler-driven recurrences (`create_scheduled_journal`, `create_schedu
 
 ## Capsule conventions
 
-Every calculated schedule is posted into a capsule. Search across capsules for cross-cutting reporting:
+Every schedule you compute and post yourself (route 2 above) goes into a capsule. Search across capsules for cross-cutting reporting:
 
 ```
 search_capsules(filter: {status: {eq: 'ACTIVE'}})
 ```
 
-Capsule types used by jobs (the `capsuleType` each calculator's blueprint names):
-- `Prepaid Expenses`: calculator `prepaid-expense`
-- `Deferred Revenue`: calculator `deferred-revenue`
-- `Accrued Expenses`: calculator `accrued-expense` (also bonus accruals)
-- `Loan Repayment`: calculator `loan`
-- `Lease Accounting`: calculator `lease`
-- `Hire Purchase`: calculator `lease` with a useful life (hire purchase)
-- `Depreciation`: calculator `depreciation` (DDB / 150DB; SL goes through Jaz native FA)
-- `Fixed Deposit`: calculator `fixed-deposit`
-- `Asset Disposal`: calculator `asset-disposal`
-- `Provisions`: calculator `provision` (IAS 37)
-- `ECL Provision`: calculator `ecl` (IFRS 9 simplified)
-- `Employee Benefits`: calculators `leave-accrual` + `accrued-expense` (bonus)
-- `Dividends`: calculator `dividend`
-- `Intercompany`: manual (no calculator)
+Capsule types used by jobs for computed schedules:
+- `Accrued Expenses`: accrued expenses (also bonus accruals)
+- `Provisions`: IAS 37 provisions and their unwinding
+- `ECL Provision`: IFRS 9 simplified ECL
+- `Employee Benefits`: leave accrual + bonus
+- `Dividends`: declaration, payment, withholding
+- `Fixed Deposit`: fixed-deposit interest accruals
+- `Intercompany`: manual
 - `Capital Projects`: manual (CWIP-to-FA)
-- `M&A` / `Restructuring` / `Insurance Claim` / `Bad Debt Write-off` / `Investments`: manual (per `transaction-recipes/references/building-blocks.md` § Capsules)
+- `M&A` / `Restructuring` / `Insurance Claim` / `Bad Debt Write-off` / `Investments`: manual
+
+Older books may also hold `Prepaid Expenses`, `Deferred Revenue`, `Loan Repayment`, `Lease Accounting`, `Hire Purchase`, `Depreciation` or `Asset Disposal` capsules: schedules posted as journals before the item was kept in its register, or because the register was not available. Finalize what they already hold at each close; set up anything new in the register.
 
 Group GL by capsule for the auditor:
 ```
@@ -121,7 +154,8 @@ get_capsule(resourceId)   # returns totalTransactions (a COUNT), not the transac
 | `generate_general_ledger` | Investigation + audit-prep |
 | `generate_fixed_assets_summary` / `generate_fixed_assets_reconciliation_summary` | FA review, year-end |
 | `search_journals` / `search_invoices` / `search_bills` | Discovery + filter, every job |
-| `calculate` | Schedules + journal lines for every calculated step (posts nothing) |
+| `get_fixed_asset_totals` / `get_deferral_totals` / `get_lease_totals` / `get_loan_totals` | Register balances as at the period end, every close |
+| `generate_deferrals_reconciliation_summary` / `generate_leases_reconciliation_summary` / `generate_loans_reconciliation_summary` | Register vs general ledger: a difference names a missing or mis-coded entry |
 | `search_capsules` | Capsule lifecycle discovery |
 | `bulk_finalize_drafts` / `bulk_update_journals` | Monthly-close + every job that finalizes DRAFTs (journals go through `bulk_update_journals`) |
 | `update_account` lockDate | Period close |
@@ -148,7 +182,23 @@ Each entity is a separate Jaz org. Multi-org operations (intercompany, consolida
 1. Confirm Entity A via `get_organization(org_id: <Entity A org>)`, then run Entity A's legs with `org_id: <Entity A org>`.
 2. Confirm Entity B via `get_organization(org_id: <Entity B org>)`, then run the mirror legs with `org_id: <Entity B org>`.
 
-Every leg carries its own explicit `org_id`: a wrong "active" org silently posts to the wrong tenant and corrupts both books. See the `intercompany` recipe for the canonical pattern.
+Every leg carries its own explicit `org_id`: a wrong "active" org silently posts to the wrong tenant and corrupts both books.
+
+### Intercompany
+
+Entity A charges Entity B; nothing is computed, each leg posts in its own org:
+
+1. **Capsules:** one `Intercompany` capsule in each org (`list_capsule_types` + `create_capsule`), both titled with the same arrangement reference (e.g. `IC-MGMT-2025-Q1`).
+2. **Entity A:** `create_invoice` to Entity B (a customer in A's contacts), the line on A's intercompany revenue account, with `capsuleResourceId`.
+3. **Entity B:** `create_bill` from Entity A (a supplier in B's contacts) for the same amount, `valueDate`, reference and transaction currency, the line on B's intercompany expense account.
+4. **Settle:** in cash, `pay_bill` in B and `pay_invoice` in A with the same bank reference. When both entities charge each other, each org holds a receivable and a payable, and netting must clear both for the netted amount: in each org, apply a customer credit note to the receivable (`create_customer_credit_note` + `apply_credits_to_invoice`) and a supplier credit note to the payable (`create_supplier_credit_note` + `apply_credits_to_bill`), both coded to one IC clearing account, which nets to zero. Balances kept by journal on dedicated IC accounts net with one journal in each org (Dr IC Payable / Cr IC Receivable). A long-term balance kept as a loan is a loan the company gives on one side (route 2 above) and a `create_loan` on the other.
+5. **Reconcile each period:** A's receivable from B equals B's payable to A, compared in the transaction currency (each entity translates to its own base currency). Invoices and bills post to the receivable and payable control accounts with every other customer and supplier, so read that contact's balance: its row in `generate_aged_receivables(endDate)` in A and `generate_aged_payables(endDate)` in B, or the open totals from `search_invoices(contactId, status: 'UNPAID,PARTIALLY_PAID')` in A and `search_bills(contactId, status: 'UNPAID,PARTIALLY_PAID')` in B. Invoices and bills cannot be filtered by capsule, so compare line by line with `search_invoices(contactId, startDate, endDate)` and `search_bills(contactId, startDate, endDate)`. Only balances journaled to a dedicated IC account reconcile on the ledger: `generate_general_ledger(startDate, endDate, accountResourceIds: [<IC Receivable>])` in A and the same for IC Payable in B.
+
+| Difference | Usual cause | Fix |
+|------------|-------------|-----|
+| Entry in the wrong org | `org_id` not pinned on the leg | Delete it in the wrong org at once; confirm the org with `get_organization`, then post it again with that `org_id` |
+| Receivable and payable differ | One side posted in the next period, or one leg not posted | Timing clears next period; post the missing leg |
+| Differ only in base currency | One side booked in another currency | Agree the transaction-currency amount on both sides |
 
 ## Error handling conventions across jobs
 
@@ -159,14 +209,13 @@ Every leg carries its own explicit `org_id`: a wrong "active" org silently posts
 | 500 | Retry once with 5s backoff; on second 500 surface "escalate to support with `requestId`" |
 | 404 (resource gone) | Stale resource id (e.g., a cached `bank_account` resourceId). Re-resolve via search; surface |
 | Async PARTIAL_SUCCESS | Read `data[0].errorDetails[]`; loop back to re-execute failed rows only |
-| NOT idempotent on retry | Per `jaz-api/SKILL.md` rule 125; confirm state via search before retrying |
+| NOT idempotent on retry | Confirm state via search before retrying |
 
 ---
 
 ## Cross-references
 
-- `transaction-recipes/references/building-blocks.md`: recipe-side primitives (capsules, schedulers, calculators). Pair with this file for full context.
-- `jaz-api/SKILL.md`: the index of the numbered API rules (they live in its `references/rules-*.md`). Cited per-job by rule number for specific gotchas.
+- Each operation's own parameters and their gotchas: `describe_capabilities` with the operation's namespace (on the connector, `capabilities_read`).
 
 ### Filter limits on capsules and journals (measured 2026-09-07)
 

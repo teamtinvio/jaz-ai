@@ -30,13 +30,13 @@ The playbook walks through:
 
 ### 3. Process disposals
 
-For assets to dispose, use the calculator first:
+For assets to dispose, read the figures from the register first:
 
 ```bash
-clio calc asset-disposal --cost 50000 --salvage 5000 --life 5 --acquired 2020-01-01 --disposed 2025-06-15 --proceeds 8000 --json
+clio fixed-assets calculate-disposal <assetResourceId> --depreciation-end-date 2025-06-15 --json
 ```
 
-The calculator returns the gain or loss; it posts nothing. A registered asset is disposed of through the register, which books the disposal itself. Do not also post the calculator's full disposal journal: that books it twice.
+It returns the accumulated depreciation and net book value at disposal; it saves nothing. The register books the disposal itself when you sell or discard the asset. Do not also post a disposal journal by hand: that books it twice.
 
 ```bash
 # Scrapped: no journal
@@ -48,7 +48,7 @@ clio journals create --input sale-entry.json --json
 clio fixed-assets sell --id <assetResourceId> --depreciation-end-date 2025-06-15 --gain-loss-account <accountId> --sale-type JOURNAL_MANUAL --sale-item <journalCreditLineId> --json
 ```
 
-Compare the gain or loss the register booked with the calculator's figure.
+Compare the gain or loss the register booked with proceeds less the net book value from `calculate-disposal`.
 
 ### 4. Verify
 
@@ -62,6 +62,5 @@ clio reports generate trial-balance --to 2025-12-31 --json
 ## Key Rules
 
 - Disposals compute gain/loss: proceeds - (cost - accumulated depreciation)
-- `clio calc asset-disposal` only calculates; you post the disposal journal and update the register
+- `clio fixed-assets calculate-disposal` only reads the figures; selling or discarding the asset books the disposal
 - The register update is a separate call: `clio fixed-assets sell` (sold) or `clio fixed-assets discard` (scrapped); without it Jaz keeps depreciating the asset
-- Depreciation methods for CLI calculators: `sl` (straight-line), `ddb` (double declining), `150db`

@@ -131,11 +131,13 @@ clio invoices pay "$INVOICE_ID" \
 
 ## 5. Equipment Purchase with Depreciation
 
-Register a fixed asset, cross-check its depreciation schedule, and (for a declining-balance method only) post the charges into a capsule.
+Register a fixed asset from the bill that bought it and check the depreciation schedule the register posts.
 
 ```bash
-# Register the asset. Jaz posts straight-line depreciation itself: do not also journal it.
-clio fixed-assets create \
+# Register the asset, linked to its posted bill and active (--finalize; the CLI saves a draft
+# otherwise, and a draft posts nothing). Jaz then posts straight-line depreciation itself:
+# do not also journal it.
+ASSET_ID=$(clio fixed-assets create \
   --name "Office Printer" \
   --type "Office Equipment" \
   --amount 3600 \
@@ -144,23 +146,16 @@ clio fixed-assets create \
   --asset-account "$ASSET_ACCOUNT_ID" \
   --depreciation-method STRAIGHT_LINE \
   --effective-life 36 \
-  --residual 0
+  --residual 0 \
+  --depreciation-expense-account "$DEPRECIATION_EXPENSE_ACCOUNT_ID" \
+  --accumulated-depreciation-account "$ACCUMULATED_DEPRECIATION_ACCOUNT_ID" \
+  --purchase-bt-type PURCHASE \
+  --purchase-bt-id "$BILL_ID" \
+  --finalize \
+  --json | jq -r '.resourceId')
 
-# Cross-check the schedule (offline, no auth). --life is in YEARS; --method is sl, ddb or 150db.
-clio calc depreciation \
-  --cost 3600 \
-  --salvage 0 \
-  --life 3 \
-  --method sl \
-  --frequency monthly \
-  --currency SGD \
-  --json
-
-# Declining balance (ddb / 150db) is not a register method: register the asset with
-# --depreciation-method NO_DEPRECIATION, then post each period's charge from the calculator yourself.
-clio capsules types --json
-clio capsules create --type "$CAPSULE_TYPE_ID" --title "Office Printer depreciation" --json
-clio journals create --input dep-2026-01.json --json   # body: valueDate, journalEntries, capsuleResourceId
+# Check the schedule the register will post (read-only, saves nothing)
+clio fixed-assets schedule "$ASSET_ID" --json
 ```
 
 ## 6. Search, Filter, and Bulk-Update Workflow

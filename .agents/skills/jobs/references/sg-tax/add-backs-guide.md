@@ -2,7 +2,7 @@
 
 How to identify, classify, and quantify non-deductible expenses for the Singapore CIT computation. Each category maps to a field in `SgFormCsInput.addBacks`. For each item: what it is, why it is non-deductible, where to find it in Jaz, and what questions to ask the user.
 
-**CLI:** `clio jobs statutory-filing sg-cs --input tax-data.json --json`
+**Computation:** Jaz has no operation that runs the Form C-S computation. Pull the figures with the read operations in `data-extraction.md`, then compute in the set-off order in `losses-and-carry-forwards.md` (summarised in `wizard-workflow.md` Step 21).
 
 ---
 
@@ -26,11 +26,11 @@ Add-backs are expenses recorded in the P&L that are **not deductible for tax pur
 
 **Where to find it in Jaz:**
 
-| Source | API Endpoint |
+| Source | Operation |
 |--------|-------------|
-| P&L depreciation expense line | `POST /api/v1/generate-reports/profit-and-loss` |
-| FA summary total depreciation | `POST /api/v1/generate-reports/fixed-assets-summary` |
-| FA reconciliation depreciation | `POST /api/v1/generate-reports/fixed-assets-recon-summary` |
+| P&L depreciation expense line | `generate_profit_and_loss` |
+| FA summary total depreciation | `generate_fixed_assets_summary` |
+| FA reconciliation depreciation | `generate_fixed_assets_reconciliation_summary` |
 
 **GL keywords:** "Depreciation", "Depreciation Expense", "Dep'n"
 
@@ -351,4 +351,4 @@ When certain items are added back, a corresponding deduction may apply. The dedu
 
 **S-plated car expenses are a frequent IRAS audit target.** IRAS regularly checks that companies are not claiming tax deductions on private car expenses. Ensure the full amount is added back, including fuel, parking, ERP, insurance, and maintenance.
 
-**Keep workpaper notes.** For each add-back category, record a one-line note explaining the source and reasoning. The `addBacks.otherDescription` field covers the "other" category, but you should also document the rationale in the computation narrative. The CLI `workings` output helps with this.
+**Keep workpaper notes.** For each add-back category, record a one-line note explaining the source and reasoning. The `addBacks.otherDescription` field covers the "other" category, but you should also document the rationale in the computation narrative. The narrative `workings` in your workpaper (see `form-cs-fields.md`) is where this goes.

@@ -10,14 +10,14 @@ description: >-
   get_pseudo_sql_syntax (the static syntax guide), preview_pseudo_sql,
   export_pseudo_sql, get_pseudo_sql_export, run_pseudo_sql_and_download.
 license: MIT
-compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, load the jaz-api skill alongside this one.
+compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, use the report operations; `describe_capabilities` (`capabilities_read` on the connector) lists each one's parameters.
 metadata:
-  version: "9.29.2"
+  version: "10.0.0"
 ---
 
 # Jaz Pseudo-SQL Skill
 
-You are running ad-hoc data queries against the **curated reporting schema** in Jaz, a read-only SQL DSL exposed via the Jaz API at `/api/v1/reports/sql-query/*`. Use this skill when:
+You are running ad-hoc data queries against the **curated reporting schema** in Jaz, a read-only SQL DSL reached through the `preview_pseudo_sql`, `run_pseudo_sql_and_download`, `export_pseudo_sql` / `get_pseudo_sql_export`, `get_pseudo_sql_schema` and `get_pseudo_sql_syntax` operations. Use this skill when:
 
 - The user asks a custom analytical question that doesn't match any `download_export(exportType=...)` canonical report.
 - The user wants a specific CSV slice ("invoices over $5k issued this quarter that are still unpaid") that the structured `search_*` tools can't express cleanly.

@@ -1,23 +1,21 @@
 # Data Extraction for SG CIT Computation
 
-Step-by-step guide to extracting the data you need from the Jaz API to build the `SgFormCsInput` JSON for `clio jobs statutory-filing sg-cs`. Each phase pulls specific data and maps it to input fields.
+Step-by-step guide to extracting the data you need from Jaz to build the `SgFormCsInput` figures for the Form C-S computation. Each phase pulls specific data and maps it to input fields.
 
-**CLI:** `clio jobs statutory-filing sg-cs --input tax-data.json --json`
+**Operations:** `get_organization`, `generate_profit_and_loss` (`startDate`, `endDate`), `generate_trial_balance` (`endDate`), `generate_fixed_assets_summary` (`primarySnapshotStartDate`, `primarySnapshotEndDate`, `groupBy`), `generate_fixed_assets_reconciliation_summary`, `search_fixed_assets`, `generate_general_ledger` (`startDate`, `endDate`). Each operation's full parameters come from `describe_capabilities` (`capabilities_read` on the connector). Jaz has no operation that runs the computation itself: once the input is built, compute it as in `wizard-workflow.md` Step 21.
 
 ---
 
 ## Before You Start
 
-**Confirm the basis period.** The financial year determines which date ranges to use for every API call. Ask the user:
+**Confirm the basis period.** The financial year determines which date ranges to use for every operation call. Ask the user:
 - "What is your financial year-end?" (most SG companies: 31 December)
 - "What Year of Assessment are we computing for?"
 
 **Example:** YA 2026 with a Dec year-end means basis period = 1 Jan 2025 to 31 Dec 2025.
 
-**All API calls assume:**
-- `Authorization: Bearer <token>` header
-- `x-api-key: <key>` header
-- Base URL from the organization's Jaz instance
+**All operation calls assume:**
+- The organization is already connected (on a multi-organization connection, pass its `org_id`)
 - All dates in `YYYY-MM-DD` format
 
 ---
@@ -26,23 +24,21 @@ Step-by-step guide to extracting the data you need from the Jaz API to build the
 
 ### Step 1: Get organization details
 
-```
-GET /api/v1/organization
-```
+Call `get_organization` (no arguments).
 
-**What to extract:**
+**What to extract from the result:**
 
-| Response Field | Maps To | Purpose |
+| Result Field | Maps To | Purpose |
 |---------------|---------|---------|
-| `data.currency` | `currency` input field | Confirm it is `SGD`. If not, FX considerations apply. |
-| `data.name` | Display only | Company name for the workpaper header |
-| `data.resourceId` | Internal reference | Needed for subsequent API calls |
+| `currency` | `currency` input field | Confirm it is `SGD`. If not, FX considerations apply. |
+| `name` | Display only | Company name for the workpaper header |
+| `financialYearEnd` | Basis period | Month number (12 = December), when present |
 
-**Tip:** If the response `currency` is not SGD, the company may have multi-currency transactions. All tax computation must be in SGD; ensure all amounts are converted before feeding into the CLI.
+**Tip:** If the result's `currency` is not SGD, the company may have multi-currency transactions. All tax computation must be in SGD; ensure all amounts are converted before computing.
 
 ### Step 2: Confirm financial year dates
 
-The Jaz API does not expose financial year settings directly. Confirm the basis period dates with the user:
+`get_organization` gives at most the year-end month (`financialYearEnd`), not the dates. Confirm the basis period dates with the user:
 
 ```
 Input fields:
@@ -59,15 +55,9 @@ The P&L provides the two most important input fields: `revenue` and `accountingP
 
 ### Step 3: Generate P&L for the basis period
 
-```
-POST /api/v1/generate-reports/profit-and-loss
-{
-  "primarySnapshotDate": "2025-12-31",
-  "secondarySnapshotDate": "2025-01-01"
-}
-```
+Call `generate_profit_and_loss` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`.
 
-**What to extract:**
+**What to extract from the report:**
 
 | P&L Line | Maps To | Notes |
 |----------|---------|-------|
@@ -83,15 +73,9 @@ POST /api/v1/generate-reports/profit-and-loss
 
 ### Step 4: Export P&L for records (optional)
 
-```
-POST /api/v1/data-exports/profit-and-loss
-{
-  "startDate": "2025-01-01",
-  "endDate": "2025-12-31"
-}
-```
+Call `download_export` with `exportType: "profit-and-loss"`, `startDate: "2025-01-01"`, `endDate: "2025-12-31"` (`outputFormat` `XLSX` by default, or `PDF`).
 
-**Note:** The data export endpoint uses `startDate`/`endDate` field names, not the `primarySnapshotDate`/`secondarySnapshotDate` used by the report generator.
+**Note:** The result is `{ fileName, fileUrl }`; the link expires after about 5 minutes, so hand it to the user straight away.
 
 ---
 
@@ -101,13 +85,7 @@ The trial balance provides a cross-reference point and catches items that might 
 
 ### Step 5: Generate trial balance
 
-```
-POST /api/v1/generate-reports/trial-balance
-{
-  "startDate": "2025-01-01",
-  "endDate": "2025-12-31"
-}
-```
+Call `generate_trial_balance` with `endDate: "2025-12-31"` (the trial balance is a snapshot at that date; it takes no start date).
 
 **What to check:**
 
@@ -130,9 +108,7 @@ Fixed assets drive two key tax adjustments: depreciation add-back and capital al
 
 ### Step 6: Get FA summary
 
-```
-POST /api/v1/generate-reports/fixed-assets-summary
-```
+Call `generate_fixed_assets_summary` with `primarySnapshotStartDate: "2025-01-01"`, `primarySnapshotEndDate: "2025-12-31"`, `groupBy: "TYPE"` (or `ACCOUNT`, `CATEGORY`, `STATUS`).
 
 **What to extract:**
 
@@ -144,22 +120,13 @@ POST /api/v1/generate-reports/fixed-assets-summary
 
 ### Step 7: Get FA reconciliation (movements)
 
-```
-POST /api/v1/generate-reports/fixed-assets-recon-summary
-```
+Call `generate_fixed_assets_reconciliation_summary` with `primarySnapshotStartDate: "2025-01-01"`, `primarySnapshotEndDate: "2025-12-31"`.
 
 This shows opening NBV, additions, disposals, depreciation, and closing NBV. Use the depreciation figure to confirm the P&L charge.
 
 ### Step 8: Search fixed assets for per-item detail
 
-```
-POST /api/v1/fixed-assets/search
-{
-  "filter": { "status": { "eq": "ACTIVE" } },
-  "sort": { "sortBy": ["purchaseDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `search_fixed_assets` with `status: "ACTIVE"`, `sortBy: "purchaseDate"`, `sortOrder: "ASC"`, `limit: 1000`.
 
 **What to extract per asset:**
 
@@ -181,19 +148,9 @@ The GL provides transaction-level detail for accounts that need add-back classif
 
 ### Step 9: Drill into specific accounts
 
-```
-POST /api/v1/generate-reports/general-ledger
-{
-  "startDate": "2025-01-01",
-  "endDate": "2025-12-31",
-  "groupBy": "ACCOUNT",
-  "filter": { "account": { "resourceId": { "in": ["<accountResourceId>", "..."] } } },
-  "limit": 1000,
-  "offset": 0
-}
-```
+Call `generate_general_ledger` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `groupBy: "ACCOUNT"`, `accountResourceIds: ["<accountResourceId>", ...]`, `limit: 100`, `offset: 0`.
 
-`filter.account.resourceId.in` (max 100 ids) keeps the pull to the accounts identified in Phase 2.
+`accountResourceIds` (max 100 ids) keeps the pull to the accounts identified in Phase 2. Find an account's `resourceId` with `search_accounts`.
 
 **Target these account categories:**
 
@@ -210,20 +167,13 @@ POST /api/v1/generate-reports/general-ledger
 | "Unrealized", "FX", "Foreign Exchange" | `unrealizedFxLoss` / `deductions.unrealizedFxGain` | Separate gains from losses |
 | "Dividend Income" | `exemptDividends` | SG one-tier dividends only |
 
-**Paging:** the GL reads `offset` as a **ROW offset**, unlike the search endpoints below. Read `data.searchGeneralLedgersReport.totalElements`; while rows remain, request `offset + limit` next (0, 1000, 2000, ...). Omitting `limit` returns the whole report in one response.
+**Paging:** the GL reads `offset` as a **ROW offset**, unlike the search operations below, and returns 50 rows per call unless you set `limit`. Its result is capped near 100 KB (about 100 rows), so use `limit: 100`. While the result carries `_paging.nextOffset`, call again with `offset` set to it.
 
 ### Step 10: Search for capital items on P&L
 
 Look for large one-off expenses that might be capital in nature but were expensed on the P&L:
 
-```
-POST /api/v1/generate-reports/general-ledger
-{
-  "startDate": "2025-01-01",
-  "endDate": "2025-12-31",
-  "groupBy": "ACCOUNT"
-}
-```
+Call `generate_general_ledger` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `groupBy: "ACCOUNT"`, and `accountResourceIds` set to the expense accounts below.
 
 Review expense accounts like "Miscellaneous Expenses", "Office Expenses", "Repairs & Maintenance" for items that:
 - Exceed $5,000 in a single transaction
@@ -236,72 +186,36 @@ These should be added back via `addBacks.capitalExpOnPnl` and may qualify for ca
 
 ## Phase 6: Transaction Search for Specific Items
 
-For specific line items that need verification, use the transaction search endpoints.
+For specific line items that need verification, use the transaction search operations.
 
 ### Step 11: Search invoices for revenue verification
 
-```
-POST /api/v1/invoices/search
-{
-  "filter": {
-    "status": { "eq": "UNPAID" },
-    "valueDate": { "between": ["2025-01-01", "2025-12-31"] }
-  },
-  "sort": { "sortBy": ["valueDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `search_invoices` with `status: "UNPAID,PARTIALLY_PAID,PAID"`, `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `sortBy: "valueDate"`, `sortOrder: "ASC"`, `limit: 1000`.
 
 Use this to verify the `revenue` figure if the P&L total seems inconsistent with invoice volume.
 
 ### Step 12: Search journals for specific adjustments
 
-```
-POST /api/v1/journals/search
-{
-  "filter": {
-    "valueDate": { "between": ["2025-01-01", "2025-12-31"] }
-  },
-  "sort": { "sortBy": ["valueDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `search_journals` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `sortBy: "valueDate"`, `sortOrder: "ASC"`, `limit: 1000`.
 
 Manual journal entries often contain year-end adjustments (provisions, accruals, write-offs) that are relevant to add-back classification.
 
-### Step 13: Search for FX transactions
+### Step 13: Pull the FX gain and loss accounts
 
-```
-POST /api/v1/cashflow-transactions/search
-{
-  "filter": {
-    "businessTransactionType": { "eq": "FX_REVALUATION" },
-    "valueDate": { "between": ["2025-01-01", "2025-12-31"] }
-  },
-  "sort": { "sortBy": ["valueDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `generate_general_ledger` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `groupBy: "ACCOUNT"`, and `accountResourceIds` set to the unrealized FX gain and loss accounts (there is no FX revaluation transaction type to search by).
 
-FX revaluation journals create unrealized gains and losses. The loss portion maps to `addBacks.unrealizedFxLoss` and the gain portion maps to `deductions.unrealizedFxGain`.
+FX revaluation entries create unrealized gains and losses. The loss portion maps to `addBacks.unrealizedFxLoss` and the gain portion maps to `deductions.unrealizedFxGain`.
 
 ---
 
 ## Handling Pagination
 
-All search endpoints support pagination. The standard pattern:
+All search operations take `limit` (up to 1000) and `offset`. Every result carries a `_paging` block: while it has `_paging.nextOffset`, call again with `offset` set to it.
 
-```json
-{
-  "limit": 1000,
-  "offset": 0
-}
-```
-
-**Check the response metadata:**
-- On the search endpoints, `offset` is a **page number** (0-indexed), NOT a row-skip count. Increment `offset` by 1 for each subsequent page.
+**How offset counts:**
+- On the search operations, `offset` is a **page number** (0-indexed), NOT a row-skip count. Increment `offset` by 1 for each subsequent page.
 - Example: `offset=0` returns items 0 to 999, `offset=1` returns items 1000 to 1999, etc.
-- **The general ledger is the exception**: its `offset` is a ROW offset, so the second page of 1000 is `offset=1000` (see Phase 5).
+- **The general ledger is the exception**: its `offset` is a ROW offset and its result is capped near 100 KB (about 100 rows), so use `limit: 100` and page by `_paging.nextOffset` (see Phase 5).
 - Always aggregate totals across all pages before mapping to input fields
 - Do not assume a single page contains all results
 
@@ -382,21 +296,21 @@ After completing all phases, assemble the `SgFormCsInput`:
 
 ## Data Extraction Checklist
 
-| # | Step | Phase | API Endpoint | Input Fields Populated |
+| # | Step | Phase | Operation | Input Fields Populated |
 |---|------|-------|-------------|----------------------|
-| 1 | Organization context | Org | `GET /organization` | `currency` |
+| 1 | Organization context | Org | `get_organization` | `currency` |
 | 2 | Confirm FY dates | Org | User-provided | `ya`, `basisPeriodStart`, `basisPeriodEnd` |
-| 3 | P&L report | P&L | `POST /generate-reports/profit-and-loss` | `revenue`, `accountingProfit`, initial add-back estimates |
-| 4 | P&L export | P&L | `POST /data-exports/profit-and-loss` | Working paper backup |
-| 5 | Trial balance | TB | `POST /generate-reports/trial-balance` | Cross-reference all amounts |
-| 6 | FA summary | FA | `POST /generate-reports/fixed-assets-summary` | `addBacks.depreciation` verification |
-| 7 | FA reconciliation | FA | `POST /generate-reports/fixed-assets-recon-summary` | Depreciation charge confirmation |
-| 8 | FA search | FA | `POST /fixed-assets/search` | `capitalAllowances.assets[]` |
-| 9 | GL drill-down | GL | `POST /generate-reports/general-ledger` | All `addBacks.*` and `deductions.*` fields |
-| 10 | Capital items on P&L | GL | `POST /generate-reports/general-ledger` | `addBacks.capitalExpOnPnl` |
-| 11 | Invoice search | Txn | `POST /invoices/search` | `revenue` verification |
-| 12 | Journal search | Txn | `POST /journals/search` | Year-end adjustment review |
-| 13 | FX transactions | Txn | `POST /cashflow-transactions/search` | `addBacks.unrealizedFxLoss`, `deductions.unrealizedFxGain` |
+| 3 | P&L report | P&L | `generate_profit_and_loss` | `revenue`, `accountingProfit`, initial add-back estimates |
+| 4 | P&L export | P&L | `download_export` (`profit-and-loss`) | Working paper backup |
+| 5 | Trial balance | TB | `generate_trial_balance` | Cross-reference all amounts |
+| 6 | FA summary | FA | `generate_fixed_assets_summary` | `addBacks.depreciation` verification |
+| 7 | FA reconciliation | FA | `generate_fixed_assets_reconciliation_summary` | Depreciation charge confirmation |
+| 8 | FA search | FA | `search_fixed_assets` | `capitalAllowances.assets[]` |
+| 9 | GL drill-down | GL | `generate_general_ledger` | All `addBacks.*` and `deductions.*` fields |
+| 10 | Capital items on P&L | GL | `generate_general_ledger` | `addBacks.capitalExpOnPnl` |
+| 11 | Invoice search | Txn | `search_invoices` | `revenue` verification |
+| 12 | Journal search | Txn | `search_journals` | Year-end adjustment review |
+| 13 | FX accounts | GL | `generate_general_ledger` | `addBacks.unrealizedFxLoss`, `deductions.unrealizedFxGain` |
 
 ---
 
@@ -406,7 +320,7 @@ After completing all phases, assemble the `SgFormCsInput`:
 
 **Depreciation is the easiest add-back.** Get it from the FA summary (Phase 4), verify it matches the P&L. This single item is often the largest add-back and requires zero judgment.
 
-**Ask the user for carry-forwards.** The Jaz API does not store prior-year tax computation data. You MUST ask: "Do you have any unabsorbed losses, capital allowances, or donations brought forward from previous YAs?" If they have a prior-year Form C-S or tax computation, the carry-forward figures are on that document.
+**Ask the user for carry-forwards.** Jaz does not store prior-year tax computation data. You MUST ask: "Do you have any unabsorbed losses, capital allowances, or donations brought forward from previous YAs?" If they have a prior-year Form C-S or tax computation, the carry-forward figures are on that document.
 
 **IFRS 16 is a common gotcha.** If the company has operating leases accounted for under IFRS 16, the P&L will show ROU depreciation and lease interest instead of the actual lease payments. For tax purposes: add back the ROU depreciation (`addBacks.rouDepreciation`) and lease interest (`addBacks.leaseInterest`), then deduct the actual lease payments (`deductions.actualLeasePayments`). Ask: "Do you have any operating leases (office, equipment) accounted for under IFRS 16?"
 

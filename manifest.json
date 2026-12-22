@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "9.29.2",
+  "version": "10.0.0",
   "description": "Fastest ledger for agents",
-  "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
+  "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
     "name": "Jaz",
     "email": "build.with@jaz.ai",
@@ -922,10 +922,6 @@
     {
       "name": "get_pseudo_sql_syntax",
       "description": "The pseudo-SQL syntax guide. Static (identical for every organization), so fetch it once and cache on `version`. Skip it entirely if the jaz-pseudo-sql skill is already loaded. Table and column names come from get_pseudo_sql_schema."
-    },
-    {
-      "name": "calculate",
-      "description": "Offline: returns the schedule and each step's journal lines. Posts nothing. Never compute by hand. A lease, loan, prepaid or deferred revenue kept on the books goes in its register (leases, loans, deferrals).\n\nRequired per type: loan (principal, annualRate, termMonths); lease (monthlyPayment, termMonths, annualRate); depreciation (cost, salvageValue, usefulLifeYears); prepaid-expense (amount, periods); deferred-revenue (amount, periods); fx-reval (amount, bookRate, closingRate, rateDirection); ecl (buckets); provision (amount, annualRate, termMonths); fixed-deposit (principal, annualRate, termMonths); asset-disposal (cost, salvageValue, usefulLifeYears, acquisitionDate, disposalDate, proceeds); accrued-expense (amount, periods); leave-accrual (employees, daysPerYear, dailyRate); dividend (amount, declarationDate, paymentDate). lease covers IFRS 16 and hire purchase (usefulLifeMonths).\n\nPost: create_capsule (list_capsule_types first), then create_journal / create_bill / create_invoice / create_cash_in / create_cash_out per step with capsuleResourceId. Same amount every period: one create_scheduled_journal. A step with no date: ask for the posting date, never assume today. A cash step with a second bank-side line (withholding tax): net cash entry plus a journal for that line.\n\nfx-reval is VERIFICATION ONLY: Jaz revalues foreign currency at period end, so posting double-counts."
     },
     {
       "name": "create_scheduled_journal",

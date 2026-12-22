@@ -2,8 +2,7 @@
 
 How to classify fixed assets for Singapore capital allowance claims. Capital allowances (CA) are the tax equivalent of accounting depreciation; they allow the cost of qualifying capital assets to be deducted over time for tax purposes. Accounting depreciation is always added back; CA is claimed separately.
 
-**CLI:** `clio jobs statutory-filing sg-ca --input assets.json --json` (per-asset CA schedule)
-**CLI:** `clio jobs statutory-filing sg-cs --input tax-data.json --json` (full tax computation with CA)
+**Computation:** Jaz has no operation for the CA schedule or the Form C-S computation. Pull the asset register with `search_fixed_assets` and `generate_fixed_assets_summary`, then compute each asset's claim with the rules in Step 4 below.
 
 ---
 
@@ -25,7 +24,7 @@ The difference between depreciation added back and CA claimed creates a permanen
 
 ## Capital Allowance Categories
 
-Six categories, each with a different write-off rate and statutory basis. These map directly to the `AssetCategory` type in the CLI.
+Six categories, each with a different write-off rate and statutory basis. Each asset in the schedule carries exactly one of these `category` codes.
 
 ### Computer Equipment: Section 19A(1)
 
@@ -105,7 +104,7 @@ Six categories, each with a different write-off rate and statutory basis. These 
 **Cap mechanics:**
 - The $30,000 cap is per YA, across ALL low-value assets combined
 - If total low-value asset cost exceeds $30,000, the excess must be classified as `general` (3-year write-off)
-- The CLI automatically enforces the cap and flags when it is breached (`lowValueCapped: true` in output)
+- Enforce the cap across the schedule yourself and note in the workpaper when it is breached (`lowValueCapped: true`)
 
 **Decision tree:**
 1. Does the asset cost $5,000 or less? --> Potential low-value asset.
@@ -170,7 +169,7 @@ Six categories, each with a different write-off rate and statutory basis. These 
 **Write-off period election:**
 - The taxpayer elects the write-off period: 5, 10, or 15 years
 - Once elected, the period is irrevocable for that asset
-- Default in the CLI is 5 years. To use 10 or 15, set `ipWriteOffYears` on the asset.
+- Default is 5 years. To use 10 or 15, set `ipWriteOffYears` on the asset.
 
 **Decision tree:**
 1. Is this a qualifying IP right (patent, trademark, copyright, registered design, software license)? --> If yes, classify as `ip`.
@@ -236,18 +235,11 @@ Six categories, each with a different write-off rate and statutory basis. These 
 
 ### Step 1: Pull the FA register
 
-```
-POST /api/v1/fixed-assets/search
-{
-  "filter": { "status": { "eq": "ACTIVE" } },
-  "sort": { "sortBy": ["purchaseDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `search_fixed_assets` with `status: "ACTIVE"`, `sortBy: "purchaseDate"`, `sortOrder: "ASC"`, `limit: 1000`. While the result carries `_paging.nextOffset`, call again with `offset` set to it.
 
 ### Step 2: Map each asset to a CA category
 
-For each asset in the response, classify based on the `typeName` and `name` fields:
+For each asset in the result, classify based on the `typeName` and `name` fields:
 
 | Jaz Asset Type / Name Pattern | Likely CA Category | Verify |
 |------------------------------|-------------------|--------|
@@ -276,20 +268,24 @@ For each qualifying asset:
 }
 ```
 
-**`priorYearsClaimed`:** This field tracks how much CA has already been claimed in prior YAs for this asset. The Jaz API does not store tax-specific CA data; you must ask the user or refer to prior-year tax computations.
+**`priorYearsClaimed`:** This field tracks how much CA has already been claimed in prior YAs for this asset. Jaz does not store tax-specific CA data; you must ask the user or refer to prior-year tax computations.
 
 - For assets acquired in the current basis period: `priorYearsClaimed = 0`
 - For 100% categories (computer, automation, low-value): if acquired in a prior year, `priorYearsClaimed` should equal `cost` (fully claimed in year 1)
 - For 3-year assets (general, renovation): `priorYearsClaimed = cost x (1/3) x years already claimed`
 - For IP assets: `priorYearsClaimed = cost x (1/N) x years already claimed` where N = elected write-off period
 
-### Step 4: Run the CA schedule
+### Step 4: Compute the CA schedule
 
-```bash
-clio jobs statutory-filing sg-ca --input assets.json --json
-```
+No Jaz operation computes this; work each asset through these rules:
 
-The output provides a per-asset schedule with:
+1. **Annual rate:** 100% for `computer`, `automation`, `low-value`; 1/3 for `general` and `renovation`; 1/N for `ip` (N = `ipWriteOffYears`, default 5).
+2. **Claim:** `cost x rate`, capped at `cost - priorYearsClaimed` (zero once fully claimed).
+3. **Low-value cap:** total `low-value` claims this YA capped at $30,000, applied asset by asset in list order; any excess is reclassified to `general`.
+4. **S14Q cap:** total `renovation` claims capped at $300,000 for the 3-year block.
+5. **Total:** the sum of claims is `capitalAllowances.currentYearClaim`; unabsorbed CA brought forward is added only at set-off (see `losses-and-carry-forwards.md`).
+
+The schedule you produce shows, per asset and in total:
 - Current year claim per asset
 - Total claimed to date per asset
 - Remaining unabsorbed per asset
@@ -320,7 +316,7 @@ If the company has unabsorbed (unclaimed) CA from prior YAs, these are carried f
 
 **2. Claiming CA on leasehold land.** The cost of land (including leasehold interest) does not qualify for CA. Only the building or improvements on the land qualify, and only if used for industrial purposes (for S19) or if it constitutes qualifying renovation (S14Q).
 
-**3. Exceeding the low-value cap.** The $30,000/YA cap catches many first-time preparers. If a company buys 8 items at $5,000 each ($40,000 total), only $30,000 qualifies for immediate write-off. The remaining $10,000 must be reclassified to `general` (3-year write-off). The CLI handles this automatically.
+**3. Exceeding the low-value cap.** The $30,000/YA cap catches many first-time preparers. If a company buys 8 items at $5,000 each ($40,000 total), only $30,000 qualifies for immediate write-off. The remaining $10,000 must be reclassified to `general` (3-year write-off). Apply the cap across the whole schedule (Step 4, rule 3).
 
 **4. Forgetting prior-year claims on multi-year assets.** For `general` (3-year) and `ip` (5/10/15-year) assets, the current-year CA depends on how much was claimed in prior years. Failing to set `priorYearsClaimed` correctly results in double-claiming or under-claiming.
 
@@ -338,6 +334,6 @@ If the company has unabsorbed (unclaimed) CA from prior YAs, these are carried f
 
 **Ask about S-plates early.** If the company has motor vehicles, the S-plate vs Q-plate question is the first thing to resolve. It affects both the CA schedule (no CA for S-plate) and the add-backs (`addBacks.privateCar` for all S-plate expenses).
 
-**The CLI is your calculation engine.** Do not manually compute CA schedules. Feed the asset list into `clio jobs statutory-filing sg-ca` and use the output. It handles: multi-year spreading, low-value cap enforcement, IP write-off period election, and prior-year claim tracking.
+**Work the schedule asset by asset.** Apply the Step 4 rules to every asset in one table, not from memory. They cover multi-year spreading, the low-value cap, the IP write-off period election, and prior-year claim tracking. Show the table to the user before using its total.
 
 **For first-time filers:** All assets acquired since incorporation are potentially claimable. Go through the entire FA register and build the complete CA schedule. For subsequent years, only new acquisitions and continuing multi-year claims are needed.

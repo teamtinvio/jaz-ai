@@ -2,7 +2,7 @@
 
 > Produce the filing-ready summary + supporting detail for IRAS F5 (SG) or BIR Form 2550Q (PH). Does NOT file; produces the numbers + supporting detail. Walk the steps below in order, calling the named platform tools directly.
 
-## Tools and calculators this job uses
+## Tools this job uses
 
 ### Platform tools
 - **`generate_vat_ledger(startDate: <period-start>, endDate: <period-end>)`**, step 1: the canonical tax ledger. Returns input + output tax totals + per-tax-profile breakdown.
@@ -12,12 +12,12 @@
 - **`quick_fix_line_items(entity: 'invoices' | 'bills', lineItemResourceIds, attributes)`**, step 5 corrections: re-assign the tax profile on the affected lines if errors are found. The tax profile sits on each line, so the fix is at line level.
 - **`download_export(exportType: 'analysis-exchange-rate-audit', startDate, endDate)`**, step 6 pre-filing check: FX rates outside expected band can shift GST on FX invoices.
 - **`generate_trial_balance(endDate: <period-end>)`**, step 7 GST account reconciliation: `GST Control` / `Input Tax Recoverable` / `Output Tax Payable` accounts.
-- **`search_filing_submissions(periodYear: <year>, sortBy: 'filingDueDate', sortOrder: 'ASC')`**: the filings already on record for the organization (PH BIR forms such as 2550Q, and SG GST F5): period, due date, tax due, lifecycle and payment status. Use it before step 8 to see whether the quarter was already filed or is awaiting the client. Read only; add `formType: '2550Q'` to narrow. CLI: `clio filing-submissions search --period-year <year>`.
+- **`search_filing_submissions(periodYear: <year>, sortBy: 'filingDueDate', sortOrder: 'ASC')`**: the filings already on record for the organization (PH BIR forms such as 2550Q, and SG GST F5): period, due date, tax due, lifecycle and payment status. Use it before step 8 to see whether the quarter was already filed or is awaiting the client. Read only; add `formType: '2550Q'` to narrow.
 
 ### Cross-references
 - Org inputs this job needs (confirm with the user when not already on file): the GST scheme, the GST registration number, and the country code (`SG` | `PH`).
 - Sibling jobs: `quarter-end-close.md` Q1 (this job is the canonical Q1 detail), `month-end-close.md` (monthly tax-profile maintenance feeds this).
-- API rules: `jaz-api/SKILL.md` rule 100 (tax-profile scoping), rule 45 (withholding tax codes for PH), rule 98 (WHT codes).
+- Payload shapes: each operation's own parameters (`describe_capabilities` with its namespace, e.g. `tax_profiles`; on the connector, `capabilities_read`). Watch tax-profile scoping and the PH withholding tax (WHT) codes.
 
 ---
 
@@ -110,7 +110,7 @@ quick_fix_line_items({
 
 Mirror for bills with `entity: 'bills'`. Ledger Find & Fix (`preview_ledger_find_fix`) does not change tax profiles, so these per-type calls are the route for this correction.
 
-Per `jaz-api/SKILL.md` rule 107: Quick Fix returns 207 Multi-Status on partial failures; retry only failed resourceIds.
+Quick Fix returns 207 Multi-Status on partial failures; retry only failed resourceIds.
 
 After corrections: re-run step 1 `generate_vat_ledger` for the corrected period. Totals will shift.
 
@@ -171,7 +171,7 @@ Save the filing summary for the quarter. The user files via the appropriate port
 | Step 2 | Tax profile missing for jurisdiction | `create_tax_profile(...)` per IRAS / BIR spec. Halt and surface to practitioner: practitioner judgment on rate. |
 | Step 3 | Per-invoice GST ≠ tax-ledger output total | Investigate per-invoice tax-profile assignment. Quick Fix typically resolves. |
 | Step 4 | BL bills coded as TX | Quick Fix re-assigns to BL. Practitioner approval required (changes input tax claim). |
-| Step 5 | `quick_fix_line_items` 207 Multi-Status | Retry only failed resourceIds (per rule 107). Likely cause: invoice in locked period. |
+| Step 5 | `quick_fix_line_items` 207 Multi-Status | Retry only the resourceIds listed in `failed[]`. Likely cause: invoice in locked period. |
 | Step 7 | TB GST Control ≠ tax-ledger net | Surface to practitioner. Investigate manual journals against GST accounts. Auditor will catch this if unresolved. |
 | Step 8 | Box 13 Revenue ≠ P&L Operating Revenue | Box 13 includes ALL revenue (zero-rated + exempt + standard); P&L may show split. Re-confirm Box 13 definition with IRAS. |
 | Filing rejected by myTax / BIR | (post-filing) | Pull rejection reason. Amend filing summary; refile within allowed window. Practitioner judgment on penalty exposure. |

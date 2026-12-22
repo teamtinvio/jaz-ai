@@ -2,7 +2,7 @@
 
 Foundational context for Singapore corporate income tax (CIT). Read this first before working on any CIT computation, Form C-S preparation, or tax adjustment classification.
 
-**CLI:** `clio jobs statutory-filing sg-cs --help`
+**Computation:** Jaz has no operation that runs the Form C-S computation. Pull the figures with the read operations in `data-extraction.md` and compute as in `wizard-workflow.md` Step 21.
 
 ---
 
@@ -66,7 +66,7 @@ An even simpler version for micro businesses.
 
 ### Form C (Full)
 
-For companies that do not qualify for C-S or C-S Lite. Requires detailed financial statements, tax computation, and supporting schedules. Not covered by the `clio jobs statutory-filing sg-cs` command; use a tax agent.
+For companies that do not qualify for C-S or C-S Lite. Requires detailed financial statements, tax computation, and supporting schedules. Not covered by this Form C-S computation; use a tax agent.
 
 ---
 
@@ -128,7 +128,7 @@ For all other companies (not on SUTE).
 | Next $190,000 | $10,001 to $200,000 | 50% | Up to $16,150 |
 | **Maximum saving** | | | **$17,425 per YA** |
 
-**Note:** PTE applies automatically unless SUTE is elected. For the `clio jobs statutory-filing sg-cs` input, set `exemptionType` to `'sute'`, `'pte'`, or `'none'`.
+**Note:** PTE applies automatically unless SUTE is elected. In the `SgFormCsInput`, set `exemptionType` to `'sute'`, `'pte'`, or `'none'`.
 
 ---
 
@@ -142,7 +142,7 @@ IRAS occasionally grants a CIT rebate (percentage discount on gross tax, subject
 | 2025 | 50% | $40,000 |
 | 2026 | 40% | $40,000 |
 
-The `clio jobs statutory-filing sg-cs` engine applies the correct rebate for the given YA automatically. If a YA has no rebate in the schedule, the rebate is zero.
+Apply the rebate for the given YA from this table (rate on gross tax, capped). If a YA has no rebate in the table, the rebate is zero.
 
 ---
 
@@ -202,6 +202,6 @@ Accounting Profit (from P&L)
 
 **Accounting depreciation is ALWAYS added back.** This is the single most common add-back. Depreciation per the books is non-deductible; capital allowances (tax depreciation) replace it. No exceptions.
 
-**Keep it stateless.** The `clio jobs statutory-filing sg-cs` engine is a pure computation tool. It does not store or retrieve prior-year data. The agent must provide carry-forward balances (unabsorbed losses, unabsorbed CA, unabsorbed donations) from the user or prior-year workpapers.
+**Prior years are not in Jaz.** Jaz stores no prior-year tax computation data. The agent must provide carry-forward balances (unabsorbed losses, unabsorbed CA, unabsorbed donations) from the user or prior-year workpapers.
 
 **Common SMB profile:** Revenue under $5M, standard trade income, no foreign tax credits, no group relief. This describes the vast majority of companies that file Form C-S.

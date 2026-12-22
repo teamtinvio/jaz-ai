@@ -13,14 +13,13 @@ Agent skills for the [Jaz](https://jaz.ai) accounting platform. Works with [Clau
 | **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
 | **jaz-conversion** | Xero, QuickBooks, Sage, MYOB, Excel migration: CoA mapping, FX, clearing accounts, trial balance verification |
 | **jaz-jobs** | 12 job playbooks (month / quarter / year-end, bank-recon, document-collection, GST/VAT, payment-run, credit-control, supplier-recon, audit-prep, FA-review, statutory-filing) + Singapore Form C-S |
-| **jaz-recipes** | 16 recipe playbooks (IFRS: loans, IFRS 16 leases, depreciation, FX reval, ECL, IAS 37 provisions, asset disposal, intercompany, capital WIP) + 13 calculators |
 | **jaz-pseudo-sql** | Read-only pseudo-SQL over the curated reporting schema for ad-hoc questions |
 | **jaz-kit** | Multi-organization operator workspace: per-org context, resumable closes, review queue |
 
 ## Install
 
 ```bash
-# Auto-detect your AI tool and install all 8 skills
+# Auto-detect your AI tool and install all 7 skills
 npx jaz-clio init
 
 # Or one skill at a time

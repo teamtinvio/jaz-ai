@@ -2,20 +2,22 @@
 name: jaz-kit
 description: >-
   Use this skill when an accountant, bookkeeper, or owner is running real books
-  in Jaz across one or more organizations from the terminal: setting up a
+  in Jaz across one or more organizations: setting up a
   workspace, switching between clients, running a month/quarter/year close that
   survives across sessions, or clearing a queue of drafts for review. Triggers
   on "open <org>", "close the books for June", "what needs my review",
   "what's due", "add another organization".
 license: MIT
-compatibility: Works with Claude Code, Codex CLI, Cursor, Copilot, Claude Cowork, Claude.ai, and any agent that reads markdown. Multi-organization workflows need the `clio` CLI (`npm i -g jaz-clio`); a single organization works through MCP tools alone. Load alongside jaz-jobs for close playbooks, jaz-recipes for IFRS patterns, jaz-api for payload shapes, jaz-conversion for migrations.
+compatibility: Works with Claude Code, Codex CLI, Cursor, Copilot, Claude Cowork, Claude.ai, and any agent that reads markdown. Reaches Jaz through its tools (the Jaz connector, or the CLI in a terminal); the workspace folder needs an agent that can write files, and without one the kit keeps its state in the conversation. Load alongside jaz-jobs for close playbooks and jaz-conversion for migrations.
 metadata:
-  version: "9.29.2"
+  version: "10.0.0"
 ---
 
 # Jaz Kit
 
 The operator layer for people who run books in Jaz. Where the other skills know *how to do accounting*, this one knows *whose books these are, what was decided last time, and where the close left off*.
+
+Operations are named as Jaz's tools name them (`get_organization`, `search_journals`); in a terminal, the jaz-cli skill gives the matching `clio` command.
 
 ## The problem it solves
 
@@ -31,7 +33,6 @@ Jaz Kit gives each organization a folder: what the organization is, how it likes
   _shared/policies/ skills/      firm-wide, applies to every organization
   orgs/<slug>/
     ORG.md                       the close config + session journal
-    .env                         optional API-key access only (gitignored)
     policies/ rules/ skills/     how this organization works
     scripts/  work/              automations · scratch (swept on exit, after asking)
     closes/<period>/
@@ -39,20 +40,22 @@ Jaz Kit gives each organization a folder: what the organization is, how it likes
       workpapers/                permanent audit file
 ```
 
-ORG.md's `organization_id` identifies the company's ledger. Use OAuth by default: sign in with `clio auth login`, then pin every command with `--org oauth:<organization_id>`. CLI and local MCP share the local sign-in; tokens stay outside the kit. Hosted MCP uses its own OAuth connection and the same explicit organization ID. Verify that each connection returns that ID before work. Existing per-company `.env` API keys remain an optional route; see `references/workspace.md`.
+ORG.md's `organization_id` identifies the company's ledger. Sign-in belongs to the connection (the Jaz connector's own sign-in, or the CLI's); tokens never enter the kit. When several organizations are reachable, `list_organizations` names them and every call passes the recorded ID as `org_id`; if `list_organizations` isn't offered, the connection reaches one organization. Verify with `get_organization` that the connection returns that ID before work. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
+
+**No folder?** Where Claude cannot write files (Claude.ai, a connector-only chat), the kit runs without one: show the ORG.md and CLOSE.md text in the conversation for the user to keep (a Claude Project's knowledge is a good home), record each decision with `jot` as the flows already do, and read past ones back with `recall`. The ledger stays authoritative either way.
 
 ## Operations
 
-Every flow is specified in `references/flows.md`; that file is the procedure, and Claude Code's `/jk-*` commands are thin pointers into it. In agents without slash commands, the trigger phrases below reach the same flows.
+Every flow is specified in `references/flows.md`; that file is the procedure. The intent in plain words (or the flow's trigger phrases) reaches each flow. The last column lists Claude Code commands, which the Claude directory plugin doesn't include; where they are installed they are thin pointers into the same flows.
 
-| Intent | Flow | Command |
+| Intent | Flow | Claude Code command |
 |---|---|---|
 | Set up the kit · add a company | `setup` | `/jk-setup` |
 | Start work on one organization | `open` | `/jk-open <org>` |
 | Run a period close | `close` | `/jk-close <period>` |
 | Clear the draft review queue | `review` | `/jk-review` |
 | See every organization at a glance | `status` | `/jk-status` |
-| Connect, check, or rotate a key | `keys` | `/jk-keys` |
+| Reconnect; API keys are a terminal setup (jaz-cli skill) | `keys` | `/jk-keys` |
 | Record how this organization works | `policy` | `/jk-policy` |
 | Save a procedure for next time | `teach` | `/jk-teach` |
 | Checkpoint mid-close | `save` | `/jk-save` |
@@ -73,12 +76,12 @@ The value is that they say it once.
 
 ## What this skill does not do
 
-It does not perform accounting. Close playbooks live in **jaz-jobs**, transaction patterns and calculators in **jaz-recipes**, payload shapes and error handling in **jaz-api**, migrations in **jaz-conversion**. When a flow reaches real work, it loads the relevant skill and follows it. If you find yourself about to write an accounting procedure into this skill, extend the right one instead and link to it.
+It does not perform accounting. Close playbooks and the methods for figures computed at close live in **jaz-jobs**, migrations in **jaz-conversion**; each operation's own parameters come from `describe_capabilities`. When a flow reaches real work, it loads the relevant skill and follows it. If you find yourself about to write an accounting procedure into this skill, extend the right one instead and link to it.
 
 ## Supporting files
 
 - **[references/flows.md](./references/flows.md)**: the ground rules and the canonical procedure for every operation
-- **[references/workspace.md](./references/workspace.md)**: KIT.md, ORG.md, and `.env` schemas; the auth model; sharing a kit across a team
+- **[references/workspace.md](./references/workspace.md)**: KIT.md and ORG.md schemas; the auth model; sharing a kit across a team
 - **[references/close-state.md](./references/close-state.md)**: CLOSE.md schema, the resume protocol, review-pack and close-summary formats
 - **[references/org-interview.md](./references/org-interview.md)**: what to read automatically, and the four questions worth asking
 - **[references/templates.md](./references/templates.md)**: copy-paste scaffolds for every file the kit creates

@@ -342,7 +342,7 @@ List of fixed assets with cost, accumulated depreciation, and net book value.
 - Columns: Asset Code/Name, Description, Cost/Original Value, Accumulated Depreciation, Net Book Value
 - May include: Purchase Date, Category, Depreciation Rate/Method
 
-**Use:** Required for Full Conversion if the company has fixed assets. Assets are imported via `POST /api/v1/transfer-fixed-assets` (dedicated endpoint that preserves accumulated depreciation).
+**Use:** Required for Full Conversion if the company has fixed assets. Assets are imported via `transfer_fixed_asset` (`saveAsDraft: false`; several: `bulk_upsert_fixed_assets`), which preserves accumulated depreciation. Bulk rows need `registrationType: "TRANSFER"`, `accumulatedDepreciationAtTransferDate` and `bookValueAtTransferDate`, and every date as epoch milliseconds, unlike `transfer_fixed_asset`'s `YYYY-MM-DD`.
 
 **Watch for:** "Schedule 8" or similar numbered schedules may be auditor-prepared Sales & Purchases schedules (type 17), not Fixed Asset Registers; always check content.
 

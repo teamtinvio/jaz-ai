@@ -38,15 +38,11 @@ From the aging report, build a prioritized list of overdue customers (default th
 
 ### 4. Assess bad debts
 
-For severely overdue amounts, consider ECL provisioning:
-
-```bash
-clio calc ecl --current <amt> --30d <amt> --60d <amt> --90d <amt> --120d <amt> --rates 0.5,1,3,10,50 --json
-```
+For severely overdue amounts, consider ECL provisioning: multiply each aging bucket of the aged receivables by its loss rate (for example 0.5%, 1%, 3%, 10%, 50%) and add them up. Show the user the working.
 
 ### 5. Record provisions (if needed)
 
-Re-run the calculator with `--existing-provision <amt>` to get the top-up (`adjustmentRequired`) and its journal lines. It posts nothing. Then book the top-up yourself:
+The top-up is the ECL less the provision already on the books. Book it yourself once the user agrees:
 
 ```bash
 clio capsules types --json

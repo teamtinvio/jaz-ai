@@ -1,5 +1,17 @@
 # Changelog
 
+## [10.0.0] - 2026-12-22
+
+### Added
+- Claude directory plugin in `plugin/`: the Jaz connector plus the jobs, conversion, pseudo-SQL and Jaz Kit skills.
+
+### Changed
+- Jobs, conversion, pseudo-SQL and Jaz Kit skills name Jaz's operations, so they work through the connector.
+
+### Removed
+- The offline financial calculators (the `calculate` tool and `clio calc`). Leases, loans, deferrals and fixed assets are handled in their registers.
+- The transaction-recipes (jaz-recipes) skill. Leases, loans, prepaid expenses, deferred revenue and fixed assets are handled in their registers, and the close playbooks in the jobs skill carry the formulas for accruals, provisions, ECL and FX revaluation.
+
 ## [9.29.2] - 2026-12-22
 
 ### Changed

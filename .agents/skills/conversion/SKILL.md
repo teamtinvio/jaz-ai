@@ -10,16 +10,16 @@ description: >-
   import, or switching accounting software, whenever a customer's prior system
   is Xero, QuickBooks, Sage, MYOB, or an Excel-based ledger.
 metadata:
-  version: "9.29.2"
+  version: "10.0.0"
 ---
 
 # Jaz Conversion Skill
 
 You are performing an **accounting data conversion**: migrating a customer's financial data from their previous accounting software (Xero, QuickBooks, Sage, MYOB, or Excel-based systems) into Jaz.
 
-> **Jaz-native, not generic.** The clearing-account pattern, the CoA-bulk-upsert all-or-nothing semantics, the `currencyCode`-string-silently-ignored-on-invoices gotcha, the `bulk_upsert_invoice_line_items` PARTIAL_SUCCESS path: every rule in this skill is an opinion shaped by Jaz's specific API behavior, not by generic migration theory. Source-system mapping (Xero, QB, Sage) is included only as input parsing; everything downstream is Jaz-shaped.
+> **Jaz-native, not generic.** The clearing-account pattern, the CoA bulk upsert's dedup-by-name failed rows, the `currencyCode`-string-silently-ignored-on-invoices gotcha, the `bulk_upsert_invoice_line_items` PARTIAL_SUCCESS path: every rule in this skill is an opinion shaped by Jaz's specific API behavior, not by generic migration theory. Source-system mapping (Xero, QB, Sage) is included only as input parsing; everything downstream is Jaz-shaped.
 
-**This skill provides Jaz-contextual conversion domain knowledge. For API details (field names, endpoints, gotchas), load the `jaz-api` skill alongside this one.**
+**This skill provides Jaz-contextual conversion domain knowledge. For an operation's exact fields, read its own parameters: `describe_capabilities` with the namespace (`capabilities_read` on the connector).**
 
 ## Data transfer: the setup and opening balances (start here)
 
@@ -73,7 +73,7 @@ Config Mode and Quick Conversion are the data transfer's FOUNDATIONS and BALANCE
 
 ## Conversion Pipeline
 
-Every conversion follows this pipeline. Steps 1-3 use the parser + AI. Steps 4-8 use the jaz-api skill.
+Every conversion follows this pipeline. Steps 1-3 use the parser + AI. Steps 4-8 call the Jaz operations, checked against their own parameters.
 
 ### Step 1: Intake
 Receive customer files. Organize by type. Expect messy Excel files with grouped sections, merged cells, subtotals, and inconsistent formatting.
@@ -135,7 +135,7 @@ Before any API calls, present a summary for human review:
 Create records via Jaz API. Follow the dependency order:
 1. **Phase 0:** Probe (discover existing resources: accounts, contacts, tax profiles)
 2. **Phase 1A:** Currencies → FX Rates (rates must come AFTER currencies are enabled)
-3. **Phase 1B:** CoA via `POST /api/v1/chart-of-accounts/bulk-upsert`
+3. **Phase 1B:** CoA via `bulk_upsert_chart_of_accounts`
 4. **Phase 1C:** Contacts → Items (items reference accounts + tax profiles)
 5. **Phase 1D:** Cleanup stale conversions (search + delete CONV-INV-*, CONV-BILL-*, etc.)
 6. **Phase 2:** Conversion invoices (AR), bills (AP), customer credit notes, supplier credit notes
@@ -158,20 +158,20 @@ If TB doesn't match, identify the discrepancy:
 
 ## Critical Rules
 
-1. **TTB has its own tool**: `create_transfer_trial_balance` (`POST /api/v1/transfer-trial-balance`) posts the opening balance entries, always ACTIVE, with its own reference and no lock date check. Lock date is set separately via CoA API.
-2. **Fixed asset transfers use `POST /api/v1/transfer-fixed-assets`**, not the "new asset" endpoint. Preserves accumulated depreciation.
-3. **Clearing accounts must net to zero**: if they don't, something was missed in the conversion.
-4. **Never project TB before execution**: verify AFTER, then triage.
-5. **FYE exchange rates + original dates**: Quick conversion uses original dates (for aging) but explicit FYE rate via `currency: { sourceCurrency, exchangeRate }` on every FX transaction. Prior UGL is in the TTB; explicit rate ensures zero UGL in Jaz. See `references/edge-cases.md`.
-6. **System-generated CoA accounts cannot be deleted**: discover them via API before attempting a wipe-and-replace.
-7. **100% accuracy is required**: customer's accountant signs off on TB match. No rounding errors, no missing balances.
-8. **Always load `jaz-api` skill alongside this one**: this skill has conversion domain knowledge, `jaz-api` has API field names and gotchas, and `jaz-api-reference` has the endpoints.
-9. **Filter noise from aging reports before creating contacts**: AR/AP aging reports contain subtotal rows, dates, column headers, and numeric-only strings that are NOT contact names. Reject them to avoid creating garbage contacts. See `references/mapping-rules.md`.
-10. **TTB routing differs between Quick and Full**: Quick routes AR/AP through clearing accounts (conversion invoices already hold the real AR/AP). Full posts directly to all accounts (detailed transactions follow). See `references/option1-full.md`.
+1. **TTB has its own tool**: `create_transfer_trial_balance` posts the opening balance entries, always ACTIVE, with its own reference and no lock date check. Lock date is set separately, per account, via `lockDate` on `bulk_upsert_chart_of_accounts`.
+2. **Fixed asset transfers use `transfer_fixed_asset`** (several: `bulk_upsert_fixed_assets`), not `create_fixed_asset`. Preserves accumulated depreciation via `bookValueAccumulatedDepreciationAmount`; send `saveAsDraft: false`. Bulk rows are shaped differently: `registrationType: "TRANSFER"`, `accumulatedDepreciationAtTransferDate` + `bookValueAtTransferDate`, and every date as epoch milliseconds (a `YYYY-MM-DD` string fails).
+3. **Conversion documents post ACTIVE**: send `saveAsDraft: false` on every `create_invoice`, `create_bill`, `create_customer_credit_note`, `create_supplier_credit_note` and `create_journal`. They default to a draft, and a draft posts nothing: the clearing accounts don't net, the TB won't match, and `pay_invoice` refuses it.
+4. **Clearing accounts must net to zero**: if they don't, something was missed in the conversion.
+5. **Never project TB before execution**: verify AFTER, then triage.
+6. **FYE exchange rates + original dates**: Quick conversion uses original dates (for aging) but explicit FYE rate via `currency: { sourceCurrency, exchangeRate }` on every FX transaction. Prior UGL is in the TTB; explicit rate ensures zero UGL in Jaz. See `references/edge-cases.md`.
+7. **System-generated CoA accounts cannot be deleted**: discover them via API before attempting a wipe-and-replace.
+8. **100% accuracy is required**: customer's accountant signs off on TB match. No rounding errors, no missing balances.
+9. **Check each operation's own parameters before the first call**: this skill has conversion domain knowledge; `describe_capabilities` (`capabilities_read` on the connector) with the namespace gives each operation's field names, required fields and limits.
+10. **Filter noise from aging reports before creating contacts**: AR/AP aging reports contain subtotal rows, dates, column headers, and numeric-only strings that are NOT contact names. Reject them to avoid creating garbage contacts. See `references/mapping-rules.md`.
+11. **TTB routing differs between Quick and Full**: Quick routes AR/AP through clearing accounts (conversion invoices already hold the real AR/AP). Full posts directly to all accounts (detailed transactions follow). See `references/option1-full.md`.
 
 ## See Also
 
-- **jaz-api**: Field names, error codes, and gotchas (load alongside this skill)
-- **jaz-api-reference**: Endpoint request/response examples, the endpoint catalog, and search filters
-- **jaz-recipes**: Transaction recipes for complex IFRS scenarios encountered during conversion
+- **describe_capabilities** (`capabilities_read` on the connector): each operation's parameters, required fields and search filters
+- **Registers** (`fixed_assets`, `deferrals`, `leases`, `loans` operations): where fixed assets, prepaid expenses, deferred revenue, leases and loans brought over in a conversion are kept
 - **jaz-jobs**: Post-conversion operational workflows (month-end close, bank recon, etc.)

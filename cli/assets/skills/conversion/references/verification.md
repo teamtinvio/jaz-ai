@@ -7,16 +7,12 @@ After all conversion transactions are created, verify accuracy by comparing the 
 ### Step 1: Pull Jaz Trial Balance
 
 ```
-POST /api/v1/generate-reports/trial-balance
-{
-  "startDate": "<FY start date>",
-  "endDate": "<FYE date>"
-}
+generate_trial_balance({ endDate: "<FYE date>" })
 ```
 
-This returns all account balances for the specified period. The response may be wrapped as `{ data: [...] }` or `{ data: { data: [...] } }`; handle both formats.
+This returns all account balances as at the snapshot date (`endDate`; optional `currencyCode`). The response may be wrapped as `{ data: [...] }` or `{ data: { data: [...] } }`; handle both formats.
 
-**Note:** This is a POST to `/generate-reports/trial-balance` (NOT a GET to `/reports/trial-balance`).
+**Note:** The trial balance is a snapshot: `generate_trial_balance` takes no start date.
 
 ### Step 2: Parse Source Trial Balance
 

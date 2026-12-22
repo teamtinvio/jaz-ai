@@ -6,11 +6,8 @@
 Enable currencies and set FYE closing rates before creating any FX transactions:
 
 ```
-POST /api/v1/organization/currencies          // Enable currency
-{ "currencies": ["USD"] }
-
-POST /api/v1/organization/currencies/USD/rates  // Set FYE rate
-{ "rate": 0.74, "rateApplicableFrom": "2024-12-31" }
+add_currency({ currencies: ["USD"] })                                              // Enable currency
+add_currency_rate({ currencyCode: "USD", rate: 0.74, rateApplicableFrom: "2024-12-31" })  // Set FYE rate
 ```
 
 **Rate direction:** Jaz uses `functionalToSource`: how many SOURCE (foreign) units per 1 FUNCTIONAL (base) unit. If base = SGD and the quote is "1 USD = 1.35 SGD", that quote is the inverse: `rate = 1 / 1.35 = 0.74`. Invert only when the quote is written foreign-first; a USD-base org quoting "1 USD = 56.5 PHP" already has the right direction and sends `56.5`. Rather than deciding, set `rateDirection` and pass the figure verbatim (SKILL.md Rule 49).
@@ -106,19 +103,25 @@ The pipeline is safe to re-run. Before creating Phase 2 transactions, it searche
 - Bills matching `CONV-BILL-*`
 - Customer credit notes matching `CONV-CCN-*`
 - Supplier credit notes matching `CONV-SCN-*`
-- Journals matching the TTB reference
+- TTB journals dated the conversion FYE
 
-This ensures a clean slate before each execution. The search uses `/api/v1/{entity}/search` with `filter: { reference: { contains: "CONV-INV" } }`.
+This ensures a clean slate before each execution. The search uses each entity's search operation (`search_invoices`, `search_bills`, `search_customer_credit_notes`, `search_supplier_credit_notes`) with `filter: { reference: { contains: "CONV-INV" } }`.
 
-## CoA Bulk-Upsert Batch Rejection
+**TTB entries are scoped by type and date, never by reference.** `create_transfer_trial_balance` gives every TTB the same reference ("Transfer Trial Balance"), so a reference match catches every TTB in the org, including opening balances that belong to an earlier conversion or a different date. Find this conversion's with `search_journals({ type: "JOURNAL_TRANSFER_BALANCE", startDate: "<FYE>", endDate: "<FYE>" })`, show the user what was found (date, totals), and delete only after they confirm.
 
-**Gotcha:** `POST /api/v1/chart-of-accounts/bulk-upsert` rejects the **entire batch** if any single account in the batch already exists (returns a `DUPLICATED` error). This is all-or-nothing.
+**Cleanup deletes use `force: true`.** `delete_invoice`, `delete_bill`, `delete_customer_credit_note`, `delete_supplier_credit_note` and `delete_journal` delete a DRAFT but VOID an active record and keep it. A voided `CONV-*` document keeps its reference, so the re-run's invoice or customer credit note is refused as a duplicate, and a bill or supplier credit note lands beside a void twin. `force: true` hard-deletes either state.
 
-The executor handles this by treating the entire batch as "skipped" and then re-fetching all accounts via `/api/v1/chart-of-accounts/search` to get resource IDs.
+## CoA Bulk-Upsert Duplicates
+
+**Gotcha:** `bulk_upsert_chart_of_accounts` dedups by account **name**, not code. A row whose name already exists in the org (and that carries no `resourceId`) fails with `ORGANIZATION_CHART_OF_ACCOUNT_DUPLICATED`; it comes back in `failedRows` (with `failedCount`) while the other rows commit. A failed row returns no resource ID.
+
+The executor handles this by treating failed duplicate rows as "skipped" and then re-fetching all accounts via `search_accounts` to get resource IDs.
 
 If calling manually, either:
-1. Filter out existing accounts before sending the batch
-2. Catch `DUPLICATED` errors and fall through to a search
+1. Filter out existing accounts (or send their `resourceId` to update them) before sending the batch
+2. Read `failedRows` for `ORGANIZATION_CHART_OF_ACCOUNT_DUPLICATED` and fall through to `search_accounts`
+
+**Same name twice in one batch rejects the whole batch.** Two NEW rows (no `resourceId`) whose names match (trimmed, case ignored) are refused before anything is sent, and nothing is written. Source CoAs that reuse a name under two codes need one of the names changed (e.g. append the code) before the batch goes out.
 
 ## Rounding
 
@@ -144,11 +147,8 @@ Create conversion invoices/bills for the outstanding amount, not the original am
 Each payment must be linked to its invoice/bill. If a single payment covers multiple invoices, create separate payment records:
 
 ```
-POST /api/v1/invoices/<invoice1>/payments
-{ "payments": [{ "paymentAmount": 500, "transactionAmount": 500, ... }] }
-
-POST /api/v1/invoices/<invoice2>/payments
-{ "payments": [{ "paymentAmount": 300, "transactionAmount": 300, ... }] }
+pay_invoice({ resourceId: "<invoice1>", paymentAmount: 500, transactionAmount: 500, accountResourceId: "<bank>", valueDate: "<date>" })
+pay_invoice({ resourceId: "<invoice2>", paymentAmount: 300, transactionAmount: 300, accountResourceId: "<bank>", valueDate: "<date>" })
 ```
 
 ## Credit Balances
@@ -176,8 +176,7 @@ When doing a CoA wipe-and-replace on a fresh org:
 
 ### Discovery
 ```
-POST /api/v1/chart-of-accounts/search
-{ "limit": 200, "offset": 0 }
+search_accounts({ limit: 200, offset: 0 })
 ```
 Check for `isSystemGenerated: true` flag. These must be preserved.
 
@@ -190,21 +189,23 @@ Check for `isSystemGenerated: true` flag. These must be preserved.
 
 If a conversion goes wrong mid-execution:
 
+Conversion documents post ACTIVE, so a plain delete voids them and keeps them with their `CONV-*` reference. Rollback and re-run cleanup send `force: true` to hard-delete.
+
 ### For Invoices/Bills
-- `DELETE /api/v1/invoices/<id>`: deletes the invoice (conversion invoices can be deleted directly)
-- `DELETE /api/v1/bills/<id>`: deletes the bill
-- `DELETE /api/v1/customer-credit-notes/<id>`: deletes customer CN
-- `DELETE /api/v1/supplier-credit-notes/<id>`: deletes supplier CN
+- `delete_invoice({ resourceId, force: true })`: deletes a DRAFT invoice, voids an active one without `force` (`force: true` hard-deletes either)
+- `delete_bill({ resourceId, force: true })`: deletes the bill (same draft / void / `force` rule)
+- `delete_customer_credit_note({ resourceId, force: true })`: deletes customer CN (same rule)
+- `delete_supplier_credit_note({ resourceId, force: true })`: deletes supplier CN (same rule)
 
 ### For Journals
-- `DELETE /api/v1/journals/<id>`: deletes the journal entry
+- `delete_journal({ resourceId, force: true })`: deletes the journal entry (voids an active one unless `force: true`). A TTB is always ACTIVE; find it by type and FYE date as above, and confirm with the user before deleting
 
 ### For Contacts/Items
-- `DELETE /api/v1/contacts/<id>`: only if no transactions reference them
-- `DELETE /api/v1/items/<id>`: only if no transactions reference them
+- `delete_contact({ resourceId })`: only if no transactions reference them
+- `delete_item({ resourceId })`: only if no transactions reference them
 
 ### For CoA
-- `DELETE /api/v1/chart-of-accounts/<id>`: only if no transactions reference them
+- `delete_account({ resourceId })`: only if no transactions reference them
 
 ### Automatic Rollback (Pipeline)
 The automated pipeline has built-in rollback:

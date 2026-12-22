@@ -1,8 +1,8 @@
 # SG Corporate Income Tax: Wizard Workflow
 
-Step-by-step procedure an AI agent follows to produce a complete Form C-S corporate income tax computation for a Singapore company. The wizard collects data through four phases (context, extraction, classification, and compute), ultimately assembling a `SgFormCsInput` JSON and running the computation engine.
+Step-by-step procedure an AI agent follows to produce a complete Form C-S corporate income tax computation for a Singapore company. The wizard collects data through four phases (context, extraction, classification, and compute), ultimately assembling a `SgFormCsInput` JSON and computing the result.
 
-**CLI:** `clio jobs statutory-filing sg-cs --json`
+**Operations:** the reads are `get_organization`, `generate_profit_and_loss`, `generate_trial_balance`, `generate_fixed_assets_summary` and `generate_general_ledger` (parameters in `data-extraction.md`). Jaz has no operation that runs the computation: you compute it in Step 21.
 
 ---
 
@@ -14,12 +14,9 @@ Establish the filing parameters before touching any financial data.
 
 The Year of Assessment (YA) is the year **after** the financial year-end. A company with FY ending 31 Dec 2025 files for YA 2026.
 
-**API call:**
-```
-GET /api/v1/organization
-```
+**Operation:** `get_organization` (no arguments).
 
-**What to look for:** `data.financialYearEnd` (month number, e.g. 12 = December). The basis period is the 12-month FY ending in the calendar year before the YA. For a standard Dec year-end company filing YA 2026, the basis period is 01 Jan 2025 to 31 Dec 2025.
+**What to look for:** `financialYearEnd` in the result (month number, e.g. 12 = December). The basis period is the 12-month FY ending in the calendar year before the YA. For a standard Dec year-end company filing YA 2026, the basis period is 01 Jan 2025 to 31 Dec 2025.
 
 **Question to ask:** "Your financial year ends in [month]. I'll prepare the computation for YA [N] (basis period [start] to [end]). Is that correct?"
 
@@ -44,7 +41,7 @@ Form C-S is the simplified return for qualifying small companies. A company qual
 
 If revenue <= $200,000: the company may use **Form C-S Lite** (even simpler: 6 fields only).
 
-**Maps to:** `revenue` (for threshold check); eligibility is validated by the computation engine.
+**Maps to:** `revenue` (for threshold check); recheck eligibility at Step 21.
 
 ### Step 3: Determine exemption type (SUTE vs PTE)
 
@@ -69,13 +66,7 @@ Pull the financial reports from the platform. These provide the raw numbers for 
 
 ### Step 4: Pull Profit & Loss report
 
-```
-POST /api/v1/generate-reports/profit-and-loss
-{
-  "primarySnapshotDate": "2025-12-31",
-  "secondarySnapshotDate": "2025-01-01"
-}
-```
+Call `generate_profit_and_loss` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`.
 
 **What to extract:**
 - **Total revenue**: top line. Maps to `revenue`.
@@ -87,13 +78,7 @@ POST /api/v1/generate-reports/profit-and-loss
 
 ### Step 5: Pull Trial Balance
 
-```
-POST /api/v1/generate-reports/trial-balance
-{
-  "startDate": "2025-01-01",
-  "endDate": "2025-12-31"
-}
-```
+Call `generate_trial_balance` with `endDate: "2025-12-31"` (a snapshot at year-end).
 
 **What to extract:**
 - Cross-reference total revenue and total expenses to P&L (they must agree)
@@ -104,10 +89,7 @@ POST /api/v1/generate-reports/trial-balance
 
 ### Step 6: Pull Fixed Asset Summary
 
-```
-POST /api/v1/generate-reports/fixed-assets-summary
-{}
-```
+Call `generate_fixed_assets_summary` with `primarySnapshotStartDate: "2025-01-01"`, `primarySnapshotEndDate: "2025-12-31"`, `groupBy: "TYPE"`. For the per-asset list (cost, purchase date, type), also call `search_fixed_assets` (see `data-extraction.md` Step 8).
 
 **What to extract:**
 - **Total accounting depreciation** for the year; this is always added back. Maps to `addBacks.depreciation`.
@@ -118,17 +100,7 @@ POST /api/v1/generate-reports/fixed-assets-summary
 
 For each ambiguous expense account identified in Steps 4-5, drill into the general ledger:
 
-```
-POST /api/v1/cashflow-transactions/search
-{
-  "filter": {
-    "chartOfAccountResourceId": { "eq": "<account-resource-id>" },
-    "valueDate": { "between": ["2025-01-01", "2025-12-31"] }
-  },
-  "sort": { "sortBy": ["valueDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `generate_general_ledger` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `groupBy: "ACCOUNT"`, `accountResourceIds: ["<account-resource-id>"]`, `limit: 100` (the result is capped near 100 KB, about 100 rows). While the result carries `_paging.nextOffset`, call again with `offset` set to it.
 
 **When to use this:** When an expense account name is ambiguous (e.g., "Professional Fees" could contain deductible audit fees AND non-deductible fines). You need transaction-level detail to classify correctly.
 
@@ -199,9 +171,9 @@ Present the fixed asset list from Step 6 and ask the user to classify each asset
 
 For each asset, record: `description`, `cost`, `acquisitionDate`, `category`, `priorYearsClaimed`.
 
-**Maps to:** `capitalAllowances.currentYearClaim` (compute via `clio calc` or the CA schedule engine), `capitalAllowances.assets`
+**Maps to:** `capitalAllowances.currentYearClaim`, `capitalAllowances.assets`
 
-**Calculator:** `clio jobs statutory-filing sg-ca --json` computes the per-asset CA schedule.
+**Schedule:** no Jaz operation computes CA. Work the per-asset schedule with the rules in `capital-allowances-guide.md` Step 4 and show it to the user before using its total.
 
 ### Step 18: Enhanced deductions
 
@@ -299,18 +271,19 @@ Compile all gathered data into the input structure. Example:
 - `addBacks.donations` == `enhancedDeductions.donations250Base` (they must match)
 - `revenue` is consistent with the P&L
 - `accountingProfit` is consistent with the P&L
-- All amounts are >= 0 (the engine validates this too)
+- All amounts other than `accountingProfit` are >= 0
 
 ### Step 21: Run the computation
 
-**CLI:**
-```bash
-clio jobs statutory-filing sg-cs --json
-```
+No Jaz operation runs this; compute it step by step and show each line:
 
-Or call `computeFormCs(input)` directly if running programmatically.
+1. `adjustedProfit` = `accountingProfit` + total add-backs - total deductions. If negative, it is a current-year loss: no reliefs apply, everything carries forward.
+2. Set off, each capped at what remains (never below zero): current-year CA, enhanced-deduction uplifts, unabsorbed CA b/f, then unabsorbed losses b/f, then donations at 250% (current year first, then b/f). Order and carry-forwards: `losses-and-carry-forwards.md`.
+3. `chargeableIncome` = what remains. Apply the SUTE / PTE bands (`exemptions-and-rebates.md`) for `exemptAmount`; `taxableIncome` = `chargeableIncome - exemptAmount`.
+4. `grossTax` = `taxableIncome x 17%`; less the YA's CIT rebate (`overview.md`) = `netTaxPayable`.
+5. Form type: C-S Lite if revenue <= $200K, C-S if <= $5M, else Form C (tax agent).
 
-**What you get back:** A `SgFormCsResult` containing:
+**What you produce:** a `SgFormCsResult`-shaped workpaper containing:
 - `schedule`: the full tax computation schedule (line-by-line workpaper)
 - `formFields`: mapped to Form C-S box numbers
 - `workings`: human-readable text version of the computation

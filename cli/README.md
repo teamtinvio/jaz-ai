@@ -3,13 +3,13 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/jaz-clio"><img src="https://img.shields.io/npm/v/jaz-clio?style=for-the-badge&logo=npm" alt="npm"></a>
   <a href="https://www.npmjs.com/package/jaz-clio"><img src="https://img.shields.io/npm/dm/jaz-clio?style=for-the-badge&label=downloads" alt="npm downloads"></a>
-  <img src="https://img.shields.io/badge/tools-572-blue?style=for-the-badge" alt="572 tools">
+  <img src="https://img.shields.io/badge/tools-571-blue?style=for-the-badge" alt="571 tools">
   <a href="https://github.com/teamtinvio/jaz-ai/blob/main/LICENSE"><img src="https://img.shields.io/github/license/teamtinvio/jaz-ai?style=for-the-badge&color=green" alt="License"></a>
 </p>
 
 <p align="center"><b>Fastest ledger for agents.</b><br>Jaz accounting on the command line, and inside any AI agent.</p>
 
-572 tools · 85 command groups · 8 skills · 13 calculators · 12 job playbooks · 154 field-tested API rules.
+571 tools · 84 command groups · 7 skills · 12 job playbooks · 154 field-tested API rules.
 
 ```bash
 npm install -g jaz-clio
@@ -58,7 +58,7 @@ clio invoices create --contact "ACME" --date 2026-10-05 --due 2026-11-04 --auto-
   --lines '[{"name":"Consulting","quantity":1,"unitPrice":500}]' --json   # draft an invoice
 clio bank import --file statement.csv --account <id>    # import and auto-reconcile
 clio exports download --type profit-and-loss --format PDF  # download the P&L as a PDF
-clio calc lease --payment 5000 --term 36 --rate 5      # IFRS 16, offline, instant
+clio loans preview-schedule --input loan.json         # a loan's repayment schedule, saves nothing
 clio jobs bank-recon match --input bank-data.json      # bank reconciliation matcher, offline
 clio magic create --file receipt.pdf                   # AI extracts, drafts the transaction
 clio invoices search --query 'status:unpaid AND $500+' # structured per-entity search
@@ -74,17 +74,18 @@ clio modules list                                      # which features are swit
 clio navigate reports.profit-and-loss                  # deep link into the Jaz dashboard (offline)
 ```
 
-85 command groups, 17 report types, 13 calculators, 12 job playbooks. Every command takes `--json`. Run `clio --help` for the full list.
+84 command groups, 17 report types, 12 job playbooks. Every command takes `--json`. Run `clio --help` for the full list.
 
 Command groups by area:
 
 - **Sales and purchases**: `invoices`, `bills`, `customer-credit-notes`, `supplier-credit-notes`, `sale-orders`, `purchase-orders`, `payments`, `unapplied-payments`, `approvals`, `drafts`, `schedulers`, `subscriptions`, `signature-profiles` (e-sign templates)
-- **Ledger and banking**: `journals`, `cash-in`, `cash-out`, `cash-transfer`, `cashflow`, `bank`, `bank-rules`, `reconciliations` (`recon`), `ledger-find-fix`, `quick-fix`, `fixed-assets` (`fa`)
+- **Ledger and banking**: `journals`, `cash-in`, `cash-out`, `cash-transfer`, `cashflow`, `bank`, `bank-rules`, `reconciliations` (`recon`), `ledger-find-fix`, `quick-fix`
 - **Master data**: `accounts`, `contacts`, `contact-groups`, `items`, `purchase-items`, `catalogs`, `inventory` (`inv`), `tags`, `custom-fields`, `nano-classifiers`, `tax-profiles`, `currencies`, `currency-rates`, `capsules`, `data-transfers` (books in from Xero, QuickBooks, Sage or MYOB exports)
 - **Claims**: `claims`, `claim-types`, `claim-profiles`, `posting-rules`, `employees`
 - **Reports and data**: `reports`, `exports`, `export-records`, `report-templates`, `pdf-templates`, `pseudo-sql` (`sql`), `filing-submissions`, `background-jobs`
 - **Organization**: `org`, `org-users`, `email-templates`, `references`, `transaction-defaults`, `modules` (`features`), `bookmarks`, `attachments`, `magic`, `jots`, `navigate` (`nav`), `help-center` (`hc`)
-- **Calculators and job tools**: `calc` (offline), `jobs`
+- **Registers**: `fixed-assets` (`fa`), `deferrals`, `leases`, `loans`
+- **Job tools**: `jobs`
 - **Setup and tooling**: `auth`, `init`, `update`, `versions`, `version`, `health`, `completion`, `schema`, `resolve`, `mcp`, `mcp-call`
 
 ### Foreign currency
@@ -106,13 +107,11 @@ clio invoices create --currency USD --exchange-rate 0.74 ...
 ```
 
 Omit `--exchange-rate` entirely to use the organization's stored rate, or the platform daily rate
-when none is set. `clio calc fx-reval` requires `--rate-direction` explicitly; that calculator
-takes rates in the opposite direction to the API, and guessing would silently change a number
-that ends up in a journal.
+when none is set.
 
 ## MCP server
 
-572 tools for any AI agent that speaks MCP. Runs locally: no cloud, no ports.
+571 tools for any AI agent that speaks MCP. Runs locally: no cloud, no ports.
 
 > **No install at all?** Claude.ai, ChatGPT, Cowork, and Microsoft Copilot Studio can use Jaz through the hosted connector. Add `https://mcp.jaz.ai/mcp` as a custom connector and sign in with OAuth, no key. The local setup below is for terminal use, scripting, and editors that run MCP servers as local processes.
 

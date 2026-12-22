@@ -1,0 +1,206 @@
+# Jaz Kit flows
+
+The canonical procedure for every Jaz Kit operation. Claude Code's slash commands (`/jk-*`) point here; everywhere else the trigger phrases reach the same flows. One source of truth: command files add nothing.
+
+Operations are named as Jaz's tools name them. Without a workspace folder, read "write to ORG.md / CLOSE.md" as "show it in the conversation for the user to keep" (see `SKILL.md`).
+
+Schemas live in `workspace.md` (KIT.md, ORG.md) and `close-state.md` (CLOSE.md, review pack). Field-by-field onboarding questions live in `org-interview.md`. Copy-paste scaffolds live in `templates.md`.
+
+## Ground rules for every flow
+
+1. **One organization per session; ORG.md decides which.** Pass its `organization_id` as `org_id` on every call whenever more than one organization is reachable. Never rely on whichever organization happens to be active. If `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId` with ORG.md. API keys and scheduled runs are a terminal setup: see the jaz-cli skill. The connector signs in with OAuth and has no keys.
+2. **Draft first.** The raw API defaults `saveAsDraft` to `false` (omitting it posts live); Jaz's operations default it to `true`. The defaults disagree, so always send it explicitly: every write in a Jaz Kit flow sets `saveAsDraft: true` unless the org's `rules/` explicitly relaxes that transaction type. Finalization happens in the review flow, never as a side effect.
+3. **Never print a key.** No credential ever goes into chat, a message, an error or the workspace. `jk-` strings are redacted on sight.
+4. **Judgment gets recorded.** When the user accepts a variance, carries a residual, or overrides a default, call `jot` at that moment. Mechanical steps never jot.
+5. **Report exceptions, not dumps.** Surface the top few items that need a decision; write the full output to the period's `workpapers/`.
+
+---
+
+## setup: set up the kit, onboard an organization
+
+Triggers: "set up Jaz Kit", "add my company", "onboard a new client", "connect another org".
+
+Idempotent. No kit → create it. Kit exists → this is the add-a-company flow.
+
+**1. Locate the root.** `JAZ_KIT_HOME` if set, else `~/Documents/Jaz Kit`. If it exists, skip to step 4.
+
+**2. Ask who is being served** (one question, shapes vocabulary everywhere after):
+- *my own business* → say "your books", "your organization"
+- *clients* → say "the client", "the engagement"
+- *both* → default to client vocabulary, treat own entities as clients
+
+**3. Create the skeleton and KIT.md** from `templates.md`. Write `.gitignore` **before** `git init`, so a stray credential file or scratch work is never committed:
+```
+.env
+*.env
+.env.*
+work/
+*conflicted copy*
+```
+Offer git (default yes).
+
+**4. Check the tools.** Reuse the connected Jaz tools (the connector, or the CLI in a terminal). Install nothing the chosen workflow does not need. Skills do not require an API key.
+
+**5. Connect the company.** Reuse a verified connection; if there is none, the user signs in through the connector (or, in a terminal, the CLI's sign-in). `list_organizations` names the accessible organizations: use the only one automatically, or present a choice. If `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId`. Otherwise read the selected organization with `get_organization` (passing its `org_id`). Record its `resourceId`; never store tokens in the workspace.
+
+**6. Auto-profile.** Two small calls answer almost everything: `get_organization` (already made in step 5) and `get_ledger_highlights` (no arguments).
+Highlights returns what the organization actually *uses*, not what exists: `hasCrossCurrencyActivity` and `activeCurrencyCodes` settle `multi_currency`; `transactionCountByType` shows which modules are live (a `FIXED_ASSET` count means the register is in use); `distinctAccountCount` and `activeAccountResourceIds` name the accounts in play; first/last transaction dates bound the periods worth closing.
+
+That matters because *existing* and *used* diverge hard: one real organization had 1,027 accounts of which 144 were active, and 226 bank accounts. Never transcribe the ledger into ORG.md; read highlights, then ask which of the active accounts they reconcile in a close.
+
+**Never pull whole reference lists**: unscoped, every reference entity came to 1.5 MB on that same org. If you need reference detail, scope it: `search_accounts` with a filter on the accounts highlights named, `list_bank_accounts` for bank accounts.
+
+Present the filled ORG.md and ask the user to confirm or correct. Never present a guess as a fact; mark anything inferred as *proposed*.
+
+**7. Ask the four judgment questions** (nothing else; see `org-interview.md` for the exact wording and why each matters): materiality threshold · close cadence and target day · recurring accruals with their estimation methods · who reviews and signs off.
+
+**8. Derive the slug** from the organization name (lowercase, hyphenated). **If the directory already exists for a different organization, append a short suffix from the organization identifier**: two clients genuinely do share names. ORG.md records the organization identifier as the identity, not the slug.
+
+**If the directory already exists for THIS organization** (its `organization_id` matches), this is a re-onboard, not a new one. Never rewrite ORG.md and never reinstall the starter rules; that would destroy hand-edited materiality, accrual definitions, decisions, and the journal. Show a field-by-field diff of what auto-profiling found against what is on file, apply only what the user accepts, and leave everything else untouched.
+
+**9. Write the workspace**: create `orgs/<slug>/` with ORG.md, the empty folders `policies/ rules/ skills/ scripts/ work/ closes/`, and the starter rules from `templates.md` (draft-first, locked-period, review threshold). Record the verified `organization_id` in ORG.md.
+
+**10. Close the loop.** Show the folder path and the single next step: open `<slug>` (`/jk-open <slug>` in Claude Code).
+
+---
+
+## open: start a session on one organization
+
+Triggers: "open <org>", "switch to <org>", "work on <client>", "let's do <org>'s books".
+
+**1. Resolve the slug.** Fuzzy-match against `orgs/*/`. No match → offer the setup flow. Ambiguous → list candidates and ask.
+
+**2. Guard against sync conflicts.** Glob the org directory for `*conflicted copy*` (iCloud writes these when two machines edit the same file). Any hit → stop, list them, and ask the user to resolve before continuing. Proceeding would read stale state.
+
+**4. Load context**: ORG.md, then `policies/` and `rules/`, then `skills/`; org files first, `_shared/` second, and **org-level wins on conflict**. Do not re-read files already in context.
+
+**5. Verify the company live.** Read `organization_id` from ORG.md, then call `get_organization` with that ID as `org_id`; if `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` without `org_id`. Compare `resourceId` to ORG.md and stop on mismatch. A changed name with the same ID is a rename; offer to update the context. On denied or revoked access, guide reauthentication before continuing.
+
+**6. Cross-check every tool connection used.** Pass the intended organization explicitly to each one and compare the returned ID. Stop on a mismatch. A separately configured connection may need reconfiguring; never assume it follows another connection's selection.
+
+**7. Report state, then wait**: open close and its phase, next filing deadline computed from ORG.md, count of items awaiting review, last session's closing note. Offer the obvious next action; do not start it unasked.
+
+---
+
+## close: run a period close
+
+Triggers: "close the books for <period>", "run month-end", "close June", "year-end for <org>".
+
+Requires an open session. The playbooks are in the jobs skill; this flow adds state, safety, and resumability around them; it does not restate them.
+
+**1. Resolve the period.** `2026-06` → month · `2026-Q2` → quarter, **fiscal, counted from ORG.md's `fy_end`** (for a 30 June year-end, Q1 is Jul-Sep) · `FY2026` → the fiscal year **ending** in 2026 per ORG.md's year-end. Echo the resolved date range and get confirmation before touching anything.
+
+**2. Preconditions**: check all three, report together, let the user decide:
+- Prior period not closed → offer to close it first, or proceed standalone and note the gap in CLOSE.md.
+- No prior close on record (first period) → the variance step has no baseline; say so now and skip that comparison rather than inventing one.
+- Period already locked → do not attempt to write. Route to the recovery in the jobs skill's error table. Determine this from the platform's lock date, never from CLOSE.md's status: **the ledger is authoritative and CLOSE.md is only a cache.** If they disagree, say so, correct CLOSE.md to match the ledger, and note the divergence before continuing.
+- **Contained periods already closed** → before a quarter or year close, look in `closes/` for the months (or quarters) inside this period. The jobs skill's quarter and year playbooks are *standalone by default*: they re-run every constituent month-end step, which posts a second copy of each accrual. If the contained periods are already closed, run the playbook in its **incremental** mode (extras only). Name which contained closes you found and which mode you are using, and get confirmation. If some but not all are closed, stop and ask.
+- Required ORG.md fields missing for this close: `materiality` (variance surfacing and review tiering), or `fy_end` for an `FY<year>` period → ask for them now, at the top, naming the step each one feeds, and write them to ORG.md before starting. Do not begin intending to ask later.
+
+**3. Open or resume CLOSE.md** at `closes/<period>/CLOSE.md`. Resuming: read it and **do not re-run confirmed steps**. Any step marked `started` but not `confirmed` crashed mid-write; see the resume rule below before touching it.
+
+**4. Walk the playbook**: month-end, quarter-end, or year-end from the jobs skill (the per-job reference doc is the plan; there is no checklist command). For each step:
+- mark it `started` in CLOSE.md **before** the call that writes
+- create as draft; add each created record to the review queue with a link built by `navigate` (never write a dashboard URL from memory)
+- mark `confirmed` only after the platform confirms
+- at any genuine decision, `jot` it
+
+**Resume rule: the one that prevents duplicate journals.** Reconciliation endpoints are not idempotent: calling one twice on the same bank entry creates a second journal, and drafts have the same hazard on a second conversion. So before re-running any `started` step, verify actual platform state first (`search_bank_records` filtered by `status`, or `search_journals` filtered by `status: DRAFT`) and skip what already landed. Never retry a write on the assumption it failed.
+
+**5. Variances.** For each account moving more than materiality against the prior close, drill the ledger, propose a one-line cause in plain language, and let the user accept or correct it. Accepted explanations get jotted and written to CLOSE.md. Never auto-accept.
+
+**6. Review pack.** After verification and before locking, write the pack to `closes/<period>/workpapers/` and summarize it in chat. Then hand off to the review flow; the close does not finalize its own drafts.
+
+**7. Lock.** Only when the review queue is empty. Present the period, trial balance totals, and any residuals being carried, and require an explicit typed confirmation, not an inferred yes. Then move the lock date forward per the jobs skill's lock step. Generate the formal close summary into `workpapers/` and record the lock in CLOSE.md.
+
+---
+
+## review: clear the queue
+
+Triggers: "what needs my review", "show me the drafts", "approve the close".
+
+**1. Read the queue** from the current CLOSE.md (or the org's open drafts if no close is running).
+
+**2. Present it in two tiers** against the org's materiality threshold:
+- **at or above** → one row each: what it is, the amount, why it exists, and its link
+- **below** → a single grouped line per kind with a count and total ("11 recognition journals from existing schedules, 4,210 total")
+
+**3. Act on the answer.** Approve → finalize (`bulk_update_journals` for journals, `bulk_finalize_drafts` for invoices, bills, and credit notes). Reject → leave it as a draft and record why. Unsure → leave it queued.
+
+**4. Expect the teammate case.** A `422` saying the entry is already active means someone else finalized it (the drafts lifecycle is not idempotent). Mark the item done, do not retry, do not treat it as an error.
+
+**5. Expect the deleted case.** A `404` or not-found means the record was deleted in the interface after it was queued. Mark it `withdrawn` with the date, do not recreate it, and flag it in the review pack; if a close step depended on that entry, that step no longer has evidence and must be revisited before locking.
+
+**5. Update CLOSE.md** and report what is left.
+
+---
+
+## status: everything at a glance
+
+Triggers: "status", "what's due", "how are my orgs doing".
+
+Reads files only. **No API calls, no keys touched**, safe to run any time, including before opening anything. Without a workspace folder there is nothing to read across organizations: say so, and offer to open one.
+
+Across every `orgs/*/`: organization, last closed period, any open close and its phase, next filing deadline computed from the filing fields the user recorded in ORG.md, and items awaiting review. Name the period being filed, not just a date: "the quarter ended 30 Jun, due in 12 days" is actionable, "filing due in 12 days" is not. Sort by urgency: overdue filings first, then open closes, then clean organizations. End with the single most useful next action.
+
+---
+
+## keys: connect, check, rotate
+
+Triggers: "add a key", "rotate the key", "my key stopped working".
+
+Through the connector there is no key: reconnect the connector and verify the organization with `get_organization`. API keys and scheduled runs are a terminal setup: see the jaz-cli skill (`references/jaz-kit-terminal.md`); the connector signs in with OAuth and has no keys.
+
+---
+
+## policy: how this organization works
+
+Triggers: "always do X here", "never post to Y", "remember that we…".
+
+Two kinds, and the distinction is the whole point:
+- **policies/**: preferences and conventions ("code supplier invoices to the department tag", "chase at 30 days")
+- **rules/**: hard constraints the agent must not break ("never finalize without review", "never touch a locked period")
+
+Ask which organization it applies to: this one, or `_shared/` for every organization in the kit. Write it as a short imperative statement with the reason. Confirm the file path afterward so the user knows where it lives; without a folder, give the user the statement to keep with the organization's notes.
+
+---
+
+## teach: capture a procedure
+
+Triggers: "remember how I did that", "save this as a procedure", "next time do it this way".
+
+**1. Reconstruct what was actually done** in this session: the real steps and tools, not an idealized version.
+
+**2. Ask scope**: this organization only, or `_shared/`.
+
+**3. Write a skill file** (`skills/<name>.md`): when it applies, the steps with their exact tools, and the gotchas hit along the way. Loaded automatically by the open flow.
+
+The skill file is the only copy. Mirroring it as a Claude Code personal command is a terminal setup: see the jaz-cli skill.
+
+---
+
+## save: checkpoint without ending
+
+Triggers: "save progress", "checkpoint", "note where we are".
+
+Update CLOSE.md (step states, residuals, accepted variances), append a dated line to ORG.md's journal, list what is outstanding. **Does not sweep and does not end the session.** Use it before a long-running operation or when handing over mid-close.
+
+---
+
+## exit: end the session cleanly
+
+Triggers: "done for today", "wrap up", "finish here".
+
+1. Append a dated summary to ORG.md's journal: what moved, what is pending, what the next session should start with.
+2. Update CLOSE.md.
+3. If a period was locked this session, generate the formal close summary into `workpapers/`.
+4. Sweep scratch (folder only): list stale files in the literal path `orgs/<slug>/work/` and ask before deleting anything. Never glob the token `work`; `closes/<period>/workpapers/` matches a careless pattern and is the permanent audit file.
+5. Report anything still awaiting review so it is not a surprise tomorrow.
+
+---
+
+## help: what can I do here
+
+Triggers: "help", "what commands", "what can Jaz Kit do".
+
+The command table, the current state (which org is open, what is in flight), and the two or three actions that actually make sense right now given that state. Point at the jobs skill for the accounting workflows themselves rather than restating them.

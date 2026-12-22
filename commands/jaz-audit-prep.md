@@ -46,7 +46,7 @@ clio reports generate aged-payables --to 2025-12-31 --json
 
 The playbook lists the additional schedules needed:
 - Fixed asset register and depreciation schedule
-- Loan and lease schedules (recompute with `clio calc loan` / `clio calc lease`)
+- Loan and lease schedules (from the registers: `clio loans schedule <id>` / `clio leases schedule <id>`)
 - Prepaid and accrual schedules
 - Intercompany balances
 - Bank reconciliation at year-end

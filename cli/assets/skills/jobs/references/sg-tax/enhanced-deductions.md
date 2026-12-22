@@ -48,7 +48,7 @@ enhancedDeductions.rdMultiplier = 2.5   (for S14C)
                               or  4.0   (for S14E)
 ```
 
-The computation engine calculates the uplift as: `rdExpenditure * (rdMultiplier - 1)`
+The computation takes the uplift as: `rdExpenditure * (rdMultiplier - 1)`
 
 **Example:** $100,000 qualifying R&D under S14C:
 - Base deduction (in P&L): $100,000
@@ -93,7 +93,7 @@ enhancedDeductions.ipMultiplier = 2.0   (standard)
                               or  4.0   (IDI scheme)
 ```
 
-The computation engine calculates the uplift as: `ipRegistration * (ipMultiplier - 1)`
+The computation takes the uplift as: `ipRegistration * (ipMultiplier - 1)`
 
 **Example:** $30,000 trademark and patent registration costs:
 - Base deduction (in P&L): $30,000
@@ -129,7 +129,7 @@ Donations are handled differently from R&D and IP because they are set off **aft
 2. **Enhanced deduction step:** The uplift portion (250% - 100% = 150%) is claimed here as `donations250Base * 1.5`
 3. **Donation relief step:** The full 250% amount is set off against chargeable income after loss relief
 
-**Important:** The `addBacks.donations` and `enhancedDeductions.donations250Base` fields must contain the same amount (the base donation amount). The computation engine handles the 250% multiplier and the correct set-off order.
+**Important:** The `addBacks.donations` and `enhancedDeductions.donations250Base` fields must contain the same amount (the base donation amount). The computation applies the 250% multiplier and the set-off order (`losses-and-carry-forwards.md`).
 
 ### Input mapping
 
@@ -183,7 +183,7 @@ Renovation costs for business premises qualify for a special deduction spread ov
 
 ### How S14Q works in the computation
 
-S14Q renovation costs are primarily claimed through the **capital allowances schedule**: each qualifying renovation cost is entered as a `CaAsset` with `category: 'renovation'`. The CA engine computes the 33.33% annual claim.
+S14Q renovation costs are primarily claimed through the **capital allowances schedule**: each qualifying renovation cost is entered as a `CaAsset` with `category: 'renovation'`. The CA schedule (`capital-allowances-guide.md` Step 4) gives the 33.33% annual claim.
 
 The `enhancedDeductions.s14qRenovation` field captures only the **net uplift**: the portion of the S14Q deduction that is not already reflected in the CA schedule. In most cases, this is zero because the full deduction flows through the CA schedule.
 

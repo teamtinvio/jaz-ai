@@ -1,8 +1,8 @@
 # Form C-S / C-S Lite: Field Mapping
 
-Complete mapping of every field on the IRAS Form C-S and Form C-S Lite returns to the `clio jobs statutory-filing sg-cs` CLI output. Use this reference when populating the IRAS myTax Portal or verifying the computation output.
+Complete mapping of every field on the IRAS Form C-S and Form C-S Lite returns to the fields of the Form C-S computation workpaper (`SgFormCsResult`). Use this reference when populating the IRAS myTax Portal or verifying the computation output.
 
-**CLI:** `clio jobs statutory-filing sg-cs --input tax-data.json --json`
+**Computation:** Jaz has no operation that runs it. Build the input from Jaz reads (`data-extraction.md`) and compute as in `wizard-workflow.md` Step 21; the field names below are the workpaper's.
 
 ---
 
@@ -12,7 +12,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 ### Section A: Revenue and Adjusted Profit
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **1** | Adjusted Profit / Loss | Dollar amount | `adjustedProfit` | `accountingProfit + totalAddBacks - totalDeductions` |
 | **2** | Total Revenue | Dollar amount | (from input) `revenue` | Total revenue line from P&L |
@@ -23,7 +23,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 ### Section B: Capital Allowances
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **3** | Capital Allowances Claimed | Dollar amount | `capitalAllowanceClaim` | From CA schedule (current year claim) |
 | **4** | Balances of Unabsorbed Capital Allowances b/f | Dollar amount | (from input) `capitalAllowances.balanceBroughtForward` | Prior YA carry-forward |
@@ -31,7 +31,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 ### Section C: Losses
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **6** | Current Year Unabsorbed Losses | Dollar amount | Computed from adjusted loss | Only if Box 1 is a loss |
 | **7** | Balances of Unabsorbed Losses b/f | Dollar amount | (from input) `losses.broughtForward` | Prior YA carry-forward |
@@ -39,7 +39,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 ### Section D: Donations
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **9** | Donations: Qualifying Amount (250%) | Dollar amount | `donationRelief` | `addBacks.donations x 2.50` (IPC donations at 250%) |
 | **10** | Balances of Unabsorbed Donations b/f | Dollar amount | (from input) `donationsCarryForward.broughtForward` | Prior YA carry-forward (max 5 years) |
@@ -47,7 +47,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 ### Section E: Chargeable Income and Tax
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **12** | Chargeable Income | Dollar amount | `chargeableIncome` | `adjustedProfit - CA - enhanced deductions - loss relief - donation relief` (floored at 0) |
 | **13** | Exempt Amount | Dollar amount | `exemptAmount` | SUTE or PTE exemption applied to chargeable income |
@@ -63,7 +63,7 @@ The standard simplified corporate income tax return for companies with revenue o
 
 The ultra-simplified return for companies with revenue of $200,000 or below. Only 6 fields, no breakdown of CA, losses, or donations.
 
-| Box | IRAS Label | Data Type | CLI Output Field | Source / Formula |
+| Box | IRAS Label | Data Type | Workpaper Field | Source / Formula |
 |-----|-----------|-----------|------------------|------------------|
 | **1** | Total Revenue | Dollar amount | (from input) `revenue` | Must be $200,000 or below |
 | **2** | Adjusted Profit / Loss | Dollar amount | `adjustedProfit` | Same as Form C-S Box 1 |
@@ -72,15 +72,15 @@ The ultra-simplified return for companies with revenue of $200,000 or below. Onl
 | **5** | Tax Payable | Dollar amount | `grossTax` | `(chargeableIncome - exemptAmount) x 17%` |
 | **6** | Net Tax Payable (after rebate) | Dollar amount | `netTaxPayable` | `grossTax - citRebate` |
 
-**C-S Lite simplification:** The taxpayer still performs the full computation (add-backs, CA, losses, donations) to arrive at chargeable income. They just don't need to report the intermediate steps on the form itself. The `clio jobs statutory-filing sg-cs` engine computes everything regardless; the `formType` field in the output indicates which form applies.
+**C-S Lite simplification:** The taxpayer still performs the full computation (add-backs, CA, losses, donations) to arrive at chargeable income. They just don't need to report the intermediate steps on the form itself. Compute everything regardless; the `formType` field in the workpaper records which form applies.
 
 ---
 
-## CLI Output to IRAS Form: Quick Reference
+## Workpaper to IRAS Form: Quick Reference
 
 ### Form C-S Mapping Table
 
-| CLI `formFields[].box` | CLI `formFields[].label` | IRAS Box |
+| `formFields[].box` | `formFields[].label` | IRAS Box |
 |------------------------|--------------------------|----------|
 | 1 | Adjusted Profit / Loss | Box 1 |
 | 2 | Total Revenue | Box 2 |
@@ -101,9 +101,9 @@ The ultra-simplified return for companies with revenue of $200,000 or below. Onl
 | 17 | Net Tax Payable | Box 17 |
 | 18 | Claiming SUTE? | Box 18 |
 
-### Using the CLI Output
+### Recording the Form Fields
 
-The `--json` flag produces structured output with a `formFields` array. Each entry contains:
+Record the result as a `formFields` array. Each entry contains:
 
 ```json
 {
@@ -114,13 +114,13 @@ The `--json` flag produces structured output with a `formFields` array. Each ent
 }
 ```
 
-The `source` field provides a human-readable explanation of how the value was derived. This is your audit trail.
+The `source` field gives a human-readable explanation of how the value was derived. This is your audit trail.
 
 ### Additional Output Fields (Not on the Form)
 
-The CLI output includes fields that are not directly on the IRAS form but are essential for the tax computation workpaper:
+The workpaper also carries fields that are not directly on the IRAS form but are essential for the tax computation workpaper:
 
-| CLI Output Field | Purpose |
+| Workpaper Field | Purpose |
 |-----------------|---------|
 | `schedule` | Line-by-line tax computation schedule (the working paper) |
 | `totalAddBacks` | Sum of all add-back items |
@@ -136,7 +136,7 @@ The CLI output includes fields that are not directly on the IRAS form but are es
 
 ## Auto-Computed vs User-Provided
 
-Understanding which values the engine computes vs which the agent must supply:
+Which values come from the computation vs which the agent must supply:
 
 ### User-Provided (via `SgFormCsInput`)
 
@@ -155,7 +155,7 @@ Understanding which values the engine computes vs which the agent must supply:
 | `donationsCarryForward.broughtForward` | Unabsorbed donations from prior YAs |
 | `exemptionType` | `'sute'`, `'pte'`, or `'none'` |
 
-### Engine-Computed (in `SgFormCsResult`)
+### Computed (in `SgFormCsResult`)
 
 | Field | How It Is Computed |
 |-------|-------------------|
@@ -180,12 +180,12 @@ Understanding which values the engine computes vs which the agent must supply:
 
 ## Practitioner Tips
 
-**Always verify `formType` before advising.** The engine sets `formType` based on revenue. If the output says `'C-S Lite'`, the user only needs to enter 6 fields on myTax Portal. If `'C-S'`, they need all 18.
+**Always verify `formType` before advising.** `formType` follows revenue. If it is `'C-S Lite'`, the user only needs to enter 6 fields on myTax Portal. If `'C-S'`, they need all 18.
 
 **Check `eligible` first.** If `eligible` is `false`, the company must file Form C (full) and should engage a tax agent. The computation is still valid as a working paper, but the simplified form cannot be used.
 
-**Box 1 is NOT accounting profit.** A common mistake is entering the P&L net profit directly into Box 1. Box 1 is the *adjusted* profit, after add-backs and deductions. The CLI computes this correctly; verify with the `workings` output.
+**Box 1 is NOT accounting profit.** A common mistake is entering the P&L net profit directly into Box 1. Box 1 is the *adjusted* profit, after add-backs and deductions. Show the derivation in the `workings` narrative.
 
-**Carry-forward balances are the agent's responsibility.** The engine is stateless. It does not know prior-year balances. Always ask the user: "Do you have any unabsorbed losses, capital allowances, or donations carried forward from previous years?"
+**Carry-forward balances are the agent's responsibility.** Jaz does not store them. Always ask the user: "Do you have any unabsorbed losses, capital allowances, or donations carried forward from previous years?"
 
-**Round to the nearest dollar for IRAS.** IRAS accepts whole-dollar amounts (no cents). The CLI rounds to 2 decimal places for precision; for the actual form filing, round each box to the nearest dollar.
+**Round to the nearest dollar for IRAS.** IRAS accepts whole-dollar amounts (no cents). Compute to 2 decimal places for precision; for the actual form filing, round each box to the nearest dollar.

@@ -2,7 +2,7 @@
 
 > Compare AP balance per Jaz vs supplier's statement. Identify missing bills, duplicate payments, pricing discrepancies, timing differences. Walk the steps below in order, calling the named platform tools directly.
 
-## Tools and calculators this job uses
+## Tools this job uses
 
 ### Platform tools
 - **`search_contacts(filter: {supplier: true, name: {eq: <supplier>}})`** (step 1): resolve the supplier resourceId. Use fuzzy match if exact fails.
@@ -94,13 +94,13 @@ Practitioner provides the supplier's statement (PDF, email, paper). Per-line-ite
 
 | Discrepancy | Likely cause | Fix |
 |-------------|--------------|-----|
-| Bill on supplier statement, not in Jaz | Missed bill (most common) | `create_transaction_from_document` (local CLI: `clio magic create --file <bill-pdf> --type bill`) extracts the missing bill from its PDF, OR manual `create_bill(...)`; pay if owed. |
+| Bill on supplier statement, not in Jaz | Missed bill (most common) | `create_transaction_from_document` (`businessTransactionType: 'BILL'`, with the file or a `sourceUrl`) extracts the missing bill from its PDF, OR manual `create_bill(...)`; pay if owed. |
 | Bill in Jaz, not on supplier statement | Supplier hasn't issued / lost the invoice | Verify with supplier; if confirmed bogus, `delete_bill` (DRAFT) OR `create_supplier_credit_note` (if ACTIVE). |
 | Different amounts on same reference | Pricing dispute | Practitioner contacts supplier for clarification. Possible adjustment journal post-resolution. |
 | Bill paid per Jaz, supplier says unpaid | Bank reconciliation gap | Pull bank statement for the payment date; verify the wire/cheque cleared. If cleared, send remittance proof to supplier. |
 | Bill unpaid per Jaz, supplier says paid | Payment recorded against wrong supplier OR bill | Audit `search_cashflow_transactions(filter: {valueDate: {eq: <date>}, totalAmount: {eq: <amount>}})`; identify mis-routing; post correcting journal OR re-issue payment. |
 | Supplier credit note not in Jaz | Missed credit | `create_supplier_credit_note(...)` per supplier statement. Then `apply_credits_to_bill(...)` to the offsetting bill. |
-| Currency mismatch | FX bills with different rates | Confirm Jaz used the right rate per `jaz-api/SKILL.md` rule 25; the supplier statement may use spot rate, Jaz uses recorded rate. Document the FX gap. |
+| Currency mismatch | FX bills with different rates | Confirm Jaz used the right rate (the bill's `currency` exchange rate); the supplier statement may use spot rate, Jaz uses recorded rate. Document the FX gap. |
 
 ## Step 7: Post corrections + verify
 
@@ -139,7 +139,7 @@ Keep, per supplier:
 
 - **Run for major suppliers only.** Top 10 suppliers by total spend cover 80% of AP risk. Mid + tail suppliers: skip or batch annually.
 - **Quarterly cadence** for major suppliers; **annual** for tier-2.
-- **Statement format varies wildly.** PDF / Excel / paper. `clio magic create` works on most PDFs but not all; fallback to manual.
+- **Statement format varies wildly.** PDF / Excel / paper. `create_transaction_from_document` works on most PDFs but not all; fallback to manual.
 - **Pre-payment-run check.** Run supplier-recon BEFORE `payment-run.md` to capture any disputed bills (don't pay) and missing bills (post + pay this run).
 
 ---

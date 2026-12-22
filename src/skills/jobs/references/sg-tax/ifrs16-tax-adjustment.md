@@ -56,17 +56,7 @@ Find the total cash payments made to lessors during the basis period.
 - Or look at the lease liability account movement: the cash payment portion reduces the liability
 - Under IFRS 16 accounting, the payment is split: part reduces the lease liability (principal), part is interest expense. For tax, you deduct the **total payment** (principal + interest combined)
 
-```
-POST /api/v1/cashflow-transactions/search
-{
-  "filter": {
-    "chartOfAccountResourceId": { "eq": "<lease-liability-account-id>" },
-    "valueDate": { "between": ["2025-01-01", "2025-12-31"] }
-  },
-  "sort": { "sortBy": ["valueDate"], "order": "ASC" },
-  "limit": 1000
-}
-```
+Call `generate_general_ledger` with `startDate: "2025-01-01"`, `endDate: "2025-12-31"`, `groupBy: "ACCOUNT"`, `accountResourceIds: ["<lease-liability-account-id>"]`, `limit: 1000`. The debits to the lease liability are the principal paid; add the lease interest from Step 2 for the total payment.
 
 Alternatively, if the company maintains a lease schedule, the total annual payment is simply: monthly payment x 12 (or per the lease agreement).
 
@@ -98,61 +88,61 @@ Net adjustment = (ROU depreciation + Lease interest) - Actual lease payments
 Monthly payment:     $5,000
 Lease term:          36 months
 IBR:                 5% per annum (0.4167% per month)
-PV of lease payments: $167,234.69 (this becomes both the ROU asset and lease liability)
+PV of lease payments: $166,828.51 (this becomes both the ROU asset and lease liability)
 ```
 
-**Calculator:** `clio calc lease --payment 5000 --term 36 --rate 5 --json`
+**How the figure is found:** PV = payment × (1 − (1 + i)^−n) / i, with i = 5% / 12 and n = 36 (payments in arrears). For a lease in the `leases` register the figures are already there: `get_lease_schedule(resourceId, fromPeriod: 1, toPeriod: 36)` gives payment, interest, principal, depreciation and net book value by month and by year. A lease not yet on the books can be put there with `create_lease` (`discountRate` is % per month: 5% a year is 0.4167, entered to 4 decimals).
 
 ### Year 1 (months 1-12)
 
 | Component | Amount |
 |-----------|--------|
-| ROU depreciation (straight-line over 36 months) | $55,744.90 ($167,234.69 / 3) |
-| Lease interest (front-loaded, per amortization schedule) | $7,306.74 |
-| **Total IFRS 16 P&L charge** | **$63,051.64** |
+| ROU depreciation (straight-line over 36 months) | $55,609.50 ($166,828.51 / 3) |
+| Lease interest (front-loaded, per amortization schedule) | $7,140.98 |
+| **Total IFRS 16 P&L charge** | **$62,750.48** |
 | Actual lease payments (12 x $5,000) | $60,000.00 |
-| **Net tax adjustment (add-back)** | **$3,051.64** |
+| **Net tax adjustment (add-back)** | **$2,750.48** |
 
 ### Tax adjustment entries for Year 1
 
 | Adjustment | Amount | Input field |
 |------------|--------|-------------|
-| Add back: ROU depreciation | $55,744.90 | `addBacks.rouDepreciation` |
-| Add back: Lease interest | $7,306.74 | `addBacks.leaseInterest` |
+| Add back: ROU depreciation | $55,609.50 | `addBacks.rouDepreciation` |
+| Add back: Lease interest | $7,140.98 | `addBacks.leaseInterest` |
 | Deduct: Actual payments | $60,000.00 | `deductions.actualLeasePayments` |
-| **Net effect on taxable income** | **+$3,051.64** | (increases CI in early years) |
+| **Net effect on taxable income** | **+$2,750.48** | (increases CI in early years) |
 
 ### Year 2 (months 13-24)
 
 | Component | Amount |
 |-----------|--------|
-| ROU depreciation | $55,744.90 |
-| Lease interest (lower than Y1) | $4,620.03 |
-| **Total IFRS 16 P&L charge** | **$60,364.93** |
+| ROU depreciation | $55,609.50 |
+| Lease interest (lower than Y1) | $4,436.61 |
+| **Total IFRS 16 P&L charge** | **$60,046.11** |
 | Actual lease payments | $60,000.00 |
-| **Net tax adjustment** | **$364.93** |
+| **Net tax adjustment** | **$46.11** |
 
 ### Year 3 (months 25-36)
 
 | Component | Amount |
 |-----------|--------|
-| ROU depreciation | $55,744.89 |
-| Lease interest (lowest year) | $1,820.76 |
-| **Total IFRS 16 P&L charge** | **$57,565.65** |
+| ROU depreciation | $55,609.51 |
+| Lease interest (lowest year) | $1,593.90 |
+| **Total IFRS 16 P&L charge** | **$57,203.41** |
 | Actual lease payments | $60,000.00 |
-| **Net tax adjustment (deduction)** | **($2,434.35)** |
+| **Net tax adjustment (deduction)** | **($2,796.59)** |
 
 ### Cumulative check
 
 | | Year 1 | Year 2 | Year 3 | Total |
 |---|--------|--------|--------|-------|
-| ROU depreciation | 55,744.90 | 55,744.90 | 55,744.89 | 167,234.69 |
-| Lease interest | 7,306.74 | 4,620.03 | 1,820.76 | 13,747.53 |
-| IFRS 16 total | 63,051.64 | 60,364.93 | 57,565.65 | 180,982.22 |
+| ROU depreciation | 55,609.50 | 55,609.50 | 55,609.51 | 166,828.51 |
+| Lease interest | 7,140.98 | 4,436.61 | 1,593.90 | 13,171.49 |
+| IFRS 16 total | 62,750.48 | 60,046.11 | 57,203.41 | 180,000.00 |
 | Actual payments | 60,000.00 | 60,000.00 | 60,000.00 | 180,000.00 |
-| Net adjustment | +3,051.64 | +364.93 | -2,434.35 | +982.22 |
+| Net adjustment | +2,750.48 | +46.11 | -2,796.59 | 0.00 |
 
-The small residual ($982.22) is the interest cost difference: total lease payments of $180,000 vs PV of $167,234.69 means $12,765.31 total interest, which nets against $13,747.53 calculated interest (rounding across 36 periods). Over the full term the economic effect is equivalent.
+Over the full term the adjustments net to zero: total lease payments of $180,000 = PV of $166,828.51 + $13,171.49 total interest. Interest is rounded to 2 dp each month, and the last month takes the rounding so the liability ends at exactly 0. A register lease enters the rate to 4 decimals (0.4167% a month), so its figures can differ from these by a few dollars.
 
 ---
 
@@ -166,7 +156,9 @@ Ask these in sequence during Phase 3 (Step 10-11 of the wizard workflow):
 
 3. **"What is the total lease liability interest for the year?"** Record as `addBacks.leaseInterest`.
 
-4. **"What are the total actual lease payments made during the year?"** Record as `deductions.actualLeasePayments`. Verify with: `clio calc lease --payment [monthly] --term [total months] --rate [IBR] --json` and check the Year N amortization.
+4. **"What are the total actual lease payments made during the year?"** Record as `deductions.actualLeasePayments`.
+
+For leases kept in the `leases` register, prefill questions 2-4 instead of asking: `generate_leases_summary(primarySnapshotStartDate: <basis period start>, primarySnapshotEndDate: <basis period end>)` gives the period's interest and payments per lease, and `get_lease_schedule(resourceId)` gives each year's depreciation, interest and payment; confirm the figures with the user. For a lease kept outside the register, verify the user's figures by building the year's amortization yourself (opening liability × monthly rate = interest; payment − interest = principal) and show the rows.
 
 ---
 

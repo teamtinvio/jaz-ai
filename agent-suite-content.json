@@ -1,14 +1,12 @@
 {
-  "schemaVersion": 1,
-  "contentVersion": "9.29.2+71ed7688e",
+  "schemaVersion": 2,
+  "contentVersion": "10.0.0+d12f6bfc7",
   "counts": {
-    "tools": 572,
-    "namespaces": 66,
-    "calculators": 13,
-    "recipes": 16,
+    "tools": 571,
+    "namespaces": 65,
     "jobs": 12,
-    "skills": 8,
-    "commands": 88,
+    "skills": 7,
+    "commands": 87,
     "apiRules": 154
   },
   "namespaces": [
@@ -155,10 +153,6 @@
     {
       "name": "transaction_groups",
       "description": "Transaction groups (capsules): group related transactions (a loan and its repayments, a prepaid bill and its amortization journals). Create, get, update, delete, search capsules; list and create capsule types; move transactions between capsules."
-    },
-    {
-      "name": "calculators",
-      "description": "Offline financial calculators: amortization, depreciation, deferred revenue, prepaid amortization, IFRS 16 leases, hire purchase, fixed deposits, FX revaluation, loan schedules, ECL/expected credit loss, IAS 37 provisions, asset disposal, accruals, leave accrual, dividends. Returns the schedule and journal lines; posts nothing. For what-if questions and topics with no register; to keep a lease, loan, prepaid or deferred revenue use its register. Keywords: calculate, what-if, monthly payment, provision, schedule, expected credit loss, revaluation, amortize, recipe, prepaid-expense, accrued-expense."
     },
     {
       "name": "scheduled_transactions",
@@ -1773,13 +1767,6 @@
       "name": "get_pseudo_sql_syntax",
       "namespace": "pseudo_sql",
       "description": "The pseudo-SQL syntax guide. Static (identical for every organization), so fetch it once and cache on `version`. Skip it entirely if the jaz-pseudo-sql skill is already loaded. Table and column names come from get_pseudo_sql_schema.",
-      "readOnly": true,
-      "destructive": false
-    },
-    {
-      "name": "calculate",
-      "namespace": "calculators",
-      "description": "Offline: returns the schedule and each step's journal lines. Posts nothing. Never compute by hand. A lease, loan, prepaid or deferred revenue kept on the books goes in its register (leases, loans, deferrals).",
       "readOnly": true,
       "destructive": false
     },
@@ -4293,7 +4280,6 @@
     "bank-rules",
     "bills",
     "bookmarks",
-    "calc",
     "capsules",
     "cash-in",
     "cash-out",
@@ -4378,43 +4364,9 @@
     "jaz-api-reference",
     "jaz-cli",
     "jaz-conversion",
-    "jaz-recipes",
     "jaz-jobs",
     "jaz-pseudo-sql",
     "jaz-kit"
-  ],
-  "calculators": [
-    "loan",
-    "lease",
-    "depreciation",
-    "prepaid-expense",
-    "deferred-revenue",
-    "fx-reval",
-    "ecl",
-    "provision",
-    "fixed-deposit",
-    "asset-disposal",
-    "accrued-expense",
-    "leave-accrual",
-    "dividend"
-  ],
-  "recipes": [
-    "accrued-expenses",
-    "asset-disposal",
-    "bad-debt-provision",
-    "bank-loan",
-    "capital-wip",
-    "declining-balance",
-    "deferred-revenue",
-    "dividend",
-    "employee-accruals",
-    "fixed-deposit",
-    "fx-revaluation",
-    "hire-purchase",
-    "ifrs16-lease",
-    "intercompany",
-    "prepaid-amortization",
-    "provisions"
   ],
   "jobs": [
     "month-end-close",

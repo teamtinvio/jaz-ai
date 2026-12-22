@@ -12,7 +12,7 @@ Keeping them separate stops the working file from being polished mid-close and s
 
 ## CLOSE.md
 
-Lives at `closes/<period>/CLOSE.md`.
+Lives at `closes/<period>/CLOSE.md`. Without a workspace folder, keep it in the conversation and show the updated table at each checkpoint so the user can carry it to the next session.
 
 **Header**: period, resolved date range, playbook (month/quarter/year), status (`in-progress` · `in-review` · `locked`), opened date, last touched.
 
@@ -35,7 +35,7 @@ Lives at `closes/<period>/CLOSE.md`.
 
 The rule that prevents duplicate journals.
 
-Reconciliation endpoints are **not idempotent**: a second call on the same bank statement entry creates a second journal (jaz-api rule 125), and drafts have the same hazard on a repeated conversion (rule 130). A crashed session cannot tell you whether its last write landed.
+Reconciliation endpoints are **not idempotent**: a second call on the same bank statement entry creates a second journal, and drafts have the same hazard on a repeated conversion. A crashed session cannot tell you whether its last write landed.
 
 So state is written in two phases:
 

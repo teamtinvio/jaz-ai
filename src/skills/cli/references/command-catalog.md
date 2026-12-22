@@ -1,6 +1,6 @@
 # Clio Command Catalog
 
-Complete reference for all 85 command groups. Organized by domain.
+Complete reference for all 84 command groups. Organized by domain.
 
 ---
 
@@ -854,32 +854,7 @@ Every write after `record` takes `--hash` (from `search` or the last write). A l
 | `create-type` | `--name`, `--description`, `--input` |
 | `move` | `--transactions`, `--to`, `--from` |
 
-To post a calculated schedule: `clio calc <type> --json` for the steps, `clio capsules create` for the capsule, then one `journals` / `bills` / `invoices` / `cash-in` / `cash-out` `create` per step with `capsuleResourceId` in the `--input` body.
-
----
-
-## Calculators (Offline)
-
-### `clio calc`: 13 financial calculators
-All calculators work offline (no auth). Use `--json` for structured output.
-
-| Subcommand | Required flags |
-|------------|----------------|
-| `loan` | `--principal`, `--rate`, `--term` |
-| `lease` | `--payment`, `--term`, `--rate` (optional: `--useful-life` for hire purchase) |
-| `depreciation` | `--cost`, `--salvage`, `--life`, `--method` |
-| `prepaid-expense` | `--amount`, `--periods`, `--frequency`, `--start-date` |
-| `deferred-revenue` | `--amount`, `--periods`, `--frequency`, `--start-date` |
-| `fx-reval` | `--amount`, `--book-rate`, `--closing-rate`, `--rate-direction`, `--currency` |
-| `ecl` | `--current`, `--30d`, `--60d`, `--90d`, `--120d`, `--rates`, `--existing-provision` |
-| `provision` | `--amount`, `--rate`, `--term`, `--start-date` |
-| `fixed-deposit` | `--principal`, `--rate`, `--term` |
-| `asset-disposal` | `--cost`, `--salvage`, `--life`, `--acquired`, `--disposed`, `--proceeds`, `--method` |
-| `accrued-expense` | `--amount`, `--periods`, `--frequency`, `--start-date` |
-| `leave-accrual` | `--employees`, `--days`, `--daily-rate`, `--periods`, `--start-date` |
-| `dividend` | `--amount`, `--declaration-date`, `--payment-date`, `--withholding-rate` |
-
-Common optional flags: `--start-date`, `--currency`, `--json`
+To post a multi-step entry the registers do not hold (accrual, provision, dividend): `clio capsules create` for the capsule, then one `journals` / `bills` / `invoices` / `cash-in` / `cash-out` `create` per step with `capsuleResourceId` in the `--input` body.
 
 ---
 
@@ -989,7 +964,7 @@ Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, S
 Universal async tracker: any operation returning a jobId (contacts bulk-upsert, items bulk-upsert, bank import, magic processing) can be polled here.
 
 ### `clio mcp`: MCP stdio server
-Starts an MCP server for Claude Code / AI tool integration. Exposes all 572 operations.
+Starts an MCP server for Claude Code / AI tool integration. Exposes all 571 operations.
 
 ### `clio init`: Skill installer
 Installs AI agent skills into your project.

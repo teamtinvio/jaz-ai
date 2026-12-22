@@ -7,18 +7,18 @@ description: >-
   precedence, output formats, entity resolution, and common workflow patterns.
   Also use when the user asks how to use clio, what commands are available, or
   how to automate accounting tasks from the command line. Covers all
-  85 command groups and 572 tools, including employee-expense claims.
+  84 command groups and 571 tools, including employee-expense claims.
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "9.29.2"
+  version: "10.0.0"
 ---
 
 # Clio CLI Skill
 
 > **Audience note:** for power users and CI/automation. Load this skill only when you're scripting from a terminal, building shell pipelines, or debugging from `clio --json` output. For day-to-day accounting inside Claude Desktop / Cowork, the MCP tools cover the common flows without dropping to the CLI.
 
-You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 85 command groups, 13 calculators, 12 job playbooks (jaz-jobs skill), 572 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
+You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platform. 84 command groups, 12 job playbooks (jaz-jobs skill), 571 tools. Also fully compatible with Juan Accounting (same API, same endpoints).
 
 ## When to Use This Skill
 
@@ -37,7 +37,7 @@ You are working with **Clio** (`jaz-clio`), the CLI for the Jaz accounting platf
 | CLI command syntax, flags, output | **jaz-cli** (this skill) |
 | API field names, error codes, 154 API rules | **jaz-api** |
 | Endpoint request/response shapes, search filters, search enums | **jaz-api-reference** |
-| IFRS transaction recipes (depreciation, leases, loans) | **jaz-recipes** |
+| Leases, loans, prepaid expenses, deferred revenue, fixed assets | the registers: `clio leases`, `clio loans`, `clio deferrals`, `clio fixed-assets` |
 | Month-end close, bank recon, GST filing workflows | **jaz-jobs** |
 | Migration from Xero/QuickBooks/Sage | **jaz-conversion** |
 
@@ -274,6 +274,8 @@ Sending `lineItems[]` to the FLAT endpoint silently ignores them and creates a $
 
 **Fixed Assets & Inventory**: `fixed-assets` (alias: `fa`), `inventory` (alias: `inv`)
 
+**Registers (leases, loans, deferrals)**: `leases`, `loans`, `deferrals`. With `fixed-assets`, these registers hold the schedules (see Schedules Live in the Registers below).
+
 **Payruns (setup)**: `pay-types`, `payrun-posting-rules` (not `posting-rules`, which is claims), `pay-profiles`, `employee-pay-details` (a raise is a new pay detail, not an update)
 **Payruns**: `payruns` (create `--populate`, search `--payslip <json>`, add/remove employees, `save-lines`, `populate`, `submit`, `bulk-submit`, `approve`, `bulk-approve`, `request-changes`, `bulk-request-changes`, `reject`, `bulk-reject`, `cancel`, `bulk-cancel`, `validate`, `preview-journal`, `finalize` (`--posting-rule`), `bulk-finalize`, `unpost`, `void`, `preview-payouts`, `record-payouts` (books only), `void-payout`), `payslips` (search, get, `refresh`, `refresh-payrun`, `generate`)
 
@@ -284,8 +286,6 @@ Sending `lineItems[]` to the FLAT endpoint silently ignores them and creates a $
 **AI & Automation**: `magic` (create, status), `quick-fix`, `ledger-find-fix` (preview, apply), `capsules`
 
 **Judgment journal**: `jots` (create, recall, dispose). Every write command also takes `--jot "<one line>"` to log the judgment behind that specific write inline, no extra call (see `--jot` in Common Flags).
-
-**Calculators**: `calc` (loan, lease, depreciation, prepaid-expense, deferred-revenue, fx-reval, ecl, provision, fixed-deposit, asset-disposal, accrued-expense, leave-accrual, dividend)
 
 **Jobs**: `jobs` (`bank-recon match`, `payment-run outstanding`, `document-collection ingest`, `statutory-filing sg-cs`, `statutory-filing sg-ca`). The job playbooks themselves are in the **jaz-jobs** skill.
 
@@ -299,7 +299,7 @@ See `references/command-catalog.md` for the full catalog with subcommands and fl
 
 ## Offline vs Online
 
-Offline commands (no auth needed): `calc`, `jobs bank-recon match`, `jobs statutory-filing sg-cs` / `sg-ca`, `help-center`, `init`, `versions`, `update`
+Offline commands (no auth needed): `jobs bank-recon match`, `jobs statutory-filing sg-cs` / `sg-ca`, `help-center`, `init`, `versions`, `update`
 
 Everything else requires authentication (API key).
 
@@ -361,22 +361,18 @@ Transaction create commands (`invoices`, `bills`, `customer-credit-notes`, `supp
 
 This catches mistakes before the API call, saving round-trip time and providing clearer error messages.
 
-## Calculated Schedules (calculate, capsule, post)
+## Schedules Live in the Registers
 
-There is no one-shot recipe command. A loan, lease, prepaid, deferred revenue, accrual, ECL, provision, fixed deposit, disposal or dividend is three steps:
+There is no calculator command. Leases, loans, deferrals (prepaid expenses and deferred revenue) and fixed assets are each a register that holds the schedule:
 
-1. **Calculate (offline):** `clio calc <type> ... --json` returns the schedule and, when `--start-date` is given, a `blueprint`: the capsule type and name plus dated steps with journal lines. It posts nothing.
-2. **Create the capsule:** `clio capsules types` to find the type id (`clio capsules create-type --name <name>` if it is missing), then `clio capsules create --type <typeId> --title <title>`.
-3. **Post each step** with `clio journals create` / `clio bills create` / `clio invoices create` / `clio cash-in create` / `clio cash-out create`, passing a JSON body via `--input` that includes `capsuleResourceId`. A fixed amount repeating every period can be one `clio schedulers create-journal`.
+| What | Command | Preview first (saves nothing) |
+|------|---------|-------------------------------|
+| Lease or hire purchase (IFRS 16) | `clio leases create` | `clio leases preview-rent` (checks the rent ranges against the term; the liability needs a saved draft lease), `clio leases flat-rate` (hire purchase), `clio leases calculate-termination <id>` |
+| Loan (borrowing) | `clio loans create` | `clio loans preview-schedule`; loan events with a calculate step take `--preview` |
+| Prepaid expense or deferred revenue | `clio deferrals create` | `clio deferrals preview-schedule` |
+| Fixed asset | `clio fixed-assets create` | `clio fixed-assets preview-schedule`, `clio fixed-assets calculate-disposal <id>` |
 
-```bash
-clio calc loan --principal 100000 --rate 5 --term 60 --start-date 2026-01-01 --json > loan.json
-clio capsules types --json
-clio capsules create --type <typeId> --title "Bank loan 2026" --json
-clio journals create --input step-2.json --json   # body includes capsuleResourceId
-```
-
-`clio calc fx-reval` is verification only: Jaz revalues foreign-currency balances at period end, so do not post its result.
+The lease register never posts rent and the loan register never posts cash: record rent bills, the drawdown and every installment yourself (see `references/command-catalog.md`). For any other multi-step entry (accrual, provision, dividend), create a capsule (`clio capsules create`) and post each step with `clio journals create` / `clio bills create` / `clio invoices create` / `clio cash-in create` / `clio cash-out create`, passing a JSON body via `--input` that includes `capsuleResourceId`. A fixed amount repeating every period can be one `clio schedulers create-journal`.
 
 ## Tips
 
@@ -386,7 +382,7 @@ clio journals create --input step-2.json --json   # body includes capsuleResourc
 4. **Draft-then-finalize**: The CLI defaults to saving as draft (overrides the API default of `saveAsDraft: false`). Use `--finalize` to create a finalized transaction immediately. Note: `cash-in`, `cash-out` and `cash-transfer` have no draft state and so take no `--finalize`; they always post ACTIVE.
 5. **Idempotent creates**: Use `--input` with the same JSON to get consistent results. The API dedup guards catch duplicate contacts, items, and accounts.
 6. **Check before bulk ops**: Always preview with `--json | jq length` before piping IDs into `quick-fix`. To find & fix (recode, retag, re-date) records found by a condition, across record types, `clio ledger-find-fix preview` lists what would change and why anything is excluded, and `clio ledger-find-fix apply -- <previewId>` runs exactly that, once.
-7. **Offline calculators for exploration**: `clio calc` commands need no auth -- use them to explore scenarios before posting anything.
+7. **Preview before saving**: `clio loans preview-schedule`, `clio deferrals preview-schedule` and `clio fixed-assets preview-schedule` show the figures and save nothing. `clio leases preview-rent` checks the rent ranges against the term and saves nothing; the liability needs a saved draft lease.
 8. **Help center for guidance**: `clio hc "how to reconcile"` searches the full Jaz help center locally (hybrid: embeddings + keyword).
 
 See `references/common-workflows.md` for end-to-end multi-command patterns.
@@ -404,6 +400,6 @@ See [references/agent-gotchas.md](./references/agent-gotchas.md) for the full li
 ## See Also
 
 - See [references/field-guide.md](./references/field-guide.md) for field mapping and CLI-specific gotchas
-- **jaz-recipes**: 16 IFRS-compliant transaction recipes with calculators and capsules
+- See [references/jaz-kit-terminal.md](./references/jaz-kit-terminal.md) for a Jaz Kit workspace in a terminal: per-company API keys, the keys flow, scheduled runs, and personal commands for taught procedures
 - **jaz-jobs**: 12 accounting job playbooks (month-end close, bank recon, GST/VAT filing, etc.)
 - **jaz-conversion**: Data migration workflows from Xero, QuickBooks, Sage, MYOB, and Excel

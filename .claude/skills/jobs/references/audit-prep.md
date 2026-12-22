@@ -2,7 +2,7 @@
 
 > Compile the report pack + supporting schedules + reconciliations an auditor or tax agent needs to issue an opinion or file a return. Walk the steps below in order, calling the named platform tools directly.
 
-## Tools and calculators this job uses
+## Tools and registers this job uses
 
 ### Platform tools: financial statements
 - **`generate_trial_balance(endDate: <FY-end>)`** (step 2): master reconciliation. Every other report ties back to this.
@@ -20,7 +20,7 @@
 - **`generate_vat_ledger(startDate, endDate)`**: step 9. Annual total ties to sum of quarterly F5 returns.
 
 ### Platform tools: XLSX deliverables
-- **`download_export(exportType: '<type>', startDate, endDate)`** (step 10): pre-signed XLSX URL (~5 min expiry). Per `jaz-api/SKILL.md` rule (data-exports), supported types include `trial-balance`, `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`, `analysis-anomalous-bills`, `analysis-anomalous-invoices`, `analysis-cashflow-anomalies`, `analysis-gl-journal-audit`, `analysis-exchange-rate-audit`, `analysis-receivables-customer-risk`, `analysis-cash-expense-health`. The audit-analyses are essential pre-emptive flags for the auditor.
+- **`download_export(exportType: '<type>', startDate, endDate)`** (step 10): pre-signed XLSX URL (~5 min expiry). Its `exportType` enum is the full list; supported types include `trial-balance`, `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`, `analysis-anomalous-bills`, `analysis-anomalous-invoices`, `analysis-cashflow-anomalies`, `analysis-gl-journal-audit`, `analysis-exchange-rate-audit`, `analysis-receivables-customer-risk`, `analysis-cash-expense-health`. The audit-analyses are essential pre-emptive flags for the auditor.
 
 ### Platform tools: completeness gates
 - **`search_journals(filter: {status: {eq: 'DRAFT'}, valueDate: {between: [<FY-start>, <FY-end>]}})`** (step 12): must return zero rows before pack hand-off.
@@ -29,18 +29,22 @@
 - **`bulk_update_journals(items: [{resourceId: <id>, saveAsDraft: false}, ...])`** (step 12 fallback): clear residual drafts before pack hand-off.
 - **`update_account(resourceId: <CoA root>, lockDate: <FY-end>)`** (step 12 final): lock the period to prevent backdated entries during fieldwork.
 
-### Calculators (cross-check schedules, no API key needed)
-- **`clio calc loan --principal --rate --term --start-date --json`** (step 8): independent loan amortization for the loan schedule.
-- **`clio calc lease --payment --term --rate --json`** (step 8): IFRS 16 ROU + lease liability schedule.
-- **`clio calc ecl --current --30d --60d --90d --120d --rates --json`** (step 8): ECL provision matrix per IFRS 9.
-- **`clio calc fixed-deposit --principal --rate --term --json`** (step 8): FD interest accrual.
-- **`clio calc depreciation --cost --salvage --life --method --json`** (step 8): per-asset depreciation cross-check vs FA register.
+### Platform tools: register schedules (step 8)
+- **Loans**: `generate_loans_summary` (borrowings note), `generate_loans_roll_forward`, `generate_loans_maturity_analysis` (liquidity note), `generate_loans_interest`, `generate_loans_related_party`, `generate_loans_reconciliation_summary`, each with `primarySnapshotStartDate` + `primarySnapshotEndDate`; per loan `get_loan_schedule(resourceId)`.
+- **Leases (IFRS 16)**: `generate_leases_summary(primarySnapshotStartDate, primarySnapshotEndDate)` (the lease note) + `generate_leases_reconciliation_summary`; per lease `get_lease_schedule(resourceId)`.
+- **Prepaid expenses and deferred revenue**: `generate_deferrals_summary(primarySnapshotStartDate, primarySnapshotEndDate)` + `generate_deferrals_reconciliation_summary`.
+- **Fixed assets**: per asset `get_fixed_asset_schedule(resourceId)`; disposals `get_fixed_asset_disposal_totals(endDate)`.
+
+### Figures you compute (step 8; show the working, no operation computes them)
+- **ECL provision matrix per IFRS 9**: Σ (aging-bucket balance × loss rate) against the allowance on the TB.
+- **Fixed-deposit interest accrual**: principal × annual rate × days / 365 (or the deposit's compounding terms) to FY-end, against accrued interest on the TB.
+- **IAS 37 provisions**: present value and unwinding to FY-end.
 
 ### Cross-references
 - Runs after year-end-close; it's the bridge between year-end close and statutory filing.
 - Org inputs this job needs (confirm with the user when not already on file): whether a statutory audit is required, the tax jurisdiction (`SG` | `PH`), and the FY-end; these scope the deliverables.
 - Sibling jobs: `year-end-close.md` (must complete BEFORE this job; audit-prep assumes books are closed), plus the SG Form C-S / PH ITR statutory filing that consumes the pack this job produces (see step 13).
-- API rules: `jaz-api/SKILL.md` rule 36 (`endDate` not `startDate` for AR/AP point-in-time reports), rule 38 (`general-ledger` pages by ROW offset, not page number), rule 52 (response dates are epoch ms).
+- Payload shapes: each operation's own parameters (`describe_capabilities` with its namespace; on the connector, `capabilities_read`). Watch: `endDate` not `startDate` for AR/AP point-in-time reports, `generate_general_ledger` pages by ROW offset, not page number, and response dates are epoch ms.
 
 ---
 
@@ -96,7 +100,7 @@ Cashflow classifies into Operating / Investing / Financing per IAS 7. Equity Mov
 generate_general_ledger(startDate: '2025-01-01', endDate: '2025-12-31', groupBy: 'ACCOUNT')
 ```
 
-The tool returns 50 rows per call by default. Page it at `limit` 50-100: a GL row is about 1KB, so larger pages get cut to the tool's result cap and come back with `_truncated`. The offset is a ROW offset (`jaz-api/SKILL.md` rule 38): step it by the rows the call actually returned, which is what `_paging.nextOffset` holds, and stop when `_paging.nextOffset` is absent. Keep the full GL for the pack, since the auditor will sample-test from it. From the CLI, `clio reports generate general-ledger --all` pages it for you.
+The tool returns 50 rows per call by default. Page it at `limit` 50-100: a GL row is about 1KB, so larger pages get cut to the tool's result cap and come back with `_truncated`. The offset is a ROW offset: step it by the rows the call actually returned, which is what `_paging.nextOffset` holds, and stop when `_paging.nextOffset` is absent. Keep the full GL for the pack, since the auditor will sample-test from it. For the whole ledger as one file, `download_export(exportType: 'general-ledger', startDate, endDate)` returns the XLSX instead.
 
 ## Step 6: AR / AP aging
 
@@ -105,15 +109,16 @@ generate_aged_receivables(endDate: '2025-12-31')
 generate_aged_payables(endDate: '2025-12-31')
 ```
 
-Use `endDate` not `startDate` (rule 36, point-in-time snapshot). Assert:
+Use `endDate` not `startDate` (point-in-time snapshot). Assert:
 - `aged_ar.totalOutstanding == TB['Accounts Receivable'].balance` (recoverability gate; auditor tests > 90d aging for ECL adequacy).
 - `aged_ap.totalOutstanding == TB['Accounts Payable'].balance` (completeness gate).
 
-If ECL provision feels inadequate for the > 90d bucket, run the ECL calculator immediately:
+If ECL provision feels inadequate for the > 90d bucket, compute the ECL immediately:
 ```
-calculate(type: 'ecl', buckets: <aged AR buckets as [{name, balance, rate}]>, existingProvision, startDate)
+required allowance = Σ (aged AR bucket balance × the org's loss rate for that bucket)
+top-up             = required allowance - TB balance of Allowance for Doubtful Debts
 ```
-And post any top-up provision yourself: `create_capsule` (type `ECL Provision`), then `create_journal` with `capsuleResourceId` (the three-step flow in `building-blocks.md` § Calculated schedules). This avoids an auditor-proposed adjustment at fieldwork.
+Show the bucket table, and post any top-up provision yourself: `create_capsule` (type `ECL Provision`), then `create_journal` with `capsuleResourceId` (route 2 in `building-blocks.md` § Scheduled entries). This avoids an auditor-proposed adjustment at fieldwork.
 
 ## Step 7: Bank reconciliation (NON-NEGOTIABLE)
 
@@ -136,11 +141,23 @@ generate_fixed_assets_reconciliation_summary(primarySnapshotStartDate: '2025-01-
 
 Assert: `fa_recon.openingNbv + additions - disposals - depreciation == fa_recon.closingNbv == TB['Fixed Assets'].balance`.
 
-For non-FA-register schedules (loan, lease, ECL, fixed-deposit, prepaid, intercompany), pull the underlying capsules:
+Loans, leases, prepaid expenses and deferred revenue come from their registers, which hold the schedules the auditor tests:
+```
+generate_loans_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_loans_maturity_analysis(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_loans_reconciliation_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_leases_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_leases_reconciliation_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_deferrals_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+generate_deferrals_reconciliation_summary(primarySnapshotStartDate: '2025-01-01', primarySnapshotEndDate: '2025-12-31')
+```
+Assert each reconciliation shows no difference; a difference routes back to `month-end-close.md` steps 7-8 (deferrals) or 11 (loans, leases). Add `generate_loans_related_party` for director, shareholder and intercompany loans.
+
+For schedules outside the registers (ECL, fixed deposits, IAS 37 provisions, intercompany, and any loan or lease still kept manually), pull the underlying capsules:
 ```
 search_capsules(filter: {status: {eq: 'ACTIVE'}}) (capsule type is not filterable; see `building-blocks.md` § Filter limits)
 ```
-For each capsule, run the matching `clio calc <type>` to produce the independent schedule. Keep one schedule per capsule; the auditor uses these to test the IFRS 9 / IFRS 16 / IAS 37 measurements.
+For each capsule, recompute the schedule yourself with the method in `building-blocks.md` § Scheduled entries and tie it to the TB. Keep one schedule per capsule with the working shown; the auditor uses these to test the IFRS 9 / IFRS 16 / IAS 37 measurements.
 
 ## Step 9: Tax ledger
 
@@ -179,8 +196,9 @@ Before pack hand-off, assert each row:
 | Accounts Receivable | step 6 AR aging | TB AR line |
 | Accounts Payable | step 6 AP aging | TB AP line |
 | Fixed Assets NBV | step 8 FA register | TB FA lines (gross + accumulated dep) |
-| Loan Payable | step 8 loan schedule (per capsule) | TB Loan Payable line |
-| Lease Liability | step 8 lease schedule (per capsule) | TB Lease Liability line |
+| Loan Payable | step 8 `generate_loans_reconciliation_summary` (manual loans: the capsule schedule) | TB Loan Payable lines (current + non-current) |
+| Lease Liability | step 8 `generate_leases_reconciliation_summary` (manual leases: the capsule schedule) | TB Lease Liability lines (current + non-current) |
+| Prepaid / Deferred Revenue | step 8 `generate_deferrals_reconciliation_summary` | TB deferral account lines |
 | Revenue | step 3 P&L | step 9 VAT ledger Box 1+2+3 totals |
 | GST Receivable / Payable | step 9 VAT ledger | TB GST Control account |
 
@@ -211,7 +229,7 @@ The pack is now ready. The SG Form C-S statutory filing (see the SG Form C-S sec
 - Loan / lease / FA schedules for tax computation add-backs
 - VAT ledger annual reconciliation for IRAS Box 1-7 cross-tie
 
-The SG Form C-S wizard walks the user field-by-field through the C-S form, prefilling from the audit-prep pack and running the computation via `clio jobs statutory-filing sg-cs`.
+The SG Form C-S wizard walks the user field-by-field through the C-S form, prefilling from the audit-prep pack and assembling the computation (see `sg-tax/wizard-workflow.md`; no Jaz operation runs the Form C-S engine).
 
 ---
 

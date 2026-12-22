@@ -4,7 +4,7 @@ File formats and the credential design. Procedures live in `flows.md`; blank sca
 
 ## Root
 
-`JAZ_KIT_HOME` if set, otherwise `~/Documents/Jaz Kit`.
+`JAZ_KIT_HOME` if set, otherwise `~/Documents/Jaz Kit`. Where Claude cannot write files, there is no root: the same content lives in the conversation (see `SKILL.md`).
 
 Documents is chosen deliberately: accountants need to find, back up, and attach these files, and Documents is where they look. That is only safe because **no secret is ever written inside the kit**: on a default Mac this directory syncs to iCloud.
 
@@ -16,7 +16,6 @@ Documents is chosen deliberately: accountants need to find, back up, and attach 
     skills/
   orgs/<slug>/
     ORG.md
-    .env
     policies/  rules/  skills/  scripts/  work/
     closes/<period>/
       CLOSE.md
@@ -50,11 +49,11 @@ The close configuration. Everything the jobs skill's playbooks otherwise stop to
 | Field | Meaning |
 |---|---|
 | `name` | Legal entity name as it appears in Jaz |
-| `organization_id` | Identifier from `clio org info`, the real identity key, matched against the key on every open |
+| `organization_id` | `resourceId` from `get_organization`, the real identity key, matched against the connection on every open |
 | `country` | Recorded for the user's own reference and for report labelling |
 | `base_currency` | Reporting currency |
 | `multi_currency` | Whether foreign-currency balances exist; gates the FX verification step |
-| `fy_end` | Fiscal year end, written in full: `31 December`, `30 June`. `clio org info` returns it as `financialYearEnd` in `DD-MM` form (`31-12`); **spell it out before storing it**, because `FY<year>` and fiscal-quarter resolution both read this field and `01-12` is ambiguous |
+| `fy_end` | Fiscal year end, written in full: `31 December`, `30 June`. `get_organization` returns it as `financialYearEnd` in `DD-MM` form (`31-12`); **spell it out before storing it**, because `FY<year>` and fiscal-quarter resolution both read this field and `01-12` is ambiguous |
 
 **Filing**: every value here comes from the user. The kit tracks their calendar; it does not own one.
 
@@ -73,7 +72,7 @@ The next deadline is `filing_periods` + `filing_offset`. Past due with nothing r
 **Close inputs**
 | Field | Meaning |
 |---|---|
-| `bank_accounts` | Name + resourceId per account, from `clio bank accounts` |
+| `bank_accounts` | Name + resourceId per account, from `list_bank_accounts` |
 | `materiality` | Absolute amount. Drives variance surfacing and review tiering |
 | `recurring_accruals` | Per accrual: description, account, estimation method |
 | `coa_notes` | Mappings that are not obvious from account names |
@@ -91,26 +90,20 @@ Estimation methods for accruals must match what the jobs skill's month-end playb
 
 ## Authentication
 
-OAuth is the default. Store only `organization_id` in ORG.md. Run `clio auth login` on the machine running Jaz, then use `clio <command> --org oauth:<organization_id> --json` for every organization-scoped call. Never rely on the shared active organization. Refresh tokens stay in Jaz's private local configuration, outside the kit. Hosted MCP uses its own OAuth session; always pass the same organization ID and verify it.
+Sign-in belongs to the connection, never the kit. Store only `organization_id` in ORG.md. The Jaz connector signs in through its own OAuth; the CLI in a terminal through its own sign-in, with tokens in Jaz's private local configuration. Through the connector, pass the recorded ID as `org_id` on every organization-scoped call whenever more than one organization is reachable; if `list_organizations` isn't offered, the connection reaches one organization: call `get_organization` and compare its `resourceId`. In a terminal, select the organization with `--org oauth:<organization_id>` on each CLI command (see the jaz-cli skill). Never rely on whichever organization happens to be active.
 
-Before opening a company, run `clio org info --org oauth:<organization_id> --json` and compare `resourceId` with ORG.md. Refuse a mismatch. Reauthenticate when access expires or is revoked; never silently switch to an API key. If CLI is unavailable, the same identity check can use hosted MCP.
+Before opening a company, call `get_organization` with that ID and compare `resourceId` with ORG.md. Refuse a mismatch. Reauthenticate when access expires or is revoked; never silently switch to an API key.
 
-### Optional .env API key
+### API keys
 
-Existing key-based workspaces remain supported. Keep their single `JAZ_API_KEY=jk-...` in a gitignored `.env`. Never read or print the value. For this route only, source the folder's `.env` in the same command as each CLI call, without `--org`:
-
-```
-set -a; . "orgs/<slug>/.env"; set +a; clio <command> --json
-```
-
-Do not mix key overrides with OAuth organization selectors. Keep `.env`, `*.env`, and `.env.*` ignored. When migrating an existing folder to OAuth, verify access to its recorded organization first, stop loading its `.env`, and preserve the old key until the user chooses to remove it. Keys placed in a cloud-synced folder will sync with it; OAuth tokens must never be placed in the kit.
+API keys and scheduled runs are a terminal setup: see the jaz-cli skill (`references/jaz-kit-terminal.md`). The connector signs in with OAuth and has no keys.
 
 ## Sharing a kit across a team
 
-The kit is a git repository (offered at setup; `.env` / `*.env` / `work/` ignored). To share:
+The kit is a git repository (offered at setup; `work/` and stray credential files ignored). To share:
 
-1. Push to a **private** repository. The `.env` keys stay behind; they are gitignored, so nothing sensitive travels.
-2. Each colleague clones it and signs in to Jaz themselves. Share organization context and policies, never OAuth sessions. Colleagues choosing API-key access configure their own ignored `.env` files.
+1. Push to a **private** repository. Nothing sensitive is in the kit, and the ignore list keeps it that way.
+2. Each colleague clones it and signs in to Jaz themselves. Share organization context and policies, never OAuth sessions.
 3. Pull before starting, push after finishing.
 
 Coordinate who works which company. Two people closing the same period simultaneously will conflict in CLOSE.md, and worse, may both finalize the same drafts. Git surfaces the file conflict; nothing prevents the double-finalize, so agree who owns a client before starting.

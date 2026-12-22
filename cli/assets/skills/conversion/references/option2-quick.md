@@ -59,7 +59,9 @@ Before creating new conversion transactions, the executor searches for and delet
 - `CONV-BILL-*`: stale conversion bills
 - `CONV-CCN-*`: stale customer credit notes
 - `CONV-SCN-*`: stale supplier credit notes
-- `TTB-*`: stale TTB journals
+- Stale TTB entries: `search_journals` with `type: "JOURNAL_TRANSFER_BALANCE"` and `startDate` = `endDate` = the conversion FYE date. Never match on the reference alone: every TTB in the org carries the same generated reference ("Transfer Trial Balance"), so a reference match also catches opening balances that are not this conversion's. List what was found (date, total) and delete only after the user confirms.
+
+Delete with `force: true` (`delete_invoice`, `delete_bill`, `delete_customer_credit_note`, `delete_supplier_credit_note`, `delete_journal`). Without it an ACTIVE record is voided and kept, and the voided `CONV-*` document keeps its reference: the re-run's invoice or customer credit note is then refused as a duplicate, and a bill or supplier credit note lands beside a void twin with the same reference.
 
 This makes the pipeline **safe to re-run**: if a previous execution partially completed or needs to be redone, Phase 1D cleans up the old resources first.
 
@@ -69,24 +71,24 @@ This makes the pipeline **safe to re-run**: if a previous execution partially co
 For each line in the AR Aging report:
 
 ```
-POST /api/v1/invoices
-{
-  "contactResourceId": "<customer resource ID>",
-  "reference": "CONV-INV-<sequence>",
-  "valueDate": "<original invoice date or FYE date>",
-  "dueDate": "<original due date or FYE date>",
-  "currency": {                                       // ONLY if FX
-    "sourceCurrency": "<invoice currency>",
-    "exchangeRate": <FYE closing rate>                // explicit, ensures zero UGL
+create_invoice({
+  contactResourceId: "<customer resource ID>",
+  reference: "CONV-INV-<sequence>",
+  saveAsDraft: false,                                 // post ACTIVE; the operation defaults to a draft
+  valueDate: "<original invoice date or FYE date>",
+  dueDate: "<original due date or FYE date>",
+  currency: {                                         // ONLY if FX
+    sourceCurrency: "<invoice currency>",
+    exchangeRate: <FYE closing rate>                  // explicit, ensures zero UGL
   },
-  "lineItems": [{
-    "name": "Conversion balance: <original invoice ref>",
-    "quantity": 1,
-    "unitPrice": <outstanding amount in source currency>,
-    "accountResourceId": "<AR Conversion Clearing account ID>",
-    "taxProfileResourceId": "<exempt tax profile ID>"
+  lineItems: [{
+    name: "Conversion balance: <original invoice ref>",
+    quantity: 1,
+    unitPrice: <outstanding amount in source currency>,
+    accountResourceId: "<AR Conversion Clearing account ID>",
+    taxProfileResourceId: "<exempt tax profile ID>"
   }]
-}
+})
 ```
 
 **Effect:** DR Accounts Receivable, CR AR Conversion Clearing
@@ -99,53 +101,51 @@ POST /api/v1/invoices
 For each line in the AP Aging report:
 
 ```
-POST /api/v1/bills
-{
-  "contactResourceId": "<supplier resource ID>",
-  "reference": "CONV-BILL-<sequence>",
-  "valueDate": "<original bill date or FYE date>",
-  "dueDate": "<original due date or FYE date>",
-  "currency": {                                       // ONLY if FX
-    "sourceCurrency": "<bill currency>",
-    "exchangeRate": <FYE closing rate>
+create_bill({
+  contactResourceId: "<supplier resource ID>",
+  reference: "CONV-BILL-<sequence>",
+  saveAsDraft: false,                                 // post ACTIVE; the operation defaults to a draft
+  valueDate: "<original bill date or FYE date>",
+  dueDate: "<original due date or FYE date>",
+  currency: {                                         // ONLY if FX
+    sourceCurrency: "<bill currency>",
+    exchangeRate: <FYE closing rate>
   },
-  "lineItems": [{
-    "name": "Conversion balance: <original bill ref>",
-    "quantity": 1,
-    "unitPrice": <outstanding amount in source currency>,
-    "accountResourceId": "<AP Conversion Clearing account ID>",
-    "taxProfileResourceId": "<exempt tax profile ID>"
+  lineItems: [{
+    name: "Conversion balance: <original bill ref>",
+    quantity: 1,
+    unitPrice: <outstanding amount in source currency>,
+    accountResourceId: "<AP Conversion Clearing account ID>",
+    taxProfileResourceId: "<exempt tax profile ID>"
   }]
-}
+})
 ```
 
 **Effect:** DR AP Conversion Clearing, CR Accounts Payable
 
 ### Phase 3: Transfer Trial Balance (TTB)
 
-Create a single journal entry that transfers ALL non-zero balances from the source TB, with special handling for AR and AP:
+Create a single Transfer Trial Balance entry with `create_transfer_trial_balance` that transfers ALL non-zero balances from the source TB, with special handling for AR and AP. It posts ACTIVE and generates its own reference ("Transfer Trial Balance"): send no `reference`.
 
 ```
-POST /api/v1/journals
-{
-  "reference": "TTB-CONVERSION",
-  "valueDate": "<FYE date>",
-  "journalEntries": [
+create_transfer_trial_balance({
+  valueDate: "<FYE date>",
+  journalEntries: [
     // For each account in the TB (except AR and AP); skip zero balances:
-    { "accountResourceId": "<account ID>", "amount": <balance>, "type": "DEBIT",
-      "description": "TTB: <account code> <account name>" },
-    { "accountResourceId": "<account ID>", "amount": <balance>, "type": "CREDIT",
-      "description": "TTB: <account code> <account name>" },
+    { accountResourceId: "<account ID>", amount: <balance>, type: "DEBIT",
+      description: "TTB: <account code> <account name>" },
+    { accountResourceId: "<account ID>", amount: <balance>, type: "CREDIT",
+      description: "TTB: <account code> <account name>" },
 
     // For AR: debit to AR Conversion Clearing (NOT to Accounts Receivable)
-    { "accountResourceId": "<AR Clearing ID>", "amount": <AR balance>, "type": "DEBIT",
-      "description": "TTB: <AR account code> <AR account name>" },
+    { accountResourceId: "<AR Clearing ID>", amount: <AR balance>, type: "DEBIT",
+      description: "TTB: <AR account code> <AR account name>" },
 
     // For AP: credit to AP Conversion Clearing (NOT to Accounts Payable)
-    { "accountResourceId": "<AP Clearing ID>", "amount": <AP balance>, "type": "CREDIT",
-      "description": "TTB: <AP account code> <AP account name>" }
+    { accountResourceId: "<AP Clearing ID>", amount: <AP balance>, type: "CREDIT",
+      description: "TTB: <AP account code> <AP account name>" }
   ]
-}
+})
 ```
 
 **Skip zero-balance accounts**: no journal line needed for $0 balances. They add noise without affecting the TB.
@@ -186,16 +186,16 @@ Quick conversion transfers **open** (unpaid) FX invoices/bills from the prior pl
 - **Explicit FYE exchange rate**, so Jaz sees zero UGL on day 1
 
 ```
-POST /api/v1/invoices
-{
-  "valueDate": "<original invoice date>",     // preserves aging schedule
-  "dueDate": "<original due date>",           // preserves aging buckets
-  "currency": {
-    "sourceCurrency": "USD",
-    "exchangeRate": 0.74                      // explicit FYE rate, overrides auto-fetch
+create_invoice({
+  saveAsDraft: false,                         // post ACTIVE
+  valueDate: "<original invoice date>",       // preserves aging schedule
+  dueDate: "<original due date>",             // preserves aging buckets
+  currency: {
+    sourceCurrency: "USD",
+    exchangeRate: 0.74                        // explicit FYE rate, overrides auto-fetch
   },
   ...
-}
+})
 ```
 
 **Why this works:**
@@ -206,7 +206,7 @@ POST /api/v1/invoices
 
 **When dates aren't available:** Some aging reports only show contact name + amount (no individual dates). In this case, fall back to FYE date for both valueDate and dueDate. Aging schedules will be flat ("current") but FX handling remains correct.
 
-**Rate source:** FYE rates come from the exchange rates file (e.g., MAS closing rates). They're set on the org in Phase 1 via `POST /organization/currencies/:code/rates` and also passed explicitly on each FX transaction to guarantee the rate is used regardless of valueDate.
+**Rate source:** FYE rates come from the exchange rates file (e.g., MAS closing rates). They're set on the org in Phase 1 via `add_currency_rate` and also passed explicitly on each FX transaction to guarantee the rate is used regardless of valueDate.
 
 ### Partially Paid Invoices in AR Aging
 The AR Aging shows only the **outstanding** balance. Create the conversion invoice for the outstanding amount only; the historical payments are not relevant for Quick Conversion.

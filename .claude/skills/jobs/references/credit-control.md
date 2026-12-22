@@ -2,7 +2,7 @@
 
 > Systematically chase overdue customer invoices, assess collection risk, identify bad debt. Walk the steps below in order, calling the named platform tools directly.
 
-## Tools and calculators this job uses
+## Tools this job uses
 
 ### Platform tools
 - **`generate_aged_receivables(endDate: <date>)`**: step 1: AR aging report with bucket breakdown.
@@ -11,13 +11,13 @@
 - **`get_contact_signals(resourceId: <id>, btType: 'SALE')`**: step 3: the customer's usual payment terms, open balance and, for a regular customer, billing rhythm.
 - **`apply_credits_to_invoice(...)`** / **`create_customer_credit_note(...)`**: step 6: write-off path A for stage-3 specific impairment.
 - **`pay_invoice(... paymentMethod: 'DEBT_WRITE_OFF' ...)`**: step 6: write-off path B (direct).
-- **`calculate(type: 'ecl', ...)`**, then `create_capsule` + `create_journal` with `capsuleResourceId`: step 7: ECL collective top-up if material change in aging.
+- **ECL computed by you**, then `create_capsule` + `create_journal` with `capsuleResourceId`: step 7: ECL collective top-up if material change in aging.
 - **`download_export(exportType: 'analysis-receivables-customer-risk', startDate, endDate)`**: step 8: pre-empt audit by surfacing high-risk customers.
 
 ### Cross-references
 - Run inside the month-end close (AR aging review + flag overdue) and ad-hoc whenever the overdue threshold is hit.
 - Sibling jobs: `bank-recon.md` (newly-cleared customer payments shift the aging), `audit-prep.md` step 6 (year-end AR aging review).
-- Calculator: `ecl` for the collective provision; path A/B for specific write-offs. See the transaction-recipes skill for the pattern.
+- Method: ECL for the collective provision (formula in `building-blocks.md` § Scheduled entries); path A/B for specific write-offs.
 
 ---
 
@@ -136,17 +136,17 @@ Future-receivable reversal: if the customer eventually pays after write-off (rar
 
 ## Step 7: ECL collective top-up (if material aging shift)
 
-If the AR aging shifted materially this period (e.g., $50K moved from current to 90d+): run the `ecl` calculator for the collective top-up.
+If the AR aging shifted materially this period (e.g., $50K moved from current to 90d+), compute the collective ECL from the step 1 buckets:
 
 ```
-clio calc ecl --current <c> --30d <30> --60d <60> --90d <90> --120d <120> --rates <org ECL loss-rate matrix> --existing-provision <TB Allowance balance> --json
+required allowance = Current × rate + 1-30 days × rate + 31-60 days × rate + 61-90 days × rate + 91+ days × rate   # each rate from the org ECL loss-rate matrix
+adjustment         = required allowance - TB balance of Allowance for Doubtful Debts
 ```
 
-If `adjustmentRequired > materiality threshold`:
+Show the bucket table to the user. If the adjustment exceeds the materiality threshold:
 ```
-calculate(type: 'ecl', buckets: <[{name, balance, rate}]>, existingProvision: <TB Allowance balance>, startDate: <period-end>)
-create_capsule(capsuleTypeResourceId: <ECL Provision type id, from list_capsule_types>, title: <blueprint.capsuleName>)
-create_journal(valueDate: <period-end>, autoReference: true, journalEntries: [<the calculator's journal lines, accounts resolved via search_accounts>], capsuleResourceId: <capsule id>)
+create_capsule(capsuleTypeResourceId: <ECL Provision type id, from list_capsule_types>, title: 'ECL Provision <period>')
+create_journal(valueDate: <period-end>, autoReference: true, journalEntries: [<Dr Bad Debt Expense / Cr Allowance for Doubtful Debts for the adjustment, accounts resolved via search_accounts>], capsuleResourceId: <capsule id>)
 bulk_update_journals(items: [{resourceId: <id>, saveAsDraft: false}, ...])
 ```
 
@@ -170,7 +170,7 @@ Returns XLSX with high-risk customer flags (rising aging trends, recently-defaul
 | Step 3 | `severitySummary.dominantLabel` is `NO_ALERTS` | Signals could not be computed; use aging alone. Don't halt the job. |
 | Step 3 | 403 `NOT_HAVE_ENOUGH_PERMISSION` | The user has no access to Sales; ask them, or skip step 3. |
 | Step 6 Path A | `apply_credits_to_invoice` 422 `credit_exceeds_balance` | Split the credit across multiple invoices, OR reduce the credit amount to match the bill balance. |
-| Step 6 Path B | `paymentMethod: 'DEBT_WRITE_OFF'` rejected | Verify the enum value via `jaz-api/SKILL.md` rule 116 (some orgs may have custom payment-method config; default supports DEBT_WRITE_OFF). |
+| Step 6 Path B | `paymentMethod: 'DEBT_WRITE_OFF'` rejected | Verify the enum value in the payment operation's own `paymentMethod` parameter (`describe_capabilities`; some orgs may have custom payment-method config; default supports DEBT_WRITE_OFF). |
 | Step 7 ECL top-up | Top-up causes Bad Debt Expense to spike | Expected: material aging shift = material P&L impact. Surface to practitioner; potentially split across multiple periods if it's a known one-off (rare). |
 | Customer files insolvency mid-chase | (process) | Stop chase. Move directly to step 6 specific write-off. Document the insolvency filing reference. |
 | Customer pays post-write-off | (rare) | Post `create_journal`: Dr Cash / Cr Bad Debt Recoveries. Don't reverse the original write-off; keep the audit trail clean. |
@@ -191,4 +191,4 @@ Returns XLSX with high-risk customer flags (rising aging trends, recently-defaul
 - `month-end-close.md`: AR aging review + chase activity log inside the period close.
 - `quarter-end-close.md` Q2: formal ECL provision review (collective).
 - `audit-prep.md` step 6: year-end AR aging; specific impairments documented via path A/B with capsules.
-- Calculator: `ecl`. See the transaction-recipes skill for the pattern.
+- Method: ECL, the formula in `building-blocks.md` § Scheduled entries.

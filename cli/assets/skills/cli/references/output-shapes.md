@@ -66,36 +66,6 @@ clio invoices get "$ID" --json   # Now you have the full record
 
 ---
 
-## Calc Commands (Calculator Output)
-
-Offline calculators return structured results with an amortization schedule.
-
-```bash
-clio calc loan --principal 10000 --rate 5 --term 12 --json
-```
-
-```json
-{
-  "type": "loan",
-  "currency": null,
-  "inputs": { "principal": 10000, "annualRate": 5, "termMonths": 12, "startDate": null },
-  "monthlyPayment": 856.07,
-  "totalPayments": 10272.89,
-  "totalInterest": 272.89,
-  "totalPrincipal": 10000,
-  "schedule": [{ "period": 1, "date": "2025-02-01", "openingBalance": 10000, "payment": 856.07, "interest": 41.67, "principal": 814.40, "closingBalance": 9185.60, "journal": {...} }],
-  "blueprint": { ... }
-}
-```
-
-**jq examples:**
-```bash
-clio calc loan --principal 10000 --rate 5 --term 12 --json | jq '.monthlyPayment'
-clio calc loan --principal 10000 --rate 5 --term 12 --json | jq '.schedule[-1].closingBalance'
-```
-
----
-
 ## Health Command
 
 ```bash

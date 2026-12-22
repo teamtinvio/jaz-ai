@@ -2,17 +2,17 @@
 
 ## Scenario
 
-Your company has 150 unreconciled bank records and 400 cashflow transactions in the books. Manually matching them by amount, date, and description takes hours. The bank-match calculator automates this: it runs a 5-phase cascade algorithm that finds 1:1, N:1, 1:N, and N:M matches with confidence scores, leaving only genuinely unmatched items for manual review.
+Your company has 150 unreconciled bank records and 400 cashflow transactions in the books. Manually matching them by amount, date, and description takes hours. The bank-match procedure below speeds this up: a 5-phase cascade algorithm that finds 1:1, N:1, 1:N, and N:M matches with confidence scores, leaving only genuinely unmatched items for manual review.
 
-**Pattern:** Utility calculator (produces match proposals for the bank reconciliation job)
+**Pattern:** Matching procedure you apply yourself; no connector operation runs it. In a terminal, `clio jobs bank-recon match --input <file>` runs it (see the jaz-cli skill). It produces match proposals for the bank reconciliation job.
 
-**When to use this calculator:**
+**When to use this matcher:**
 - Bank reconciliation catch-up with a large backlog of unreconciled items
 - Monthly recon where you want to pre-match before reviewing
-- Automated reconciliation pipelines (use `--json` output)
+- Automated reconciliation pipelines (structured output, below)
 - Investigating potential matches before committing them in Jaz
 
-**When NOT to use this calculator:**
+**When NOT to use this matcher:**
 - Already reconciled: no unreconciled items to match
 - Single-item matching: just search by amount and date manually
 - Cross-entity matching: this operates within a single bank account
@@ -67,33 +67,20 @@ For remaining unmatched items, groups bank records and transactions by contact n
 
 ---
 
-## CLI Usage
+## Running the matcher
 
-```bash
-# From file
-clio jobs bank-recon match --input bank-data.json [--json]
+No Jaz operation runs this cascade. First ask Jaz's own engine: `view_auto_reconciliation` (per entry, ids from `search_bank_records`, status `UNRECONCILED`). For the backlog it does not cover, or when it returns `{degraded:true}`, apply the five phases above yourself to the data in the Input Format, with these settings. In a terminal, the jaz-cli skill's matcher command runs it with the same settings.
 
-# From stdin (pipe from API output)
-cat bank-data.json | clio jobs bank-recon match --json
+### Settings
 
-# With options
-clio jobs bank-recon match --input data.json --tolerance 0.05 --date-window 7 --max-group 3 --currency SGD --json
-
-# Analysis mode: all possible matches per record
-clio jobs bank-recon match --input data.json --find-all --json
-```
-
-### Options
-
-| Option | Default | Description |
+| Setting | Default | Description |
 |--------|---------|-------------|
-| `--input <file>` | stdin | JSON file with bank records + transactions |
-| `--tolerance <amount>` | 0.01 | Amount tolerance in functional currency |
-| `--date-window <days>` | 14 | Max days apart for matching candidates |
-| `--max-group <k>` | 5 | Max subset size for N:1/1:N/N:M (max: 10) |
-| `--currency <code>` | null | Functional/reporting currency label |
-| `--find-all` | false | Return all possible matches per record (analysis mode) |
-| `--json` | false | Output as structured JSON |
+| input | (required) | Bank records + transactions, in the Input Format below |
+| tolerance | 0.01 | Amount tolerance in functional currency |
+| date window | 14 | Max days apart for matching candidates |
+| max group | 5 | Max subset size for N:1/1:N/N:M (max: 10) |
+| currency | null | Functional/reporting currency label |
+| find all | false | Return all possible matches per record (analysis mode) |
 
 ---
 
@@ -159,7 +146,9 @@ clio jobs bank-recon match --input data.json --find-all --json
 
 ---
 
-## Output Format (`--json`)
+## Output Format
+
+Produce your match proposals in this shape:
 
 ```json
 {
@@ -272,11 +261,11 @@ See `bank-recon.md` Step 4a for the full auto-commit-vs-checkpoint decision gate
 
 ## Cross-Currency Matching
 
-When bank records and transactions are in different currencies, the calculator applies a wider tolerance based on FX variance:
+When bank records and transactions are in different currencies, apply a wider tolerance based on FX variance:
 
 - Default FX tolerance: 5% of the amount (`fxTolerancePct: 0.05`)
 - Transactions flagged with `crossCurrency: true` get the wider tolerance
-- If `exchangeRates` are provided in options, the calculator converts to functional currency for comparison
+- If `exchangeRates` are provided in options, convert to functional currency for comparison
 
 ```json
 {
@@ -292,11 +281,11 @@ When bank records and transactions are in different currencies, the calculator a
 
 ## Integration with Bank Recon Job
 
-This calculator is designed to work as a pre-matching step in the bank recon job (`bank-recon.md`):
+This matcher is designed to work as a pre-matching step in the bank recon job (`bank-recon.md`):
 
-1. **Pull data:** Fetch unreconciled bank records + cashflow transactions from Jaz API
-2. **Run matcher:** `clio jobs bank-recon match --input data.json --json`
+1. **Pull data:** Fetch unreconciled bank records (`search_bank_records`, status `UNRECONCILED`) + cashflow transactions (`search_cashflow_transactions`)
+2. **Run matcher:** apply the five phases (Running the matcher, above) to the pulled data
 3. **Review matches:** High/exact confidence matches can be auto-reconciled; medium/low need manual review
 4. **Resolve unmatched:** Use Path B/C/D from the bank recon job for remaining items
 
-**Performance:** <50ms for 500 records x 2,000 transactions. Scales linearly for Phases 0-2, exponentially bounded for Phases 3-5 (controlled by `--max-group`).
+**Batch size:** Phases 3-5 grow combinatorially with the max group size. When no local matcher is available and you apply the phases yourself, work in small batches (one account and one short date range at a time) and reconcile each batch before pulling the next.

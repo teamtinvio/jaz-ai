@@ -31,7 +31,7 @@ Applied to new organizations unless overridden.
 
 ## Identity
 
-- Organization ID: <resourceId from clio org info>
+- Organization ID: <resourceId from get_organization>
 - Country: <SG>
 - Base currency: <SGD>
 - Multi-currency: <yes | no>
@@ -171,21 +171,13 @@ item.
 
 ## Starter policy
 
-Create the file empty apart from its heading. **Do not seed it with suggestions**: policies are the operator's working practice, and a pre-filled list gets accepted unread, which turns our guesses into their file. It fills up through `/jk-policy` and `/jk-teach` as they say how they work.
+Create the file empty apart from its heading. **Do not seed it with suggestions**: policies are the operator's working practice, and a pre-filled list gets accepted unread, which turns our guesses into their file. It fills up through the policy and teach flows as they say how they work.
 
 **`policies/close-routine.md`**
 ```markdown
 # Close routine
 
 <Recorded as the operator states it. Nothing here is assumed.>
-```
-
-## orgs/<slug>/.env
-
-Optional API-key access only. OAuth workspaces use the organization ID in ORG.md and need no `.env`. When the user chooses API-key access, store one company key privately in this gitignored file. Never echo it.
-
-```
-JAZ_API_KEY=<paste this company's Jaz API key here>
 ```
 
 ## .gitignore
@@ -200,4 +192,4 @@ work/
 *conflicted copy*
 ```
 
-`*.env` and `.env.*` matter because each company's key sits in its `orgs/<slug>/.env`, and a bare `.env` pattern misses a stray copy or a `.env.backup`. Write this file **before** `git init`.
+`*.env` and `.env.*` catch a stray credential file that a bare `.env` pattern misses (a copy, a `.env.backup`). Write this file **before** `git init`.

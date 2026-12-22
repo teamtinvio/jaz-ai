@@ -49,8 +49,10 @@ If converting mid-FY (not from the very start of the ledger):
 
 ### Phase 3: Transactions (chronological order within the period)
 
+Every create in this phase sends `saveAsDraft: false`. `create_invoice`, `create_bill`, `create_journal` and both credit note creates default to a draft, and a draft posts nothing: the TB will not tie and `pay_invoice` / `pay_bill` refuse it.
+
 #### 3.1 Invoices
-Create each source invoice with its original:
+Create each source invoice with `create_invoice` (`saveAsDraft: false`) and its original:
 - Date (`valueDate`)
 - Reference number
 - Contact
@@ -58,17 +60,17 @@ Create each source invoice with its original:
 - Currency + exchange rate (for FX invoices)
 
 #### 3.2 Bills
-Same pattern as invoices but via `POST /api/v1/bills`.
+Same pattern as invoices but via `create_bill` (`saveAsDraft: false`).
 
 #### 3.3 Journal Entries
-Source GL entries that aren't invoices/bills/payments → create as journal entries.
+Source GL entries that aren't invoices/bills/payments → create as journal entries with `create_journal` (`saveAsDraft: false`).
 - Map each line to the correct CoA account
 - Preserve debit/credit direction
 - Note: Journals have NO top-level currency field
 
 #### 3.4 Credit Notes
-- Customer credit notes via `POST /api/v1/customer-credit-notes`
-- Supplier credit notes via `POST /api/v1/supplier-credit-notes`
+- Customer credit notes via `create_customer_credit_note` (`saveAsDraft: false`)
+- Supplier credit notes via `create_supplier_credit_note` (`saveAsDraft: false`)
 
 #### 3.5 Cash Entries
 - Cash-in entries (deposits received)
@@ -78,25 +80,23 @@ Source GL entries that aren't invoices/bills/payments → create as journal entr
 ### Phase 4: Settlements
 
 #### 4.1 Invoice Payments
-A payment in the invoice's own currency can be recorded with the document: send it as the row's `payment` object on `bulk_upsert_invoice_line_items` (or `bulk_upsert_bill_line_items` for a bill, `bulk_upsert_customer_credit_notes` / `bulk_upsert_supplier_credit_notes` for a credit note refund), one payment per document, dated the document date, with `paymentMethod` as the display name (`Bank Transfer`) and a bank or cash account in the document currency (jaz-api rule 134a). A payment on another date, a split payment, or a cross-currency one is recorded afterwards:
+A payment in the invoice's own currency can be recorded with the document: send it as the row's `payment` object on `bulk_upsert_invoice_line_items` (or `bulk_upsert_bill_line_items` for a bill, `bulk_upsert_customer_credit_notes` / `bulk_upsert_supplier_credit_notes` for a credit note refund), one payment per document, dated the document date, with `paymentMethod` as the display name (`Bank Transfer`) and a bank or cash account in the document currency. A payment on another date, a split payment, or a cross-currency one is recorded afterwards:
 
 For each such payment in the source:
 ```
-POST /api/v1/invoices/<invoiceResourceId>/payments
-{
-  "payments": [{
-    "paymentAmount": <bank currency amount>,
-    "transactionAmount": <invoice currency amount>,
-    "accountResourceId": "<bank account ID>",
-    "paymentMethod": "BANK_TRANSFER",
-    "reference": "<payment ref>",
-    "valueDate": "<payment date>"
-  }]
-}
+pay_invoice({
+  resourceId: "<invoiceResourceId>",
+  paymentAmount: <bank currency amount>,
+  transactionAmount: <invoice currency amount>,
+  accountResourceId: "<bank account ID>",
+  paymentMethod: "BANK_TRANSFER",
+  reference: "<payment ref>",
+  valueDate: "<payment date>"
+})
 ```
 
 #### 4.2 Bill Payments
-Same pattern via `POST /api/v1/bills/<billResourceId>/payments`.
+Same pattern via `pay_bill` (`resourceId` = the bill's resourceId).
 
 #### 4.3 Credit Note Applications
 Apply credit notes to invoices/bills if the source shows them as applied.
@@ -105,15 +105,17 @@ Apply credit notes to invoices/bills if the source shows them as applied.
 
 #### 5.1 Bank Records
 Import bank statements for reconciliation:
-- Via `POST /api/v1/magic/importBankStatementFromAttachment` (multipart form with fields: `sourceFile`, `accountResourceId`, `businessTransactionType: "BANK_STATEMENT"`, `sourceType: "FILE"`)
-- Or via individual `POST /api/v1/bank-records/:accountResourceId` (JSON)
+- Via `import_bank_statement` (`accountResourceId` plus the attached statement file or a `sourceUrl`; processed asynchronously)
+- Or via individual entries with `add_bank_records` (`accountResourceId`, `records`: 1-100 of `{ amount, transactionDate, description, payerOrPayee, reference }`)
 
 #### 5.2 Fixed Assets
 Transfer existing assets with accumulated depreciation:
 ```
-POST /api/v1/transfer-fixed-assets
+transfer_fixed_asset({ ..., purchaseDate: "YYYY-MM-DD", bookValueAccumulatedDepreciationAmount: <accumulated to date>, saveAsDraft: false })
 ```
-This preserves the asset's cost basis and accumulated depreciation; do NOT use the "new asset" endpoint which would reset depreciation.
+This preserves the asset's cost basis and accumulated depreciation; do NOT use `create_fixed_asset`, which would reset depreciation. `transfer_fixed_asset` also defaults to a draft, so send `saveAsDraft: false` (Admin only).
+
+For several assets use `bulk_upsert_fixed_assets` (max 500, each saved ACTIVE). Its rows differ from `transfer_fixed_asset`: set `registrationType: "TRANSFER"` with `accumulatedDepreciationAtTransferDate` and `bookValueAtTransferDate`, give every date (`purchaseDate`, `depreciationStartDate`, required on every row) as epoch milliseconds at 00:00 UTC (a `YYYY-MM-DD` string fails), and use only `STRAIGHT_LINE` or `NO_DEPRECIATION`.
 
 ### Phase 6: Verify
 Pull TB from Jaz at multiple dates (conversion start, mid-period, period end) and compare against source.

@@ -4,15 +4,15 @@ Jaz accounting guidance for this workspace. Load the installed Jaz skills for de
 
 ## Discovery
 
-Jaz exposes **572 tools across 66 namespaces**. Your tool list shows **3, 66, or 572** entries depending on packaging; **never infer capability from its length.**
+Jaz exposes **571 tools across 65 namespaces**. Your tool list shows **3, 65, or 571** entries depending on packaging; **never infer capability from its length.**
 
 - **3**: `search_tools(query)` → `describe_tools(names)` → `execute_tool(name, args)`. Empty query returns the namespace map.
-- **66**: namespace routers; call one with `{ operation, arguments }`.
-- **572**: call operations directly by name.
+- **65**: namespace routers; call one with `{ operation, arguments }`.
+- **571**: call operations directly by name.
 
 **Before telling the user Jaz cannot do something, call `describe_capabilities`** (the capability map, on all three).
 
-No API key needed: `describe_capabilities`, `calculate` (marked `Offline.`), and `search_help_center`.
+No API key needed: `describe_capabilities` and `search_help_center`.
 
 ## API contract: the 6 rules that prevent 90% of 422s
 
@@ -23,19 +23,13 @@ No API key needed: `describe_capabilities`, `calculate` (marked `Offline.`), and
 5. **Pagination uses `limit` / `offset`**: `offset` is a 0-indexed page number (offset=1 = second page), not a row-skip. Exceptions use a 0-indexed ROW offset (next page = offset + limit): general ledger, AR/AP details reports (both also templated), purchase items, currency rates, employee payouts search. Sort is required when `offset` is set.
 6. **Create responses return `{ resourceId }` only**; re-GET to load the full entity.
 
-## Transactions: registers first, then calculators
+## Transactions: registers first
 
-A lease, hire purchase, loan, prepaid expense, deferred revenue or fixed asset kept on the books goes in its register (`leases`, `loans`, `loan_events`, `deferrals`, `fixed_assets`, `fixed_asset_schedules`, `register_reports`), which posts the periodic entries itself, never cash. On a 403 (plan or role) do not fall back to journals: say it is not available, name the alternative (a calculated schedule with manual journals), and wait for the user to ask.
+A lease, hire purchase, loan, prepaid expense, deferred revenue or fixed asset kept on the books goes in its register (`leases`, `loans`, `loan_events`, `deferrals`, `fixed_assets`, `fixed_asset_schedules`, `register_reports`), which posts the periodic entries itself, never cash. On a 403 (plan or role) do not fall back to journals: say it is not available, name the alternative (a schedule with manual journals), and wait for the user to ask.
 
 Payroll (`payrun_settings`, `payruns`, `payrun_processing`): a raise is a new pay detail; payout tools only record a payment made outside Jaz, and a gateway payment is made in the web app.
 
-For what-ifs and for ECL, IAS 37 provisions, fixed deposits, accrued expenses, leave accrual and dividends, **run the calculator, then post its steps**:
-
-1. `calculate(type, ...)` → schedule + journal lines (offline).
-2. `create_capsule` (type from `list_capsule_types`).
-3. Post each step with `create_journal` / `create_bill` / `create_invoice` / `create_cash_in` / `create_cash_out` with `capsuleResourceId`.
-
-Exception: `fx-reval` is verification-only; Jaz revalues FX at period end (IAS 21.23). Never post it.
+A what-if on a loan is `preview_loan_schedule` and on a hire purchase `calculate_lease_flat_rate`; neither saves anything. ECL, IAS 37 provisions, fixed deposits, accrued expenses, leave accrual and dividends have no register: post them with `create_journal` (one `create_scheduled_journal` for the same amount every period), grouped with `create_capsule` when they belong together. Never post an FX revaluation: Jaz revalues FX at period end (IAS 21.23).
 
 ## Bulk operations
 

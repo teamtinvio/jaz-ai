@@ -2,11 +2,9 @@
 
 <p align="center">
   <a href="https://github.com/teamtinvio/jaz-ai/releases"><img src="https://img.shields.io/github/v/release/teamtinvio/jaz-ai?style=for-the-badge&color=blue" alt="GitHub Release"></a>
-  <img src="https://img.shields.io/badge/tools-572-blue?style=for-the-badge" alt="572 tools">
+  <img src="https://img.shields.io/badge/tools-571-blue?style=for-the-badge" alt="571 tools">
   <img src="https://img.shields.io/badge/API_rules-154-green?style=for-the-badge" alt="154 API rules">
-  <img src="https://img.shields.io/badge/skills-8-purple?style=for-the-badge" alt="8 skills">
-  <img src="https://img.shields.io/badge/recipe_playbooks-16-orange?style=for-the-badge" alt="16 Recipe Playbooks">
-  <img src="https://img.shields.io/badge/calculators-13-red?style=for-the-badge" alt="13 Calculators">
+  <img src="https://img.shields.io/badge/skills-7-purple?style=for-the-badge" alt="7 skills">
   <img src="https://img.shields.io/badge/jobs-12-teal?style=for-the-badge" alt="12 Jobs">
   <a href="https://github.com/teamtinvio/jaz-ai/blob/main/LICENSE"><img src="https://img.shields.io/github/license/teamtinvio/jaz-ai?style=for-the-badge&color=green" alt="License"></a>
 </p>
@@ -17,7 +15,7 @@
   <a href="https://github.com/teamtinvio/jaz-ai/stargazers"><img src="https://img.shields.io/github/stars/teamtinvio/jaz-ai?style=flat-square&logo=github" alt="GitHub stars"></a>
 </p>
 
-[Jaz](https://jaz.ai) is built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, inventory, expense claims, tax, reports, and period close, all available for read and write from any agent: Claude, ChatGPT, Gemini, Codex, Copilot, Cursor. Tools load only when needed, so your agents stay lean and fast.
+[Jaz](https://jaz.ai) is built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write from any agent: Claude, ChatGPT, Gemini, Codex, Copilot, Cursor. Tools load only when needed, so your agents stay lean and fast.
 
 > Also fully compatible with [Juan Accounting](https://juan.ac) (same API surface).
 
@@ -65,7 +63,7 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.29.2", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@10.0.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -78,13 +76,13 @@ The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 o
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@9.29.2", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@10.0.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@9.29.2` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
+Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@10.0.0` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
 
 ### Remote connector · no install
 
@@ -139,7 +137,7 @@ npx jaz-clio init --check          # report drift between installed agent-rules 
 
 Skills install to `.agents/skills/` (Agent Skills standard, used by Cursor, Copilot, Codex, Antigravity, Windsurf, Goose, Roo Code, Junie, Amp, and more) or `.claude/skills/` (Claude Code).
 
-`init` also writes a one-page `jaz-agent-rules.md` block to the path your platform reads on workspace open, so any agent (Claude / GPT / Gemini / Copilot / Cursor) starts every session with the meta-tool discovery flow, the 6 API gotchas, and the calculate-then-post flow for IFRS schedules.
+`init` also writes a one-page `jaz-agent-rules.md` block to the path your platform reads on workspace open, so any agent (Claude / GPT / Gemini / Copilot / Cursor) starts every session with the meta-tool discovery flow, the 6 API gotchas, and the registers-first rule for leases, loans, deferrals and fixed assets.
 
 The block is wrapped in version-stamped markers (`<!-- BEGIN jaz-agent-rules vX.Y.Z -->` / `<!-- END jaz-agent-rules -->`), so re-running `init` updates only the Jaz block; your own rules above and below stay untouched. Run `clio init --check` to report drift between your installed version and the current package version (exit 1 = drift, exit 0 = current).
 
@@ -166,22 +164,22 @@ Browser login requires a callback to the computer running Jaz. For an isolated a
 
 ## How many tools is it?
 
-One catalog, three packagings. Every install reaches the **same 572 operations**; they are presented differently because hosts have different context budgets.
+One catalog, three packagings. Every install reaches the **same 571 operations**; they are presented differently because hosts have different context budgets.
 
 | Install | `tools/list` shows | Operations reachable | Why |
 |---|---|---|---|
-| Claude Code plugin, `.mcpb`, Gemini, Cursor / VS Code / Windsurf / Codex | **3** meta-tools | all 572 operations | Lazy: `search_tools` → `describe_tools` → `execute_tool`. ~360 tokens of context instead of ~78KB. |
-| Remote connector (`mcp.jaz.ai`), M365 Copilot, OpenAI Responses | 66 namespace tools | all 572 operations | One tool per accounting area; each routes to its operations, documented in its description. |
-| `JAZ_MCP_FLAT=1` (either transport) | 572 tools | all 572 operations | Every operation listed directly. Heaviest payload; enables per-tool read-only parallelism. |
+| Claude Code plugin, `.mcpb`, Gemini, Cursor / VS Code / Windsurf / Codex | **3** meta-tools | all 571 operations | Lazy: `search_tools` → `describe_tools` → `execute_tool`. ~360 tokens of context instead of ~78KB. |
+| Remote connector (`mcp.jaz.ai`), M365 Copilot, OpenAI Responses | 65 namespace tools | all 571 operations | One tool per accounting area; each routes to its operations, documented in its description. |
+| `JAZ_MCP_FLAT=1` (either transport) | 571 tools | all 571 operations | Every operation listed directly. Heaviest payload; enables per-tool read-only parallelism. |
 
-A directory listing that says "572 tools" and a client that shows 3 or 50 are describing the same server. Nothing is missing.
+A directory listing that says "571 tools" and a client that shows 3 or 50 are describing the same server. Nothing is missing.
 
 Ask the agent **"what can you do?"** on any of them; it answers from the connector's own live capability map (`describe_capabilities`), never from the length of its tool list.
 
 ## What you get
 
-- **572 tools** covering every Jaz endpoint. Each tool description disambiguates against similar tools, lists enum values inline, and notes which operations are safe to retry. The model picks the right tool on the first call.
-- **8 skills** with the production-grade rules and playbooks any agent needs:
+- **571 tools** covering every Jaz endpoint. Each tool description disambiguates against similar tools, lists enum values inline, and notes which operations are safe to retry. The model picks the right tool on the first call.
+- **7 skills** with the production-grade rules and playbooks any agent needs:
 
 | Skill | What it teaches an agent |
 |-------|--------------------------|
@@ -190,7 +188,6 @@ Ask the agent **"what can you do?"** on any of them; it answers from the connect
 | **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
 | **jaz-conversion** | Xero / QuickBooks / Sage / MYOB / Excel migration, CoA mapping, FX, clearing accounts, TB verification |
 | **jaz-jobs** | 12 job playbooks (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review, statutory filing) + Singapore Form C-S |
-| **jaz-recipes** | 16 recipe playbooks (IFRS: loans, IFRS 16 leases, depreciation, FX reval, ECL, IAS 37 provisions, asset disposal, etc.) + 13 calculators |
 | **jaz-pseudo-sql** | Read-only SQL over the curated reporting schema: ad-hoc questions, joins and aggregates, sync preview or async CSV export |
 | **jaz-kit** | Multi-organization operator workspace: per-org context, resumable period closes, draft review queue, policies and rules |
 
@@ -204,9 +201,9 @@ The stack is one binary plus markdown skills, exposed through three layers that 
 
 | Layer | What it is | Use it alone when |
 |-------|------------|-------------------|
-| **Skills** | Domain knowledge as markdown (154 API rules, 16 recipe playbooks, 12 jobs, conversion playbooks). The agent reads these at session start. | Your agent reads markdown but cannot call binaries (e.g., a Custom GPT with no actions). |
-| **CLI** (`jaz-clio`) | A `clio` binary: 85 command groups + 13 offline calculators + job tools (bank matcher, outstanding bills, document ingest, Singapore tax) + live API access. Humans run it; agents shell out to it. | You're scripting CI / running offline calculators / a human is at the terminal. |
-| **MCP server** (`clio mcp`) | The same binary in MCP mode: 572 tools as agent-callable functions with structured envelopes. | This is the default for any agent (Claude / GPT / Gemini / Copilot / Cursor) that takes accounting actions. |
+| **Skills** | Domain knowledge as markdown (154 API rules, 12 jobs, conversion playbooks). The agent reads these at session start. | Your agent reads markdown but cannot call binaries (e.g., a Custom GPT with no actions). |
+| **CLI** (`jaz-clio`) | A `clio` binary: 84 command groups + job tools (bank matcher, outstanding bills, document ingest, Singapore tax) + live API access. Humans run it; agents shell out to it. | You're scripting CI / a human is at the terminal. |
+| **MCP server** (`clio mcp`) | The same binary in MCP mode: 571 tools as agent-callable functions with structured envelopes. | This is the default for any agent (Claude / GPT / Gemini / Copilot / Cursor) that takes accounting actions. |
 
 Skills layer on top of either. Most installs (Claude Code plugin, Claude Desktop MCPB, Cursor + MCP, Gemini extension) load Skills + MCP together. The MCP server runs **locally** (stdio, via the CLI binary) or **hosted** (the [remote connector](#remote-connector--no-install) at `mcp.jaz.ai`, no install). **The same operations either way, packaged differently.** See [How many tools is it?](#how-many-tools-is-it).
 
@@ -224,7 +221,7 @@ Or call the CLI directly:
 ```bash
 clio auth login                    # once per computer
 clio invoices list --json
-clio calc loan --principal 100000 --rate 6 --term 60 --json
+clio loans preview-schedule --input loan.json --json
 clio jobs payment-run outstanding --due-before 2025-01-31 --json
 clio approvals approve <resourceId> --entity bills --json
 clio sql preview "SELECT invoice_number, balance FROM invoices WHERE balance > 0 LIMIT 10"
@@ -252,8 +249,8 @@ Built so any model sees the right tool fast and calls it once.
 
 | What | How |
 |------|-----|
-| **MCP delivery: local, plugin, `.mcpb`** | 3 meta-tools (~360 tokens) instead of schemas for all 572 operations (~78KB). The agent searches into the catalog only when needed. |
-| **MCP delivery: hosted connector** | 66 namespace tools (~28.6k tokens) with every operation documented inline. No discovery round-trip; fits ChatGPT's ~5k-per-tool cap. |
+| **MCP delivery: local, plugin, `.mcpb`** | 3 meta-tools (~360 tokens) instead of schemas for all 571 operations (~78KB). The agent searches into the catalog only when needed. |
+| **MCP delivery: hosted connector** | 65 namespace tools (~28.6k tokens) with every operation documented inline. No discovery round-trip; fits ChatGPT's ~5k-per-tool cap. |
 | **Discovery ranker** | In-memory, no network round-trip. Scans tool name + description + searchHint + namespace. |
 | **Disambiguation** | Every tricky pair (`download_export` vs `export_records`, `view_auto_reconciliation` vs `quick_reconcile`, `validate_drafts` vs per-entity validators) has explicit "USE THIS, not X" preambles. Cuts the 1-3 wrong-tool retries. |
 | **Median tool call** | Subsecond for read tools; bounded by the Jaz API + network. |
@@ -275,7 +272,7 @@ Run period work conversationally. Describe it to any agent:
 > Close March for Acme. Bank-recon DBS Current first.
 > File GST for Q1.
 
-13 calculators (`clio calc loan / depreciation / lease / ecl / fx-reval / provision / fixed-deposit / asset-disposal / prepaid-expense / deferred-revenue / accrued-expense / leave-accrual / dividend`), 12 job playbooks in the jaz-jobs skill (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review, statutory filing), and five job tools (`clio jobs bank-recon match`, `payment-run outstanding`, `document-collection ingest`, `statutory-filing sg-cs` / `sg-ca`), all with `--json` for structured output. Calculators post nothing: to book a schedule, create a capsule and post each step with `capsuleResourceId`.
+12 job playbooks in the jaz-jobs skill (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review, statutory filing), and five job tools (`clio jobs bank-recon match`, `payment-run outstanding`, `document-collection ingest`, `statutory-filing sg-cs` / `sg-ca`), all with `--json` for structured output. Leases, loans, prepaid expenses, deferred revenue and fixed assets are kept in their registers (`clio leases`, `clio loans`, `clio deferrals`, `clio fixed-assets`), which build and post the schedule.
 
 In Claude Code, ten commands walk the jobs that have real steps to follow:
 
@@ -335,11 +332,11 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 
 - **[CONTEXT.md](CONTEXT.md)** · runtime rules-of-engagement for agents using the stack
 - **[CHANGELOG.md](CHANGELOG.md)** · release notes
-- **[Skills source](src/skills/)** · all 8 skills (jaz-api / jaz-api-reference / jaz-cli / jaz-conversion / jaz-jobs / jaz-recipes / jaz-pseudo-sql / jaz-kit)
+- **[Skills source](src/skills/)** · all 7 skills (jaz-api / jaz-api-reference / jaz-cli / jaz-conversion / jaz-jobs / jaz-pseudo-sql / jaz-kit)
 - **[OpenAPI spec](spec/openapi.yaml)** · full HTTP surface, synced daily
 - **[README-cli.md](README-cli.md)** · npm-package README, full CLI command catalog
 - **[help.jaz.ai](https://help.jaz.ai)** · Jaz product help center
-- **CLI surface**: 85 command groups across the `clio` binary
+- **CLI surface**: 84 command groups across the `clio` binary
 
 <details>
 <summary><strong>What's inside · skill file catalog</strong></summary>
@@ -370,29 +367,6 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 | `search-reference.md` | Filter fields, sort fields, operators for 25 search endpoints |
 | `search-enums.md` | Valid enum values for every searchable filter field, by entity |
 | `search-syntax.md` | Structured-search DSL: operators, precedence, and edge cases |
-
-### jaz-recipes (16 recipe playbooks + 13 calculators)
-
-| Reference | Content |
-|-----------|---------|
-| `SKILL.md` | 16 recipes in 4 tiers, building blocks, calculator index |
-| `building-blocks.md` | Capsules, schedulers, manual journals, FA, tracking tags, nano classifiers |
-| `prepaid-amortization.md` | Annual insurance/rent paid upfront, monthly scheduler recognition |
-| `deferred-revenue.md` | Upfront customer payment, monthly revenue recognition |
-| `accrued-expenses.md` | Month-end accrual + next-period reversal as a journal pair |
-| `bank-loan.md` | Loan disbursement, amortization table, monthly installments |
-| `ifrs16-lease.md` | ROU asset + lease liability unwinding (IFRS 16) |
-| `declining-balance.md` | DDB/150DB with switch-to-SL logic |
-| `fixed-deposit.md` | Placement, compound interest accrual, maturity (IFRS 9) |
-| `hire-purchase.md` | Like IFRS 16 but depreciate over useful life |
-| `asset-disposal.md` | Sale/scrap/write-off with gain/loss (IAS 16) |
-| `fx-revaluation.md` | FX revaluation check (IAS 21): verifies the revaluation Jaz posts itself; the result is not posted |
-| `bad-debt-provision.md` | ECL simplified approach provision matrix (IFRS 9) |
-| `employee-accruals.md` | Leave (scheduler) + bonus (manual) accruals (IAS 19) |
-| `provisions.md` | PV recognition + monthly discount unwinding (IAS 37) |
-| `dividend.md` | Declaration journal + payment cash-out, with optional withholding tax |
-| `intercompany.md` | Mirrored invoices/bills across two entities |
-| `capital-wip.md` | CIP accumulation → FA transfer on completion |
 
 ### jaz-jobs (12 close playbooks + Singapore Form C-S)
 
@@ -490,7 +464,7 @@ For Cursor / VS Code / Windsurf, validate the JSON and pin the organization. Sig
 ```json
 {
   "command": "npx",
-  "args": ["-y", "jaz-clio@9.29.2", "mcp", "--org", "oauth:<resourceId>"]
+  "args": ["-y", "jaz-clio@10.0.0", "mcp", "--org", "oauth:<resourceId>"]
 }
 ```
 

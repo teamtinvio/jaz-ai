@@ -6,9 +6,9 @@
 
 When the Jaz org has only default system-generated accounts:
 
-1. **Discover system accounts:** `GET /api/v1/chart-of-accounts/search`; system-generated accounts have `isSystemGenerated: true`. These cannot be deleted.
+1. **Discover system accounts:** `search_accounts`; system-generated accounts have `isSystemGenerated: true`. These cannot be deleted.
 2. **Skip accounts that already exist** (matched by name or code from probe)
-3. **Bulk-upsert source accounts** using `POST /api/v1/chart-of-accounts/bulk-upsert` with `{ accounts: [...] }` wrapper
+3. **Bulk-upsert source accounts** using `bulk_upsert_chart_of_accounts` with `{ accounts: [...] }` (up to 500 rows a call)
 4. **Match by code first, then name**: if a system account has the same code as a source account, map to it
 
 ### Existing Org Strategy (Match)
@@ -121,16 +121,16 @@ Jaz uses boolean flags, NOT an enum:
 - `currency`: default currency for this contact (for FX contacts)
 
 ### Contact API Example
-```json
-POST /api/v1/contacts
-{
-  "name": "Acme Corp",
-  "billingName": "Acme Corp",
-  "customer": true,
-  "supplier": false,
-  "email": "billing@acme.com"
-}
 ```
+create_contact({
+  name: "Acme Corp",
+  billingName: "Acme Corp",
+  customer: true,
+  supplier: false,
+  email: "billing@acme.com"
+})
+```
+Many contacts at once: `bulk_upsert_contacts`.
 
 ## Items/Products Mapping
 
@@ -142,24 +142,25 @@ The items extractor detects columns for: name, code, description, type (PRODUCT/
 - `SERVICE`: services
 
 ### Payload Shape
-```json
-POST /api/v1/items
-{
-  "internalName": "Widget Pro",
-  "itemCode": "WGT-001",
-  "type": "PRODUCT",
-  "appliesToSale": true,
-  "saleItemName": "Widget Pro",
-  "salePrice": 99.00,
-  "saleAccountResourceId": "<revenue account ID>",
-  "saleTaxProfileResourceId": "<SR tax profile ID>",
-  "appliesToPurchase": true,
-  "purchaseItemName": "Widget Pro",
-  "purchasePrice": 65.00,
-  "purchaseAccountResourceId": "<COGS account ID>",
-  "purchaseTaxProfileResourceId": "<TX tax profile ID>"
-}
 ```
+bulk_upsert_items({ items: [{
+  internalName: "Widget Pro",
+  itemCode: "WGT-001",
+  appliesToSale: true,
+  saleItemName: "Widget Pro",
+  salePrice: 99.00,
+  saleAccountResourceId: "<revenue account ID>",
+  saleTaxProfileResourceId: "<SR tax profile ID>",
+  appliesToPurchase: true,
+  purchaseItemName: "Widget Pro",
+  purchasePrice: 65.00,
+  purchaseAccountResourceId: "<COGS account ID>",
+  purchaseTaxProfileResourceId: "<TX tax profile ID>"
+}] })
+```
+Use `bulk_upsert_items` (not `create_item`) when tax profiles are mapped: `create_item` takes no sale or purchase tax profile. Neither operation takes a PRODUCT/SERVICE type; the source type is used only for mapping.
+
+`bulk_upsert_items` (max 500 per call) runs as a background job: it returns the finished job, or a `jobId` to read with `search_background_jobs` by `resourceId`. It returns no item IDs and no `failedRows`. When the job ends `PARTIAL_SUCCESS` or `FAILED`, the per-row failures are in the job's `errorDetails`; read them, fix those rows, then `list_items` (which matches by name) or `search_items` to get the resource IDs of what was created.
 
 ### Key Rules
 - Items have **two independent sides**: sale and purchase. Each side has its own account and tax profile.
@@ -173,7 +174,7 @@ POST /api/v1/items
 
 ### Discovery
 ```
-GET /api/v1/tax-profiles
+list_tax_profiles()
 ```
 Returns all available tax profiles with `taxTypeCode`, `taxPercentage`, and `description`.
 
@@ -212,28 +213,19 @@ If a source line item has no tax, omit `taxProfileResourceId` from the line item
 Before creating any FX transactions or CoA entries with foreign currency:
 
 ```
-POST /api/v1/organization/currencies
-{
-  "currencies": ["USD", "EUR", "JPY"]
-}
+add_currency({ currencies: ["USD", "EUR", "JPY"] })
 ```
-
-**Note:** This is a POST (not PUT).
 
 ### Set FYE Exchange Rates
 For Quick Conversion, all conversion transactions use the FYE closing rate. Rates MUST be set AFTER currencies are enabled:
 
 ```
-POST /api/v1/organization/currencies/<code>/rates
-{
-  "rate": 0.74,
-  "rateApplicableFrom": "2023-12-31"
-}
+add_currency_rate({ currencyCode: "<code>", rate: 0.74, rateApplicableFrom: "2023-12-31" })
 ```
 
-**Rate direction:** `functionalToSource`, how many units of SOURCE (foreign) currency = 1 unit of FUNCTIONAL (base) currency. Example: base SGD, 1 SGD = 0.74 USD → rate = 0.74. A quote written foreign-first ("1 USD = 1.35 SGD") is the inverse: send 1/1.35 = 0.74, or send 1.35 with `rateDirection: "SOURCE_TO_FUNCTIONAL"` and let the endpoint apply it. Omitting `rateDirection` means `FUNCTIONAL_TO_SOURCE`.
+**Rate direction:** `functionalToSource`, how many units of SOURCE (foreign) currency = 1 unit of FUNCTIONAL (base) currency. Example: base SGD, 1 SGD = 0.74 USD → rate = 0.74. A quote written foreign-first ("1 USD = 1.35 SGD") is the inverse: send 1/1.35 = 0.74, or send 1.35 with `rateDirection: "SOURCE_TO_FUNCTIONAL"` and let the operation apply it. Omitting `rateDirection` means `FUNCTIONAL_TO_SOURCE`.
 
-**Note:** Rate endpoints and enable/disable both live under the nested `/organization/currencies` family. The older hyphenated `/organization-currencies/...` rate paths still resolve but are **superseded**; use the nested form.
+**Note:** `add_currency_rate` both adds and replaces a rate, even when the user says "update rate". Many rates at once: `bulk_upsert_currency_rates`.
 
 **CRITICAL:** The field is `rateApplicableFrom` (NOT `effectiveDate`). Using the wrong field name will silently fail.
 

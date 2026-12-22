@@ -1,27 +1,28 @@
 # Document Collection
 
-> Scan + classify client docs (invoices, bills, credit notes, bank statements) from local dirs or cloud links (Dropbox, Google Drive, OneDrive); decrypt encrypted PDFs (`qpdf`); upload via Jaz Magic. Walk the steps below in order, calling the named platform tools directly. (Local CLI: the `clio jobs document-collection ingest` sub-tool below does the local/cloud scan.)
+> Scan + classify client docs (invoices, bills, credit notes, bank statements) from local dirs or cloud links (Dropbox, Google Drive, OneDrive); decrypt encrypted PDFs (local install with `qpdf` only); upload via Jaz Magic. Walk the steps below in order, calling the named platform tools directly. (`classify_documents` does the local/cloud scan; `extract_documents` uploads what it found.)
 
-## Tools and calculators this job uses
+## Tools this job uses
 
 ### Platform tools
-- **`create_transaction_from_document(businessTransactionType: 'BILL'|'INVOICE'|'CUSTOMER_CREDIT_NOTE'|'SUPPLIER_CREDIT_NOTE', sourceUrl)`**: step 4: OCR + line-item extraction + contact + CoA suggestion. Creates DRAFT transaction. Local CLI: `clio magic create --file <pdf> --type bill`.
+- **`create_transaction_from_document(businessTransactionType: 'BILL'|'INVOICE'|'CUSTOMER_CREDIT_NOTE'|'SUPPLIER_CREDIT_NOTE', sourceUrl)`**: step 4: OCR + line-item extraction + contact + CoA suggestion. Creates a DRAFT transaction asynchronously and returns a workflow id, not the record. Per file: the file attached to the call, or a `sourceUrl`.
 - **`finalize_bill(...)` / `finalize_invoice(...)` / `finalize_customer_credit_note(...)`**: step 5: finalize practitioner-reviewed Magic-extracted DRAFTs.
 - **`import_bank_statement(accountResourceId, sourceUrl | attached file)`**: step 6: bank statements (CSV / OFX / PDF); creates bank records pending reconciliation per `bank-recon.md`.
-- **`search_background_jobs(filter: {resourceId: {eq: <jobId>}})`**: step 7: poll Magic / bank-import async jobs to terminal status.
+- **`wait_for_magic_workflows(workflowIds: [...], maxWaitSeconds?, pollIntervalSeconds?)`**: step 7: wait on the workflow ids from `create_transaction_from_document` / `extract_documents` until each is terminal (a draft created, or failed).
 
-### CLI tools (jaz-cli, offline)
-- **`clio jobs document-collection ingest --source <local-dir> --json`**: step 2 ingest local: scan a local directory, classify per file-type heuristics, output JSON with per-file metadata (`{path, classifiedAs, confidence, encrypted, suggestedAction}`).
-- **`clio jobs document-collection ingest --source 'https://www.dropbox.com/scl/fo/...' --json`**: step 2 ingest cloud: same flow over a Dropbox / Google Drive / OneDrive shared link. Recursive folder traversal. Files downloaded to a temp dir.
-- **step 3 decryption is AUTOMATIC; there is no flag.** The same `ingest` call detects password-protected PDFs and decrypts via `qpdf`. If `__pw__<password>` is in the filename, the ingest tool extracts and uses the password automatically.
+### Collection tools
+- **`classify_documents(source: <link>)`**: step 2 ingest cloud: a Dropbox / Google Drive / OneDrive shared link or a direct .zip link, fetched by the Jaz server; or a .zip attached to the call. Recursive folder traversal. Returns a manifest (per-file `{filename, folder, documentType, confidence, encrypted, reason}` + `summary`) and a `collectionId`. Creates nothing.
+- **`classify_documents(source: <local-dir>)`**: step 2 ingest local: works only when the tool runs on the practitioner's own machine (a local install); on a hosted connector, zip the folder and attach it, or share it as a cloud link.
+- **`extract_documents(collectionId, documentTypes?, bankAccountId?)`**: steps 4 + 6 in one call: uploads each classified file to Jaz Magic (bills, invoices, credit notes) or the statement import (bank statements; `bankAccountId` required then). Returns workflow ids and `whereToSee[]`.
+- **step 3 decryption needs a local install with `qpdf`.** On a local install, the same `classify_documents` call detects password-protected PDFs and decrypts them via `qpdf`; if `__pw__<password>` is in the filename, it extracts and uses the password. On the hosted connector, `classify_documents` runs on the Jaz server, which has no `qpdf`: decrypt the files before sharing them, or pass each decrypted file to `create_transaction_from_document`.
 
 ### External dependencies
-- **`qpdf`** binary: required for encrypted PDF decryption. Document-collection ingest detects encryption + invokes qpdf transparently. If qpdf missing: surface install instruction (`brew install qpdf` on macOS, `apt-get install qpdf` on Linux).
+- **`qpdf`** binary: required for encrypted PDF decryption, and only available on a local install. There, ingest detects encryption and invokes qpdf; if qpdf is missing, surface the install instruction (`brew install qpdf` on macOS, `apt-get install qpdf` on Linux). On the hosted connector the server has no qpdf: the client decrypts the files before sharing them.
 
 ### Cross-references
 - Run at the start of the month-end close (collecting late-arriving bills) and during initial client setup (first doc collection from prior firm + first month).
 - Sibling jobs: `bank-recon.md` (consumes bank statements imported here), `audit-prep.md` step 13 (data exports vs documents traceability).
-- API rules: `jaz-api/SKILL.md` rules 57-63 (Jaz Magic / PDF-JPG OCR specifics).
+- Payload shapes: each operation's own parameters (`describe_capabilities` with `namespace: 'document_ai'`; on the connector, `capabilities_read`).
 
 ---
 
@@ -42,27 +43,27 @@ Use the org's preferred source if the user has one in mind; otherwise ask.
 ## Step 2: Ingest
 
 ```
-clio jobs document-collection ingest --source <source> --json
+classify_documents(source: <source>)   // or a .zip attached to the call
 ```
 
-Returns per-file:
+Returns a `collectionId` and per-file:
 ```json
 {
-  "path": "/tmp/dc-ingest/<orig path>",
-  "originalName": "Acme Inv 2025-01-15.pdf",
-  "classifiedAs": "BILL" | "INVOICE" | "CREDIT_NOTE" | "BANK_STATEMENT" | "RECEIPT" | "UNKNOWN",
-  "confidence": 0.92,
+  "filename": "Acme Inv 2025-01-15.pdf",
+  "folder": "bills",
+  "documentType": "BILL" | "INVOICE" | "CUSTOMER_CREDIT_NOTE" | "SUPPLIER_CREDIT_NOTE" | "SALE_QUOTE" | "SALE_ORDER" | "PURCHASE_REQUEST" | "PURCHASE_ORDER" | "BANK_STATEMENT" | "UNKNOWN" | "SKIPPED",
+  "confidence": "auto" | "user" | "forced",
+  "sizeBytes": 124321,
   "encrypted": false,
-  "fileSize": 124321,
-  "suggestedAction": "magic-create-bill" | "magic-create-invoice" | "import-bank-statement" | "manual-review"
+  "merged": false,
+  "reason": "<why a file was skipped or left unclassified>"
 }
 ```
 
 Classification heuristics:
-- Filename contains `inv` / `bill` / `purchase` → SALES_INVOICE / BILL
-- Filename contains `cn` / `credit` → CREDIT_NOTE
-- Filename contains `statement` / `stmt` / `bank` → BANK_STATEMENT
-- Per-file content sniff for PDFs (header parsing): confidence boost when filename is ambiguous
+- By the FOLDER name each file sits in, not the file name: `invoices/` / `sales/` → INVOICE; `bills/` / `purchases/` → BILL; `supplier credit/` / `sales credit/` → the credit notes; quote / order / purchase request folders → those types
+- A file in an unrecognised folder comes back unclassified with a `reason`; `type` forces one type on every file
+- If nothing is extractable, the result carries a `hint`: relay it and do not call `extract_documents`
 
 Keep the ingest result for the period.
 
@@ -70,11 +71,9 @@ Keep the ingest result for the period.
 
 For files where `encrypted: true`:
 
-```
-clio jobs document-collection ingest --source <dir> --json
-```
+On the hosted connector: the Jaz server has no `qpdf`, so encrypted files cannot be decrypted there. Ask the practitioner to decrypt them before sharing, or to pass each decrypted file to `create_transaction_from_document`; continue with the rest of the batch.
 
-Decryption flow:
+On a local install with `qpdf`, nothing extra to call: the step 2 `classify_documents` call already handled them. Decryption flow:
 - Filename `Bill_Invoice__pw__supersecret.pdf` → ingest extracts `supersecret` from `__pw__<password>` token, invokes `qpdf --password=supersecret --decrypt` to a temp file.
 - Filename without `__pw__` → surface to practitioner: "File `<name>` is encrypted; provide password OR rename file with `__pw__<password>` token to enable auto-decryption."
 - `qpdf` binary missing → surface install instruction; halt this file but continue rest of batch.
@@ -83,23 +82,21 @@ Decrypted files replace the original in the ingest manifest; original kept for a
 
 ## Step 4: Upload via Jaz Magic
 
-For each file with `suggestedAction: 'magic-create-bill' | 'magic-create-invoice' | 'magic-create-credit-note'`:
+For the files classified as a bill, invoice or credit note (`documentType`):
 
 ```
-clio magic create --file <decrypted path> --type bill
-# OR equivalent MCP call:
+extract_documents(collectionId: <from step 2>, documentTypes: ['BILL', 'INVOICE', 'CUSTOMER_CREDIT_NOTE', 'SUPPLIER_CREDIT_NOTE'])
+# OR per file:
 create_transaction_from_document(
   businessTransactionType: 'BILL',
   sourceUrl: <file URL>   // omit when the host attaches the file to the call
 )
 ```
 
-Per `jaz-api/SKILL.md` rules 57-63:
-- Multipart endpoint (NOT JSON): `Content-Type: multipart/form-data`
-- `sourceType: 'FILE'` for direct upload (vs `URL` for cloud-hosted)
-- Returns `{ jobId }` for async OCR processing
-- Poll via `search_background_jobs(filter: {resourceId: {eq: <jobId>}})` until terminal
-- On `SUCCESS`: returns the resourceId of the DRAFT bill / invoice / credit note created
+Jaz Magic specifics:
+- Processing is async: both calls return workflow ids, not records. `extract_documents` also returns `whereToSee[]`: the screen each landed type appears on, with its uploaded / failed split. Relay those links and say the drafts are still arriving.
+- Wait via `wait_for_magic_workflows(workflowIds: [<ids>])` until each workflow is terminal (step 7). If a result says it runs in the background, do not poll: its result arrives by itself.
+- A workflow that created its transaction points at the DRAFT bill / invoice / credit note
 - Magic does: OCR + line-item extraction + contact matching (creates new contact if no match) + CoA mapping suggestion + tax-profile suggestion
 
 ## Step 5: Practitioner review + finalize
@@ -121,7 +118,7 @@ bulk_finalize_drafts(items: [{type: 'bill', resourceId: <id>}, ...])
 
 ## Step 6: Bank statement import
 
-For files with `suggestedAction: 'import-bank-statement'`:
+For files classified as `BANK_STATEMENT`:
 
 Resolve target bank account:
 ```
@@ -131,31 +128,35 @@ list_bank_accounts()  # or search_accounts(filter: {accountType: 'Bank Accounts'
 Match by name + currency to the statement (typically the bank logo + account number in the PDF header gives the practitioner the right account).
 
 ```
+extract_documents(collectionId: <from step 2>, documentTypes: ['BANK_STATEMENT'], bankAccountId: <bank id>)
+# OR per file:
 import_bank_statement(
   accountResourceId: <bank id>,
   sourceUrl: <statement file URL>   // or a file attached to the call (max 10 MB)
 )
 ```
 
-Returns `{ jobId }`. Poll via `search_background_jobs`. On terminal: returns count of bank records imported.
+Processing is async. `extract_documents` returns workflow ids (read them with `wait_for_magic_workflows`, step 7) and `whereToSee[]`. A per-file `import_bank_statement` is a Jaz Magic upload too: its result's `validFiles[].workflowResourceId` goes into the same wait (step 7).
 
 Imported bank records are PENDING reconciliation; feed into `bank-recon.md` job for matching.
 
 ## Step 7: Async polling
 
-For all `jobId`s from steps 4 + 6:
+For the workflow ids from steps 4 + 6:
 
 ```
-search_background_jobs(filter: {resourceId: {in: [<all jobIds>]}})
+wait_for_magic_workflows(workflowIds: [<all workflow ids>], maxWaitSeconds: 120)
 ```
 
-Per `jaz-api/SKILL.md` rules 92-96: filter by `resourceId` (NOT `jobId`); poll until terminal status (`SUCCESS` / `FAILED` / `PARTIAL_SUCCESS`); on `PARTIAL_SUCCESS` read `errorDetails[]` for per-record failures.
+It returns each workflow's status plus the still-pending ids; if any are still pending when the wait ends, call again with those ids.
 
-For `FAILED` Magic jobs: file may be unreadable (corrupted PDF, image-only without OCR support, password issue post-decryption). Surface to practitioner; manual posting required for that file.
+Include the `workflowResourceId` of each per-file `import_bank_statement` in the same call.
+
+For failed Magic workflows: file may be unreadable (corrupted PDF, image-only without OCR support, password issue post-decryption). Surface to practitioner; manual posting required for that file.
 
 ## Step 8: Save audit trail
 
-Per file processed: capture `{originalPath, classifiedAs, magicJobId, resultingResourceId, finalizedTimestamp}` in a per-period audit record.
+Per file processed: capture `{filename, folder, documentType, workflowId, resultingResourceId, finalizedTimestamp}` in a per-period audit record.
 
 Auditor sample-test traces from a posted bill back to the source PDF. Audit trail makes that trivial.
 
@@ -167,15 +168,15 @@ Auditor sample-test traces from a posted bill back to the source PDF. Audit trai
 |--------|-------|----------|
 | Step 2 ingest | Cloud link returns 404 / shared-link expired | Practitioner re-shares link; re-run ingest. |
 | Step 2 ingest | Local directory empty | Confirm the staging directory with the user; the path may be wrong. |
-| Step 3 decryption | `qpdf` binary missing | `brew install qpdf` (macOS) / `apt-get install qpdf` (Linux). Re-run with `--decrypt`. |
+| Step 3 decryption | `qpdf` binary missing | Local install: `brew install qpdf` (macOS) / `apt-get install qpdf` (Linux), then re-run `classify_documents`. Hosted connector: the server has no qpdf; decrypt the files before sharing, or pass each decrypted file to `create_transaction_from_document`. |
 | Step 3 decryption | Password wrong (file remains encrypted) | Surface to practitioner with the file path. Manual decryption + re-ingest. |
 | Step 4 Magic | 422 `unsupported_file_type` | Convert to PDF / JPG first. Excel / Word formats not supported by Magic OCR. |
-| Step 4 Magic | Job stays in QUEUED for > 5 minutes | Magic queue is backed up. Check status; consider manual posting if blocking close. |
-| Step 4 Magic | `PARTIAL_SUCCESS` with low-confidence extractions | Review each in step 5; practitioner overrides. Magic confidence < 0.7 = manual review required. |
+| Step 4 Magic | Workflow still pending after > 5 minutes | Magic queue is backed up. Call `wait_for_magic_workflows` again with the pending ids; consider manual posting if blocking close. |
+| Step 4 Magic | Low-confidence extractions | Review each in step 5; practitioner overrides. Magic confidence < 0.7 = manual review required. |
 | Step 5 review | Wrong contact assigned | `update_bill(resourceId: <bill id>, ...)` does not take `contactResourceId`: delete the draft and re-create it against the correct contact, then finalize. |
 | Step 5 review | Wrong line-item GL | `update_bill(lineItems: [<corrected>])` before finalize. |
 | Step 6 bank import | 422 `bank_format_unsupported` | Bank format not supported (some niche banks). Manual `add_bank_records(accountResourceId, records: [...])` per statement line. |
-| Step 7 polling | Job stuck in PROCESSING > 10 minutes | Escalate; usually a Magic backend issue. |
+| Step 7 polling | Workflow or import job still pending > 10 minutes | Escalate; usually a Magic backend issue. |
 
 ---
 

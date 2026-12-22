@@ -8,35 +8,36 @@ description: >-
   business processes. Also use when the user mentions closing the books,
   period-end, tax filing, or any operational accounting task.
 license: MIT
-compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, load the jaz-api skill. For individual transaction patterns, load the jaz-recipes skill.
+compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
 metadata:
-  version: "9.29.2"
+  version: "10.0.0"
 ---
 
 # Jobs Skill
 
 You are helping an **SMB accountant or bookkeeper** complete recurring accounting tasks in Jaz: period-end closes, bank reconciliation, tax filing, payment processing, and operational reviews. These are the real jobs that keep the books accurate and the business compliant.
 
-> **Jaz-native, not generic.** Every job in this skill names specific Jaz tools (`search_invoices`, `quick_reconcile`, `bulk_finalize_drafts`, `reconcile_with_payments`, report tools like `generate_trial_balance`, `download_export`), Jaz reconciliation modes, and Jaz capsule patterns. It is NOT an interchangeable accounting workflow reference; it is the operating manual for running these processes through the Jaz platform tools. When the playbook says "match bank entries", it means call the 5-phase cascade matcher (`clio jobs bank-recon match` for a local CLI run, or follow the cascade logic in `references/bank-match.md` and drive the `reconcile_*` tools directly), not "use any matching algorithm".
+Operations are named as Jaz's tools name them (on the connector, through `<area>_read` / `<area>_write` / `<area>_delete` with `operation: "<name>"`); in a terminal, the jaz-cli skill gives the matching `clio` command.
 
-**Jobs combine accounting patterns, calculators, and platform tools into complete business processes.** Each per-job reference is the only description of its job: it lists the phases, and for each step names the exact report tool, calculator, or API call to run.
+> **Jaz-native, not generic.** Every job in this skill names specific Jaz tools (`search_invoices`, `quick_reconcile`, `bulk_finalize_drafts`, `reconcile_with_payments`, report tools like `generate_trial_balance`, `download_export`), Jaz reconciliation modes, and Jaz capsule patterns. It is NOT an interchangeable accounting workflow reference; it is the operating manual for running these processes through the Jaz platform tools. When the playbook says "match bank entries", it means start from `view_auto_reconciliation`, then apply the 5-phase cascade in `references/bank-match.md` and drive the `reconcile_*` tools directly, not "use any matching algorithm".
+
+**Jobs combine accounting patterns, registers, and platform tools into complete business processes.** Each per-job reference is the only description of its job: it lists the phases, and for each step names the exact report tool, register operation, or API call to run, or the figure you compute yourself.
 
 ## How to run a job
 
 You orchestrate the **real platform tools directly**, following the phase sequence in the per-job reference:
 
-- **The per-job reference is your checklist.** Walk its phases in order and call the named platform tools: `calculate`, `search_invoices` / `search_bills` / `search_bank_records`, the `generate-reports/*` report tools (`generate_trial_balance`, `generate_aged_receivables`, `generate_vat_ledger`, …), `reconcile_*`, `create_capsule`, `create_journal`, `bulk_finalize_drafts`, `update_account` lockDate, and so on. There is no "blueprint tool" or checklist command to call; the reference IS the plan.
-- **Local CLI helpers:** five `clio jobs` sub-tools do real work for specific steps (see "CLI helpers" below).
+- **The per-job reference is your checklist.** Walk its phases in order and call the named platform tools: `search_invoices` / `search_bills` / `search_bank_records`, the `generate_*` report tools (`generate_trial_balance`, `generate_aged_receivables`, `generate_vat_ledger`, …), the register operations (`get_loan_totals`, `get_deferral_totals`, `get_lease_totals`, `get_fixed_asset_totals`, …), `reconcile_*`, `create_capsule`, `create_journal`, `bulk_finalize_drafts`, `update_account` lockDate, and so on. There is no "blueprint tool" or checklist command to call; the reference IS the plan.
+- **Job helpers:** a few steps have a helper operation or need work you do yourself (see "Job helpers" below).
 
-### Scheduled and calculated entries
+### Scheduled and computed entries
 
-Leases, hire purchases, loans, prepaid expenses and deferred revenue kept on the books live in their registers (`leases`, `loans`, `loan_events`, `deferrals`), which post their own periodic entries, never cash: a close step only verifies and finalizes what they posted. If a register refuses (403), tell the user and offer the calculated schedule with manual journals; do not use it unasked. For everything else, and for items kept manually, when a step needs a calculated schedule, do it in three steps (there is no one-call recipe execution):
+Jaz has no offline calculator. Two routes, in `references/building-blocks.md` § Scheduled entries:
 
-1. **Calculate:** `calculate` with `type` = `loan` | `lease` | `depreciation` | `prepaid-expense` | `deferred-revenue` | `ecl` | `provision` | `fixed-deposit` | `asset-disposal` | `accrued-expense` | `leave-accrual` | `dividend` (CLI: `clio calc <type> ... --json`). Offline; returns the schedule and, with a start date, dated steps with journal lines. Posts nothing.
-2. **Group:** `list_capsule_types`, then `create_capsule` with the matching `capsuleTypeResourceId` and a `title`.
-3. **Post:** one `create_journal` / `create_bill` / `create_invoice` / `create_cash_in` / `create_cash_out` per step, each with `capsuleResourceId`. A fixed amount repeating every period can be one `create_scheduled_journal` instead of N journals.
+1. **Registers post their own entries.** Fixed assets and their depreciation (`fixed_assets`, `fixed_asset_schedules`; a declining-balance asset is a custom schedule), prepaid expenses and deferred revenue (`deferrals`), leases and hire purchase (`leases`), loans and their later changes (`loans`, `loan_events`). Each has a preview that saves nothing (`preview_loan_schedule`, `preview_lease_rent_schedule`, `preview_deferral_custom_schedule`, `preview_fixed_asset_custom_schedule`, `calculate_fixed_asset_disposal`, `calculate_lease_termination`). Registers never post cash: a close step verifies what they posted against the ledger. If a register refuses (403), tell the user and offer route 2 with manual journals; do not use it unasked.
+2. **Everything else you compute, then post.** ECL, IAS 37 provisions, accrued expenses, leave and bonus accruals, dividends, fixed-deposit interest: work the figure out with the method in `building-blocks.md`, show the working, then `list_capsule_types` + `create_capsule` and one `create_journal` / `create_cash_in` / `create_cash_out` per entry with `capsuleResourceId`. A fixed amount repeating every period can be one `create_scheduled_journal` instead of N journals.
 
-`fx-reval` is verification only: Jaz revalues foreign-currency balances itself, so never post its result.
+FX revaluation is a check only: Jaz revalues foreign-currency balances itself, so never post your own figure.
 
 ## When to Use This Skill
 
@@ -66,51 +67,45 @@ Period-close jobs build on each other. Quarter = month + extras. Year = quarter 
 
 | Job | Reference | Description |
 |-----|-----------|-------------|
-| **Bank Recon** | `references/bank-recon.md` | Clear unreconciled items: match, categorize, resolve. **Match to EXISTING open bills/invoices/payments (`reconcile_with_payments`) is the primary path; create-new only when nothing matches.** Drive end-to-end via the `view_auto_reconciliation` decision gate: per-entry, so fetch ids with `search_bank_records` first (auto-commit `autoCommitEligible` suggestions, checkpoint the rest; see `references/bank-recon.md` Step 4a). Cascade matcher: `clio jobs bank-recon match`. |
-| **Document Collection** | `references/document-collection.md` | Scan and classify client documents from local directories and cloud links (Dropbox, Drive, OneDrive). Outputs file paths for upload via Jaz Magic. Ingest helper: `clio jobs document-collection ingest`. |
+| **Bank Recon** | `references/bank-recon.md` | Clear unreconciled items: match, categorize, resolve. **Match to EXISTING open bills/invoices/payments (`reconcile_with_payments`) is the primary path; create-new only when nothing matches.** Drive end-to-end via the `view_auto_reconciliation` decision gate: per-entry, so fetch ids with `search_bank_records` first (auto-commit `autoCommitEligible` suggestions, checkpoint the rest; see `references/bank-recon.md` Step 4a). Cascade matcher: `references/bank-match.md` (no operation; you apply it). |
+| **Document Collection** | `references/document-collection.md` | Scan and classify client documents from local directories and cloud links (Dropbox, Drive, OneDrive). Outputs file paths for upload via Jaz Magic. Ingest: `classify_documents`, then `extract_documents`. |
 | **GST/VAT Filing** | `references/gst-vat-filing.md` | Tax ledger review, discrepancy check, filing summary. |
-| **Payment Run** | `references/payment-run.md` | Select outstanding bills by due date, process payments. Outstanding-bills helper: `clio jobs payment-run outstanding`. |
+| **Payment Run** | `references/payment-run.md` | Select outstanding bills by due date, process payments. Outstanding bills: `search_bills` (`status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo`). |
 | **Credit Control** | `references/credit-control.md` | AR aging review, overdue chase list, bad debt assessment. Run on-demand when AR aging deteriorates. |
 | **Supplier Recon** | `references/supplier-recon.md` | AP vs supplier statement, identify mismatches. Run for major suppliers and at year-end for audit AP confirmations. |
 | **Audit Preparation** | `references/audit-prep.md` | Compile reports, schedules, reconciliations for auditor/tax. |
 | **FA Review** | `references/fa-review.md` | Fixed asset register review, disposal/write-off processing. Run as part of year-end. |
-| **Statutory Filing** | `references/sg-tax/wizard-workflow.md` | Corporate income tax computation. CLI engines: `clio jobs statutory-filing sg-cs` (Form C-S computation), `clio jobs statutory-filing sg-ca` (capital allowance schedule). See the SG Form C-S section below. |
+| **Statutory Filing** | `references/sg-tax/wizard-workflow.md` | Corporate income tax computation (Form C-S and the capital allowance schedule). See the SG Form C-S section below. |
 
 ## How Jobs Work
 
 Each per-job reference is a **phased checklist** of steps. Each step names:
 
 - **API call**: the exact platform tool + request body to execute the step
-- **Recipe reference**: the transaction-recipes pattern behind a complex step
-- **Calculator**: the `calculate` type (or `clio calc` command) for the schedule or cross-check
+- **Register or method**: the register operation that holds the schedule, or the method for a figure you compute yourself
 - **Verification check**: how to confirm the step was completed correctly
 - **Conditional flag**: steps that only apply in certain situations (e.g., "only if multi-currency org")
 
 Steps that carry real judgment (hold, defer, accept a variance, resume after a failure) also name the jot to record at that moment via the `jot` tool. Mechanical steps never do: a jot marks a choice among real alternatives, not activity.
 
-Use the jaz-api skill for payload shapes.
+For payload shapes, read the operation's own parameters: `describe_capabilities` with its namespace (on the connector, `capabilities_read`).
 
-## CLI helpers
+## Job helpers
 
-`clio jobs` holds five working sub-tools, not checklists.
+| Step | Operation | Notes |
+|------|-----------|-------|
+| Bank recon pre-match | none | Start with `view_auto_reconciliation`; for the rest, apply the cascade in `references/bank-match.md` (tolerance 0.01, date window 14 days) to `search_bank_records` + `search_cashflow_transactions` rows. |
+| Payment run outstanding bills | `search_bills` | `status: "UNPAID,PARTIALLY_PAID"`, `dueDateTo: <cutoff>`, `contactId` (resolve the supplier with `search_contacts` first; `contactName` is a contains match), `currencyCode`, `view: "full"`; group by supplier yourself. |
+| Document collection ingest | `classify_documents`, then `extract_documents` | `source`: a cloud share link or .zip link (or a .zip attached); then `collectionId`, plus `bankAccountId` for bank statements. |
 
-```bash
-clio jobs bank-recon match --input bank-data.json [--tolerance 0.01] [--date-window 14] [--json]
-clio jobs payment-run outstanding [--due-before 2025-02-28] [--supplier "Acme Corp"] [--currency SGD] [--json]
-clio jobs document-collection ingest --source ./client-docs [--upload] [--bank-account "DBS Current"] [--json]
-```
-
-The other two, `clio jobs statutory-filing sg-cs` and `sg-ca`, are shown in the Singapore Form C-S section below.
+Form C-S and the capital allowance schedule have no operation; see the Singapore Form C-S section below.
 
 ## Relationship to Other Skills
 
 | Skill | Role |
 |-------|------|
-| **jaz-api** | Provides the exact API payloads for each step (field names, gotchas, error handling) |
-| **jaz-recipes** | Provides the accounting patterns for complex steps (accruals, FX reval, ECL, etc.) |
-| **jaz-jobs** (this skill) | Combines those patterns + platform tools into sequenced, verifiable business processes |
-
-**Load all three skills together** for the complete picture. Jobs reference recipes by name; read the referenced recipe for implementation details.
+| **Operation parameters** | `describe_capabilities` (on the connector, `capabilities_read`) gives each operation's exact parameters |
+| **jaz-jobs** (this skill) | Combines the registers, the methods in `references/building-blocks.md` and platform tools into sequenced, verifiable business processes |
 
 ## Supporting Files
 
@@ -130,7 +125,7 @@ The other two, `clio jobs statutory-filing sg-cs` and `sg-ca`, are shown in the 
 
 ## Tax Computation: Singapore Form C-S
 
-Corporate income tax computation for Singapore-incorporated companies. The AI agent acts as the **tax wizard**, pulling data from Jaz, classifying GL items, asking the user targeted questions, and assembling the input for the CLI computation engine.
+Corporate income tax computation for Singapore-incorporated companies. The AI agent acts as the **tax wizard**, pulling data from Jaz, classifying GL items, asking the user targeted questions, and assembling the input for the Form C-S computation.
 
 **Scope:** Form C-S (revenue ≤ $5M, 18 fields) and Form C-S Lite (revenue ≤ $200K, 6 fields). NOT Form C.
 
@@ -138,10 +133,10 @@ Corporate income tax computation for Singapore-incorporated companies. The AI ag
 
 ```
 ┌──────────────────────────────┐     ┌───────────────────────────────┐
-│  Reference Docs (this skill) │     │  CLI Computation Engine        │
-│  "The Wizard Script"         │     │  clio jobs statutory-filing sg-cs [--json]       │
+│  Reference Docs (this skill) │     │  Form C-S Computation          │
+│  "The Wizard Script"         │     │  (no Jaz operation runs it)    │
 │  - Guides AI agent           │     │  - Pure deterministic math     │
-│  - API calls to make         │     │  - Accepts structured JSON     │
+│  - Operations to call        │     │  - Structured input            │
 │  - Questions to ask user     │     │  - Outputs workpaper +         │
 │  - Classification rules      │     │    Form C-S fields +           │
 │  - SG tax rules reference    │     │    carry-forwards              │
@@ -149,28 +144,23 @@ Corporate income tax computation for Singapore-incorporated companies. The AI ag
                │                                      │
                └────────►  AI Agent  ◄────────────────┘
                     1. Reads reference docs
-                    2. Pulls Jaz API data
+                    2. Pulls Jaz data (report operations)
                     3. Classifies GL items
                     4. Asks user questions
-                    5. Assembles input JSON
-                    6. Runs clio jobs statutory-filing sg-cs
+                    5. Assembles the input
+                    6. Computes Form C-S + capital allowances
                     7. Presents results + filing guidance
 ```
 
-### CLI Commands
+### Running the computation
 
-```bash
-# Full computation (JSON input from wizard or file)
-clio jobs statutory-filing sg-cs --input tax-data.json [--json]
-echo '{ "ya": 2026, ... }' | clio jobs statutory-filing sg-cs --json
+No Jaz operation computes Form C-S or the capital allowance schedule, and the Jaz app has no screen for it. Compute both yourself, field by field, from the rules in `references/sg-tax/` (the order in `wizard-workflow.md`, rates and caps in `capital-allowances-guide.md`, `exemptions-and-rebates.md` and `losses-and-carry-forwards.md`), showing the working for every figure in the workpaper. Two modes, as before:
 
-# Simple mode (manual flags)
-clio jobs statutory-filing sg-cs --ya 2026 --revenue 500000 --profit 120000 --depreciation 15000 --exemption pte [--json]
+- **Full computation:** the assembled wizard input (YA, basis period, revenue, accounting profit, add-backs, further deductions, capital allowances, exemption type, brought-forward losses / CA / donations).
+- **Simple mode:** YA, revenue, profit, depreciation and exemption type only, for a quick estimate.
+- **Capital allowance schedule (standalone):** per asset, its cost, category and acquisition date for the YA.
 
-# Capital allowance schedule (standalone)
-clio jobs statutory-filing sg-ca --input assets.json [--json]
-clio jobs statutory-filing sg-ca --ya 2026 --cost 50000 --category general --acquired 2024-06-15 [--json]
-```
+In a terminal, the jaz-cli skill's statutory-filing engine runs the same computation.
 
 ### Tax Reference Files
 

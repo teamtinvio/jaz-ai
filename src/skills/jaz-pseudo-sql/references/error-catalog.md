@@ -33,7 +33,7 @@ Surfaces when the query is syntactically valid but semantically rejected: wrong 
 
 ## `PSEUDOSQL_DISABLED` (engine switched off)
 
-Surfaces on **both** `/sql-query/preview` and `/sql-query/export` when the query engine is not
+Surfaces on **both** `preview_pseudo_sql` and `export_pseudo_sql` when the query engine is not
 running. Delivered as a **422**, which reads like a validation failure and is not one.
 
 | Message | Trigger | Recovery |

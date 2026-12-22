@@ -6,7 +6,7 @@ When a company's deductions and allowances exceed its income, the excess creates
 
 ## Set-Off Order (IRAS Prescribed)
 
-The computation engine applies reliefs in this exact sequence. At each step, the claim is capped at the remaining chargeable income (which cannot go below zero).
+Apply reliefs in this exact sequence. At each step, the claim is capped at the remaining chargeable income (which cannot go below zero).
 
 | Order | Relief | Source | Carry-forward if excess? |
 |-------|--------|--------|--------------------------|
@@ -19,7 +19,7 @@ The computation engine applies reliefs in this exact sequence. At each step, the
 
 **After all reliefs:** the result is **chargeable income**. If it is zero, no tax is payable but the company still files Form C-S.
 
-### How the engine implements the set-off
+### How the set-off is computed
 
 ```
 Adjusted profit = Accounting profit + Add-backs - Deductions
@@ -50,7 +50,7 @@ The current year loss is added to the carry-forward pool:
 Unabsorbed losses c/f = Prior year unabsorbed losses + Current year loss
 ```
 
-**Input:** A current year loss is detected automatically by the computation engine when adjusted profit < 0. No separate input field is needed; it is calculated from `accountingProfit` + add-backs - deductions.
+**Input:** A current year loss arises when adjusted profit < 0. No separate input field is needed; it is calculated from `accountingProfit` + add-backs - deductions.
 
 ### Carry-forward of trade losses
 
@@ -258,7 +258,7 @@ Ask these during Phase 3 (Step 19) of the wizard workflow:
 
 ## Common Mistakes
 
-1. **Applying CA against a loss.** If adjusted profit is negative, no CA, enhanced deductions, or other reliefs can be applied. Everything carries forward. The engine handles this correctly, but users sometimes try to force a CA claim in a loss year.
+1. **Applying CA against a loss.** If adjusted profit is negative, no CA, enhanced deductions, or other reliefs can be applied. Everything carries forward. Users sometimes try to force a CA claim in a loss year.
 
 2. **Forgetting the set-off order.** Current year CA comes FIRST, then enhanced deductions, then prior year CA, then losses, then donations. Applying them out of order can produce different carry-forward amounts.
 
@@ -266,4 +266,4 @@ Ask these during Phase 3 (Step 19) of the wizard workflow:
 
 4. **Ignoring the shareholding test.** If ownership changed significantly (e.g., company was acquired), all carry-forwards may be forfeited. Always ask.
 
-5. **Double-counting current year losses.** If the company made a loss this year, that loss is automatically added to the carry-forward pool by the computation engine. Do not also include it in `losses.broughtForward` (which is prior year losses only).
+5. **Double-counting current year losses.** If the company made a loss this year, that loss is added to the carry-forward pool. Do not also include it in `losses.broughtForward` (which is prior year losses only).
