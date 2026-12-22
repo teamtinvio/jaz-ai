@@ -1,7 +1,7 @@
 {
   "name": "jaz-ai",
   "displayName": "Jaz",
-  "version": "11.0.2",
+  "version": "11.1.0",
   "description": "Connects Claude to your Jaz accounting books through the hosted Jaz connector. Claude can read your records and reports, and in your name create, change and delete records, record payments, refunds and payouts in the books (no money moves), send user invitations, claim approvals and customer reminders by email, and change what users can access. Skills add month-end close and other accounting playbooks, migration from Xero, QuickBooks, Sage, and MYOB, and ad-hoc data queries.",
   "author": {
     "name": "Jaz",

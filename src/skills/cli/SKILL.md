@@ -11,7 +11,7 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "11.0.2"
+  version: "11.1.0"
 ---
 
 # Clio CLI Skill
@@ -299,7 +299,7 @@ See `references/command-catalog.md` for the full catalog with subcommands and fl
 
 ## Offline vs Online
 
-Offline commands (no auth needed): `jobs bank-recon match`, `help-center`, `init`, `versions`, `update`
+No sign-in needed: `jobs bank-recon match`, `help-center` (needs internet), `init`, `versions`, `update`
 
 Everything else requires authentication (API key).
 
@@ -383,7 +383,7 @@ The lease register never posts rent and the loan register never posts cash: reco
 5. **Idempotent creates**: Use `--input` with the same JSON to get consistent results. The API dedup guards catch duplicate contacts, items, and accounts.
 6. **Check before bulk ops**: Always preview with `--json | jq length` before piping IDs into `quick-fix`. To find & fix (recode, retag, re-date) records found by a condition, across record types, `clio ledger-find-fix preview` lists what would change and why anything is excluded, and `clio ledger-find-fix apply -- <previewId>` runs exactly that, once.
 7. **Preview before saving**: `clio loans preview-schedule`, `clio deferrals preview-schedule` and `clio fixed-assets preview-schedule` show the figures and save nothing. `clio leases preview-rent` checks the rent ranges against the term and saves nothing; the liability needs a saved draft lease.
-8. **Help center for guidance**: `clio hc "how to reconcile"` searches the full Jaz help center locally (hybrid: embeddings + keyword).
+8. **Help center for guidance**: `clio hc "how to reconcile"` searches every help.jaz.ai article and returns the passages that answer. No sign-in needed.
 
 See `references/common-workflows.md` for end-to-end multi-command patterns.
 

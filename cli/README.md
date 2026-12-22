@@ -177,7 +177,7 @@ Everything is drafted first, every record carries a link into Jaz for you to rev
 
 ## Help-center search
 
-`search_help_center` runs keyword search over the bundled help-center corpus by default. Set `CLIO_HELP_CENTER_OPENAI_API_KEY` to add semantic search, which matches on intent rather than exact keywords: the CLI embeds only your query through the OpenAI embeddings API (`text-embedding-3-small`, the model the bundled index was built with) and merges both rankings. On an auth failure it warns once and falls back to keyword search. Use a project-scoped key restricted to embedding models with a low monthly cap. CLI only: MCPB installs ship without the embedding index and always use keyword search.
+`search_help_center` and `clio help-center` send your question to Jaz's hosted help center (`mcp.jaz.ai`), which returns the passages that answer it. It covers every article on [help.jaz.ai](https://help.jaz.ai) and is refreshed twice a week. No sign-in and no extra key: your Jaz API key is not sent with the search.
 
 ## Privacy
 

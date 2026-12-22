@@ -1,5 +1,14 @@
 # Changelog
 
+## [11.1.0] - 2026-12-23
+
+### Added
+- Help-center search covers every help.jaz.ai article, including payruns, orders, GST and SST forms, and e-invoicing.
+
+### Changed
+- Help-center search returns the passages that answer the question, not the start of the article.
+- Help-center search finds misspelt words.
+
 ## [11.0.2] - 2026-12-22
 
 ### Removed
