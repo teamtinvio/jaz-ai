@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.0.1] - 2026-12-22
+
+### Fixed
+- Claude directory plugin is listed as "Jaz", with its support, repository and documentation links.
+
 ## [11.0.0] - 2026-12-22
 
 ### Removed

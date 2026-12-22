@@ -1,12 +1,16 @@
 {
   "name": "jaz-ai",
-  "version": "11.0.0",
+  "displayName": "Jaz",
+  "version": "11.0.1",
   "description": "Connects Claude to your Jaz accounting books through the hosted Jaz connector. Claude can read your records and reports, and in your name create, change and delete records, record payments, refunds and payouts in the books (no money moves), send user invitations, claim approvals and customer reminders by email, and change what users can access. Skills add month-end close and other accounting playbooks, migration from Xero, QuickBooks, Sage, and MYOB, ad-hoc data queries, and Jaz Kit for running many organizations.",
   "author": {
     "name": "Jaz",
     "url": "https://github.com/teamtinvio/jaz-ai"
   },
   "homepage": "https://help.jaz.ai",
+  "repository": "https://github.com/teamtinvio/jaz-ai",
+  "supportUrl": "https://help.jaz.ai",
+  "documentationUrl": "https://github.com/teamtinvio/jaz-ai/blob/main/README.md",
   "license": "MIT",
   "keywords": [
     "jaz",
