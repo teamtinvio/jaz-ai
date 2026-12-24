@@ -3,7 +3,7 @@
 > **The endpoints clio wraps (the REST surface is larger).** This file catalogues roughly 200
 > paths, organized by resource, including undocumented endpoints, magic AI features, admin
 > APIs, and advanced search/filter syntax. The committed OpenAPI spec (`spec/openapi.yaml`)
-> carries 673 spec paths and 844 spec operations and is the authoritative list; check it before concluding
+> carries 674 spec paths and 845 spec operations and is the authoritative list; check it before concluding
 > an endpoint does not exist. For request/response examples of core endpoints, see
 > endpoints.md.
 >
@@ -691,10 +691,11 @@ Sending for signature is done in the app, not the API. Wire rules: endpoints-sch
 | POST | `/data-transfers/files` | Upload one export (multipart `file` or `sourceUrl`; `.xlsx`, `.xls`, `.csv`, 10 MB) |
 | POST | `/data-transfers/previews` | Check the exports under a caller-made `previewId`; writes nothing, up to 2 minutes |
 | GET | `/data-transfers/previews/:previewId` | Read a stored preview (CHECKING, READY, NOT_READY, FAILED) |
-| POST | `/data-transfers` | Start the transfer a READY preview checked (not undoable through the API) |
+| POST | `/data-transfers` | Start the transfer a READY preview checked (undone with the rollback below) |
 | GET | `/data-transfers` | History, newest first, and `inProgress` |
 | GET | `/data-transfers/:resourceId` | Status, and once ended its counts, warnings and what each step did |
 | POST | `/data-transfers/:resourceId/cancel` | Cancel before anything is written (QUEUED or IN_REVIEW) |
+| POST | `/data-transfers/:resourceId/rollback` | Delete what an ended transfer created; the latest transfer goes first |
 
 Admin of the Organization or Accounting module only. Wire rules: endpoints-master-data.md section 33.
 

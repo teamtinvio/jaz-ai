@@ -10,7 +10,7 @@ description: >-
   import, or switching accounting software, whenever a customer's prior system
   is Xero, QuickBooks, Sage, MYOB, or an Excel-based ledger.
 metadata:
-  version: "11.1.1"
+  version: "11.2.0"
 ---
 
 # Jaz Conversion Skill
@@ -32,6 +32,7 @@ Bringing in a company's chart of accounts, contacts and items (**FOUNDATIONS**),
 5. **Upload and preview:** `upload_data_transfer_file` for each, then `preview_data_transfer` (`tier`, `files`, `asAtDate`). Nothing is written. Report what it found in counts (`review` holds the first rows of each list), then ask **only** its `toAsk`: the source system when none was found, a balance with no aging file (one amount, or send that file), each missing year-end rate (units of the currency for one unit of the base currency), a failed check. Check and detail texts are written for the person: relay them unchanged. `CHECKING` means the check is still running: read on with `get_data_transfer_preview` (the files are not checked again).
 6. **Start:** `start_data_transfer` with the `previewId` and the answers; its question takes the date from the preview and shows a sample of each list as a table, the trial balance totals and the exchange rates found and given. It is held: ask its question in its exact words, tables included, as plain text, end the turn, and call it again with the `confirmationId` after the yes. A start can answer a transfer that has already ended: report it with `get_data_transfer`. A start that outlasts its wait reads the list once itself and answers the transfer it finds. An unknown outcome: read `list_data_transfers` before anything else, never start again blindly. A start the API says started nothing (the service could not be reached) can be tried again with the same `previewId`; one refused because another transfer is running or starting, once `list_data_transfers` shows `inProgress` false.
 7. **Status and report:** `get_data_transfer` when asked. While it runs it answers the status only, no counts; once it ends, report what each step created and failed, the records skipped (already in the organization) and the warnings, and end with the Data Transfer screen link the result carries. A finished transfer whose result or steps are left out cannot be read yet: read it again later. `cancel_data_transfer` works only before writing starts (QUEUED or IN_REVIEW).
+8. **Undo one that has ended:** `rollback_data_transfer` deletes the records it created, with any changes made to them since, and is held for the person's yes. Roll back the latest transfer first. It runs on after it answers: read `get_data_transfer` until ROLLED_BACK. ROLLBACK_FAILED left some records: say what `error` says and offer to roll back once more; the same answer again is for support.
 
 The pipeline below stays for an operator building a conversion by hand, and for full transaction history (Full Conversion), which the transfer does not do.
 

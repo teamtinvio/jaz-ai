@@ -25,7 +25,7 @@ The connector acts with your Jaz sign-in, so it can do what your Jaz account can
 - **Change access.** It can invite people to an organization and change what they can access.
 - **Fetch files from links you share.** When you give it a Dropbox, Google Drive or OneDrive link to classify documents, the Jaz server downloads the files at that link.
 
-Claude asks before it deletes a template or setting, switches on a reminder, turns on default sending to customers, or starts a data transfer.
+Claude asks before it deletes a template or setting, switches on a reminder, turns on default sending to customers, or starts or rolls back a data transfer.
 
 ## How to connect
 

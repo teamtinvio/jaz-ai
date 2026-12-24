@@ -63763,7 +63763,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Start the transfer a READY preview checked, with the answers it asked for: the source system when the preview answered none, any missing year-end exchange rates, and whether to bring in a balance without its aging file. A missing answer is refused with 422 and a code that names it (SOURCE_SYSTEM_REQUIRED, EXCHANGE_RATES_REQUIRED or AGING_CONFIRMATION_REQUIRED), and the preview can still be used. The transfer creates chart of accounts entries, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. On an organization with no transactions and no earlier transfer, chart of accounts entries the files do not name are removed. A transfer cannot be undone through the API. A preview starts one transfer, and a transfer is refused while another is running or starting in the organization. Starting can take up to 2 minutes. A 502 with the code SERVICE_UNREACHABLE means nothing was started and the preview can still be used: try again shortly with the same preview ID. If the answer is lost, or comes back with the code OUTCOME_UNKNOWN, the transfer may have started: read List Data Transfers before starting again. Transferring full transaction history (TRANSACTIONS) is not available. Requires admin access to the Organization or Accounting module.",
+        "description": "Start the transfer a READY preview checked, with the answers it asked for: the source system when the preview answered none, any missing year-end exchange rates, and whether to bring in a balance without its aging file. A missing answer is refused with 422 and a code that names it (SOURCE_SYSTEM_REQUIRED, EXCHANGE_RATES_REQUIRED or AGING_CONFIRMATION_REQUIRED), and the preview can still be used. The transfer creates chart of accounts entries, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. On an organization with no transactions and no earlier transfer, chart of accounts entries the files do not name are removed. Roll Back Data Transfer removes what a finished transfer created. A preview starts one transfer, and a transfer is refused while another is running or starting in the organization. Starting can take up to 2 minutes. A 502 with the code SERVICE_UNREACHABLE means nothing was started and the preview can still be used: try again shortly with the same preview ID. If the answer is lost, or comes back with the code OUTCOME_UNKNOWN, the transfer may have started: read List Data Transfers before starting again. Transferring full transaction history (TRANSACTIONS) is not available. Requires admin access to the Organization or Accounting module.",
         "operationId": "create-data-transfer",
         "parameters": [
           {
@@ -64380,6 +64380,110 @@
           }
         ],
         "summary": "Cancel Data Transfer",
+        "tags": [
+          "Data Transfer"
+        ]
+      }
+    },
+    "/api/v1/data-transfers/{resourceId}/rollback": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Remove the records a finished data transfer created, while it is SUCCESS, PARTIAL_SUCCESS, FAILED or ROLLBACK_FAILED. Changes made to those records since the transfer are lost with them. Contacts that other records use are kept, and accounts that cannot be deleted stay. The rollback runs after this call answers: read Get Data Transfer until it is no longer ROLLING_BACK. ROLLED_BACK: done. ROLLBACK_FAILED: some records could not be removed. Any other status: the rollback did not finish, and some records may already be removed, so roll back again. Roll back the latest transfer first, and finish a ROLLBACK_FAILED one before starting another. A transfer in any other status answers 409. A transfer of another organization answers 404. Requires admin access to the Organization or Accounting module.",
+        "operationId": "create-data-transfer-rollback",
+        "parameters": [
+          {
+            "description": "Resource ID of the data transfer.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BaseResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/DataTransferRef"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Roll Back Data Transfer",
         "tags": [
           "Data Transfer"
         ]

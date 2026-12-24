@@ -837,7 +837,7 @@ Bring a company's books in from another accounting system (Xero, QuickBooks, Sag
 
 Rules that hold on every route below:
 - The caller must be a user with ADMIN on the Organization or Accounting module (403 otherwise); a credential that carries no user is refused (401).
-- A refusal the caller can act on carries a code in `error.error_details.code`: `FILE_NOT_UPLOADED`, `TIER_NOT_AVAILABLE`, `PREVIEW_NOT_FOUND`, `PREVIEW_CHECKING`, `PREVIEW_NOT_READY`, `PREVIEW_FAILED`, `PREVIEW_USED`, `TRANSFER_IN_PROGRESS`, `AGING_CONFIRMATION_REQUIRED`, `EXCHANGE_RATES_REQUIRED` (with `missing[]`), `SOURCE_SYSTEM_REQUIRED`, `SOURCE_SYSTEM_NOT_SUPPORTED`, `TRANSFER_REFUSED`, `OUTCOME_UNKNOWN`, `SERVICE_UNREACHABLE` (502: the transfer service could not be reached), `NOT_CANCELLABLE`, `PREVIEW_STORE_UNAVAILABLE`.
+- A refusal the caller can act on carries a code in `error.error_details.code`: `FILE_NOT_UPLOADED`, `TIER_NOT_AVAILABLE`, `PREVIEW_NOT_FOUND`, `PREVIEW_CHECKING`, `PREVIEW_NOT_READY`, `PREVIEW_FAILED`, `PREVIEW_USED`, `TRANSFER_IN_PROGRESS`, `AGING_CONFIRMATION_REQUIRED`, `EXCHANGE_RATES_REQUIRED` (with `missing[]`), `SOURCE_SYSTEM_REQUIRED`, `SOURCE_SYSTEM_NOT_SUPPORTED`, `TRANSFER_REFUSED`, `OUTCOME_UNKNOWN`, `SERVICE_UNREACHABLE` (502: the transfer service could not be reached), `NOT_CANCELLABLE`, `NOT_ROLLBACKABLE`, `ROLLBACK_REFUSED`, `LATER_TRANSFER_EXISTS` (with `laterTransferResourceId`), `PREVIEW_STORE_UNAVAILABLE`.
 - Check `check` and `detail` texts, and result `warnings`, are written for the person: show them as they are.
 
 ### POST /api/v1/data-transfers/files
@@ -873,7 +873,7 @@ The stored preview, for its maker only, for 30 minutes or until a transfer start
 ```
 
 - Starts what a READY preview checked (409 for CHECKING, NOT_READY or FAILED), with the answers it asked for: a rate for each `missingExchangeRates` entry (422 `EXCHANGE_RATES_REQUIRED`), `transferBalanceWithoutAging: true` when `balanceWithoutAging` is set (422 `AGING_CONFIRMATION_REQUIRED`), a `sourceSystem` from `supportedSourceSystems` (422 `SOURCE_SYSTEM_NOT_SUPPORTED`; default: the preview's), needed when the preview answered none (422 `SOURCE_SYSTEM_REQUIRED`, whose message lists the values; `Other` is taken only when sent). Each of these refusals leaves the preview usable. Starts are one at a time per organization: 409 `TRANSFER_IN_PROGRESS` while another transfer runs or is starting, and the preview stays usable.
-- Creates chart of accounts entries, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. On an organization with no transactions and no earlier transfer, accounts the files do not name are removed. Not undoable through the API. A preview starts one transfer.
+- Creates chart of accounts entries, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. On an organization with no transactions and no earlier transfer, accounts the files do not name are removed. Undone with the rollback below. A preview starts one transfer.
 - Answers 201 `{ "data": { "resourceId", "status" } }`; a small FOUNDATIONS transfer runs while the start waits and can already be `SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`. Can take up to 2 minutes. A lost answer, or 502 `OUTCOME_UNKNOWN`, may have started it: read the list before anything else (the preview is used up). 502 `SERVICE_UNREACHABLE` on a start was answered before the create was sent: nothing was started, and the same `previewId` can be sent again shortly. `TRANSFER_REFUSED` (422 or 502) and 429 say nothing was created.
 
 ### GET /api/v1/data-transfers
@@ -887,3 +887,8 @@ The stored preview, for its maker only, for 30 minutes or until a transfer start
 ### POST /api/v1/data-transfers/{resourceId}/cancel
 
 No body. Only while `QUEUED` or `IN_REVIEW`, before anything is written: answers `{ "data": { "resourceId", "status": "CANCELLED" } }`. Waiting for another transfer, `PROCESSING` or ended: 409 `NOT_CANCELLABLE`.
+
+### POST /api/v1/data-transfers/{resourceId}/rollback
+
+No body. Deletes the records an ended transfer created (`SUCCESS`, `PARTIAL_SUCCESS`, `FAILED` or `ROLLBACK_FAILED`), with any changes made to them since. Contacts other records use, and accounts that cannot be deleted, stay. Answers `status` `ROLLING_BACK` and runs on: read the transfer until `ROLLED_BACK`, or `ROLLBACK_FAILED` (`error` says why; send it once more, then support).
+409: `NOT_ROLLBACKABLE` (its status), `LATER_TRANSFER_EXISTS` (roll back `laterTransferResourceId` first), `ROLLBACK_REFUSED` (another is running). 502 `OUTCOME_UNKNOWN`: read the transfer before sending it again.

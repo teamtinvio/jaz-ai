@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.2.0] - 2026-12-24
+
+### Added
+- Roll back a data transfer that has ended (`rollback_data_transfer`, `clio data-transfers rollback`): the records it created are removed. The assistant asks you first. If a later transfer is still in place, that one is rolled back first.
+
+### Fixed
+- Clio no longer says a data transfer cannot be undone.
+
 ## [11.1.1] - 2026-12-24
 
 ### Fixed

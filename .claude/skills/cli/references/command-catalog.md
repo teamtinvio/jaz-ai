@@ -908,10 +908,11 @@ Batch create via `--input` file or stdin (`{ "entries": [...] }`, 1-100 per call
 | `upload [file]` | `--source-url`, `--file-name`, `--json`. One export per call (`.xlsx`, `.xls`, `.csv`, 10 MB), kept under its name; prints the `<fileName>=<fileUrl>` pair `preview` takes |
 | `preview` | `--tier` (FOUNDATIONS or BALANCES), `--file "<fileName>=<fileUrl>"` (repeatable), `--as-at`, `--years`, `--source`, `--rate CUR:rate:YYYY-MM-DD` (repeatable), `--json`. Writes nothing; waits for the check (up to about 2 minutes) |
 | `get-preview <previewId>` | `--json`. CHECKING, READY, NOT_READY or FAILED, with what is left to answer |
-| `start <previewId>` | `--source`, `--rate` (repeatable), `--balance-without-aging`, `--json`. Not held (the operator typed it); writes the books and cannot be undone from the app. A lost answer may have started it: run `list` before anything else |
+| `start <previewId>` | `--source`, `--rate` (repeatable), `--balance-without-aging`, `--json`. Not held (the operator typed it); writes the books; `rollback` undoes it once it ends. A lost answer may have started it: run `list` before anything else |
 | `list` | `--limit` (max 100), `--offset`, `--format`, `--json`. Newest first, and whether one is running (`inProgress` in json and yaml; a notice beside a table, on stderr beside csv) |
 | `get <resourceId>` | `--json`. Status only while it runs; once it ends, what it created, skipped and failed, by step |
 | `cancel <resourceId>` | `--json`. Only while QUEUED or IN_REVIEW |
+| `rollback <resourceId>` | `--json`. Only once it has ended (SUCCESS, PARTIAL_SUCCESS, FAILED or ROLLBACK_FAILED). Not held (the operator typed it); deletes the records it created, with any changes made to them since. The latest transfer goes first. Runs on after it answers: `get` shows how it ends |
 
 ### `clio org-users`: User management
 | Subcommand | Key flags |
@@ -962,7 +963,7 @@ Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, S
 Universal async tracker: any operation returning a jobId (contacts bulk-upsert, items bulk-upsert, bank import, magic processing) can be polled here.
 
 ### `clio mcp`: MCP stdio server
-Starts an MCP server for Claude Code / AI tool integration. Exposes all 571 operations.
+Starts an MCP server for Claude Code / AI tool integration. Exposes all 572 operations.
 
 ### `clio init`: Skill installer
 Installs AI agent skills into your project.

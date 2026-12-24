@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "11.1.1+b81d85e1c",
+  "contentVersion": "11.2.0+4b66ccd78",
   "counts": {
-    "tools": 571,
+    "tools": 572,
     "namespaces": 65,
     "jobs": 11,
     "skills": 7,
@@ -268,7 +268,7 @@
     },
     {
       "name": "data_transfers",
-      "description": "Data transfer: bring a company's books in from other accounting software (Xero, QuickBooks, Sage, MYOB) as its export files; there is no sign-in to that software. First read list_data_transfers: inProgress true means one is running, so say so and stop. Then ask one question: the setup only (chart of accounts, contacts and items: FOUNDATIONS), or the setup plus opening balances and the unpaid invoices and bills (BALANCES, and the date they are as of). Full transaction history is not available. Ask for the exports by name: chart of accounts, contacts, items; for BALANCES also the trial balance and the aged receivables and aged payables at that date. Upload each (upload_data_transfer_file), check them (preview_data_transfer), report the counts, ask only its toAsk, then start (start_data_transfer, held for the person's yes). Progress and the report: get_data_transfer. Also: migrate, convert, switch accounting software."
+      "description": "Data transfer: bring a company's books in from other accounting software (Xero, QuickBooks, Sage, MYOB) as its export files; there is no sign-in to that software. First read list_data_transfers: inProgress true means one is running, so say so and stop. Then ask one question: the setup only (chart of accounts, contacts and items: FOUNDATIONS), or the setup plus opening balances and the unpaid invoices and bills (BALANCES, and the date they are as of). Full transaction history is not available. Ask for the exports by name: chart of accounts, contacts, items; for BALANCES also the trial balance and the aged receivables and aged payables at that date. Upload each (upload_data_transfer_file), check them (preview_data_transfer), report the counts, ask only its toAsk, then start (start_data_transfer, held for the person's yes). Progress and the report: get_data_transfer. Undo one that has ended: rollback_data_transfer. Also: migrate, convert, switch accounting software."
     }
   ],
   "tools": [
@@ -1486,7 +1486,7 @@
     {
       "name": "start_data_transfer",
       "namespace": "data_transfers",
-      "description": "Start the transfer a READY preview checked: it writes the chart of accounts, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. It cannot be undone from the app and waits for the person's yes. Pass the answers toAsk named. Its status and report: get_data_transfer. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Start the transfer a READY preview checked: it writes the chart of accounts, contacts and items, and for BALANCES the open invoices and bills, the opening balance journal and lock dates. Waits for the person's yes. Pass the answers toAsk named. Its status and report: get_data_transfer. To undo it once it ends: rollback_data_transfer. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -1500,14 +1500,21 @@
     {
       "name": "get_data_transfer",
       "namespace": "data_transfers",
-      "description": "One data transfer. While it runs: its status only. Once it ends: the records created, failed and skipped, the warnings (their words go to the person as written) and what each step created and failed; a part left out cannot be read yet, so read it again later.",
+      "description": "One data transfer. While it runs: its status only. Once it ends: the records created, failed and skipped, the warnings (their words go to the person as written) and what each step created and failed; a part left out cannot be read yet, so read it again later. ROLLING_BACK: a rollback is running. ROLLBACK_FAILED: some records could not be removed, and error says why.",
       "readOnly": true,
       "destructive": false
     },
     {
       "name": "cancel_data_transfer",
       "namespace": "data_transfers",
-      "description": "Cancel a data transfer before it writes anything (QUEUED or IN_REVIEW): a cancelled transfer has written nothing. Once writing has started it cannot be: pass the refusal on. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Cancel a data transfer before it writes anything (QUEUED or IN_REVIEW): a cancelled transfer has written nothing. Once writing has started it cannot be: rollback_data_transfer undoes one that has ended. If this action involved a judgment call, record it (jot field or jot tool).",
+      "readOnly": false,
+      "destructive": true
+    },
+    {
+      "name": "rollback_data_transfer",
+      "namespace": "data_transfers",
+      "description": "Undo a data transfer that has ended (SUCCESS, PARTIAL_SUCCESS, FAILED or ROLLBACK_FAILED): deletes the records it created, with any changes made to them since. Waits for the person's yes. The latest transfer goes first. It runs on after this answers: get_data_transfer shows how it ended. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
