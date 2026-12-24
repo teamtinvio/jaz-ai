@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "11.2.0",
+  "version": "11.2.1",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -945,7 +945,7 @@
     },
     {
       "name": "bulk_update_journals",
-      "description": "Bulk-update journals; most common use is bulk-finalize (saveAsDraft: false on each row). Sync; per-row sequential execution; max 500 per call (a read + a write per row, ~2-4 min for a full 500).\n\nbulk_finalize_drafts only handles invoices/bills/credit-notes; journals need this. Common monthly-close pattern: search_journals(filter:{status:{eq:'DRAFT'}}) → keep the ones for this period → map to {resourceId, saveAsDraft: false} → bulk_update_journals.\n\nEach row: resourceId plus any of reference, valueDate, notes, tags, saveAsDraft; omitted fields keep their value. Drafts only: rows send no lines, which a recorded (ACTIVE) journal requires; edit those with quick_fix_transactions or update_journal.\n\nResponse: { updated: [{resourceId}], failed: [{resourceId, error, errorCode, status}], updatedCount, failedCount }. Per-row execution: partial results are normal; retry only failed[].resourceId. errorCode + status come from the underlying JazApiError when available. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Bulk-update journals; most common use is bulk-finalize (saveAsDraft: false on each row). Sync; per-row sequential execution; max 500 per call (one write per row, so a full 500 takes minutes).\n\nbulk_finalize_drafts only handles invoices/bills/credit-notes; journals need this. Common monthly-close pattern: search_journals(filter:{status:{eq:'DRAFT'}}) → keep the ones for this period → map to {resourceId, saveAsDraft: false} → bulk_update_journals.\n\nEach row: resourceId plus any of reference, valueDate, notes, tags, saveAsDraft; omitted fields keep their value. Drafts only: rows send no lines, which a recorded (ACTIVE) journal requires; edit those with quick_fix_transactions or update_journal.\n\nResponse: { updated: [{resourceId}], failed: [{resourceId, error, errorCode, status}], updatedCount, failedCount }. Per-row execution: partial results are normal; retry only failed[].resourceId. errorCode + status come from the underlying JazApiError when available. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "import_bank_statement",
@@ -2117,7 +2117,7 @@
     },
     {
       "name": "update_scheduled_journal",
-      "description": "Update a scheduled journal. Send startDate and the full schedulerEntries every time (422 without). Omitted tax flags reset to off, so a taxed schedule needs taxInclusion. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Update a scheduled journal. Send startDate and the full schedulerEntries every time (422 without), with taxProfileResourceId on each entry that keeps its tax. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "delete_scheduled_journal",
@@ -2185,7 +2185,7 @@
     },
     {
       "name": "bulk_upsert_journals",
-      "description": "Max 500 manual journals per call. NATURAL KEY: `journalReference` (NOT `reference`; every other bulk-upsert uses entityReference, this one is asymmetric). LEGS field: `journalEntries[]` (NOT `entries[]`; different from `clio journals create` which uses entries). A leg is `organizationAccountResourceId` + EXACTLY ONE of `debitAmount` / `creditAmount`; omit the unused side, do not send 0, and do NOT use the `accountResourceId`+`amount`+`type` shape `create_journal` takes. Debits must equal credits per journal. Async: returns the final job if it finished, else a jobId → poll search_background_jobs by resourceId. If the result says it runs in the background, do not poll: its result arrives by itself. PARTIAL_SUCCESS: errorDetails. Dates are ISO 8601 (YYYY-MM-DD) only; dateFormat field was removed. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create up to 500 manual journals per call. It never updates: a `journalReference` (NOT `reference`) already in use posts a second journal, so edit with bulk_update_journals. LEGS field: `journalEntries[]` (NOT `entries[]`; different from `clio journals create` which uses entries). A leg is `organizationAccountResourceId` + EXACTLY ONE of `debitAmount` / `creditAmount`; omit the unused side, do not send 0, and do NOT use the `accountResourceId`+`amount`+`type` shape `create_journal` takes. Debits must equal credits per journal, after tax when `taxInclusion` is false. Async: returns the final job if it finished, else a jobId → poll search_background_jobs by resourceId. If the result says it runs in the background, do not poll: its result arrives by itself. PARTIAL_SUCCESS: errorDetails. Dates are ISO 8601 (YYYY-MM-DD) only; dateFormat field was removed. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "bulk_upsert_fixed_assets",

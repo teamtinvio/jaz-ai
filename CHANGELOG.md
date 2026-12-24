@@ -1,5 +1,15 @@
 # Changelog
 
+## [11.2.1] - 2026-12-24
+
+### Changed
+- Updating a taxed scheduled journal no longer needs `taxInclusion`: leave it out and the saved setting is kept.
+- Updating or finalizing a journal no longer reads it first to keep its tax settings; the API keeps them.
+
+### Fixed
+- Bulk journal upload says how tax is read: amounts include tax unless `taxInclusion` is false.
+- Bulk journal upload says it only creates: a reference already in use posts a second journal.
+
 ## [11.2.0] - 2026-12-24
 
 ### Added

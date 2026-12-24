@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "11.2.0+4b66ccd78",
+  "contentVersion": "11.2.1+5dea32d27",
   "counts": {
     "tools": 572,
     "namespaces": 65,
@@ -1808,7 +1808,7 @@
     {
       "name": "bulk_update_journals",
       "namespace": "journals",
-      "description": "Bulk-update journals; most common use is bulk-finalize (saveAsDraft: false on each row). Sync; per-row sequential execution; max 500 per call (a read + a write per row, ~2-4 min for a full 500).",
+      "description": "Bulk-update journals; most common use is bulk-finalize (saveAsDraft: false on each row). Sync; per-row sequential execution; max 500 per call (one write per row, so a full 500 takes minutes).",
       "readOnly": false,
       "destructive": true
     },
@@ -3859,7 +3859,7 @@
     {
       "name": "update_scheduled_journal",
       "namespace": "scheduled_transactions",
-      "description": "Update a scheduled journal. Send startDate and the full schedulerEntries every time (422 without). Omitted tax flags reset to off, so a taxed schedule needs taxInclusion. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Update a scheduled journal. Send startDate and the full schedulerEntries every time (422 without), with taxProfileResourceId on each entry that keeps its tax. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },
@@ -3978,7 +3978,7 @@
     {
       "name": "bulk_upsert_journals",
       "namespace": "journals",
-      "description": "Max 500 manual journals per call. NATURAL KEY: `journalReference` (NOT `reference`; every other bulk-upsert uses entityReference, this one is asymmetric). LEGS field: `journalEntries[]` (NOT `entries[]`; different from `clio journals create` which uses entries). A leg is `organizationAccountResourceId` + EXACTLY ONE of `debitAmount` / `creditAmount`; omit the unused side, do not send 0, and do NOT use the `accountResourceId`+`amount`+`type` shape `create_journal` takes. Debits must equal credits per journal. Async: returns the final job if it finished, else a jobId → poll search_background_jobs by resourceId. If the result says it runs in the background, do not poll: its result arrives by itself. PARTIAL_SUCCESS: errorDetails. Dates are ISO 8601 (YYYY-MM-DD) only; dateFormat field was removed. If this action involved a judgment call, record it (jot field or jot tool).",
+      "description": "Create up to 500 manual journals per call. It never updates: a `journalReference` (NOT `reference`) already in use posts a second journal, so edit with bulk_update_journals. LEGS field: `journalEntries[]` (NOT `entries[]`; different from `clio journals create` which uses entries). A leg is `organizationAccountResourceId` + EXACTLY ONE of `debitAmount` / `creditAmount`; omit the unused side, do not send 0, and do NOT use the `accountResourceId`+`amount`+`type` shape `create_journal` takes. Debits must equal credits per journal, after tax when `taxInclusion` is false. Async: returns the final job if it finished, else a jobId → poll search_background_jobs by resourceId. If the result says it runs in the background, do not poll: its result arrives by itself. PARTIAL_SUCCESS: errorDetails. Dates are ISO 8601 (YYYY-MM-DD) only; dateFormat field was removed. If this action involved a judgment call, record it (jot field or jot tool).",
       "readOnly": false,
       "destructive": true
     },

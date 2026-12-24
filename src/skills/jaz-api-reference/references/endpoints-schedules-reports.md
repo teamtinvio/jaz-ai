@@ -68,7 +68,7 @@ Same but with `"bill"` wrapper instead of `"invoice"`.
 
 **`PUT /scheduled/journals/{id}`** (measured 2026-09-24):
 - Every update must send `startDate` (422 `INVALID_VALUE_OF_START_DATE` otherwise) and the full `schedulerEntries` (422 `JOURNAL_SCHEDULER_ENTRIES_MISSING_ERROR` otherwise), even for a status or reference change.
-- `taxVatApplicable` and `taxInclusion` RESET when omitted. A taxed, tax-inclusive schedule updated with its own entries and no flags stored tax off, inclusion off, VAT 0; the same update with both flags kept its VAT. `GET /scheduled/journals/{id}` returns neither flag (nor line tax profiles), so the stored values cannot be read back: state both on every update of a taxed schedule. `update_scheduled_journal` sends `taxVatApplicable: true` when an entry carries a tax profile and refuses without `taxInclusion`.
+- Omitted tax settings are kept: tax applies when a sent entry carries `taxProfileResourceId`, and `taxInclusion` keeps the saved value while the schedule is taxed. Entries replace the saved ones, so send the tax profile again on every entry that keeps its tax; with none, tax turns off. `taxVatApplicable: false` with a taxed entry is refused (422); `update_scheduled_journal` drops the tax profiles for you. `GET /scheduled/journals/{id}` returns neither flag nor line tax profiles, so take them from your own records.
 
 ---
 

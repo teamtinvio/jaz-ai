@@ -152,12 +152,10 @@ Customer-side withholding (CWT) is not a line field: record the customer's BIR F
 - Top-level `currency: { sourceCurrency, exchangeRate? }` IS accepted: it makes a foreign-currency journal
   whose amounts are in `sourceCurrency` (verified 2026-09-24: `{sourceCurrency: "USD", exchangeRate: 0.75}`
   created a draft reading back `currencyExchange.sourceCurrencyCode: USD`, `baseToSourceRate: 0.75`).
-- `PUT /journals/{id}` does NOT keep `taxVatApplicable` or `taxInclusion` when they are omitted:
-  `taxVatApplicable` falls to false, which strips every line's tax profile once lines are sent, and
-  `taxInclusion` is cleared. Measured 2026-09-24: an ACTIVE taxed journal edited with its own lines and a
-  note came back with no tax profile and VAT 0 (HTTP 200). Always restate both from a GET of the journal.
-  The Clio tools and CLI do this for you (`update_journal`, `bulk_update_journals`, `clio journals update`,
-  `clio journals draft finalize`).
+- Tax applies when a line carries `taxProfileResourceId`; `taxVatApplicable` can be left out, and `false` with
+  a taxed line is refused (422). On `POST /journals` an omitted `taxInclusion` adds tax on top, so the lines
+  must balance after tax. `PUT /journals/{id}` keeps an omitted `taxInclusion`, and sent lines replace the
+  saved ones, so repeat the tax profile on every line that keeps its tax.
 - Total DEBIT amounts MUST equal total CREDIT amounts
 - `contactResourceId` is a TOP-LEVEL field, NOT per entry. Probed 2026-09-02: an entry-level
   `contactResourceId` is silently discarded (an int there is accepted like any unknown key, while an
