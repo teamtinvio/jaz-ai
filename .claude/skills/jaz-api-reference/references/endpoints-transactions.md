@@ -46,6 +46,8 @@
 2. Platform rate (ECB via FRANKFURTER), auto-fetched if no org rate. No org or platform rate for that date: refused (422); send exchangeRate.
 3. Transaction-level rate (via `exchangeRate` in the `currency` object), overrides all
 
+**`textRows`** (invoices, customer credit notes, sale quotes, sale orders): headings and notes between the lines, `[{ "text": "## Phase 1", "beforeItem": 0 }]`. `text` is markdown, max 2,000 characters; `beforeItem` counts lines from 0, and without it the row follows the last line. Max 50 rows (`TOO_MANY_TEXT_ROWS`, `TEXT_ROW_TOO_LONG`). On a PUT, leave it out to keep the stored rows at the same line numbers (resend them when lines move), send a list to replace them all, or `[]` to remove them. A PUT holding only `textRows` changes the rows and nothing else: a pending invoice stays pending. Catalogs take it too, counted over the items by `uiIndex`.
+
 **Invoice payments**: `POST /invoices/{invoiceResourceId}/payments` works reliably as a standalone endpoint.
 
 ### PUT /api/v1/invoices/{resourceId}

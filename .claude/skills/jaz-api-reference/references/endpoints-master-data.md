@@ -758,7 +758,7 @@ POST /api/v1/catalogs
 }
 ```
 
-`catalogName` and `items` are required, and each item requires `itemResourceId`, `itemName` and `price` (`unit` is optional: none means the item's own unit).
+`catalogName` and `items` are required, and each item requires `itemResourceId`, `itemName` and `price` (`unit` is optional: none means the item's own unit). `textRows` puts headings and notes between the items; every item then needs its own `uiIndex`, and an update that leaves `textRows` out keeps them. An update that changes `status` saves only the name, description and status: send items, contact groups and `textRows` in a separate call.
 
 ### Response
 201 with counts (`createdCatalogs`, `createdCatalogItems`), not a `resourceId`. Find the new catalog with `POST /catalogs/search` (the `search_catalogs` tool) by `catalogName` (jaz-api rule 46).

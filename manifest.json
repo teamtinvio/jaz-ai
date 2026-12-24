@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "11.2.2",
+  "version": "11.3.0",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -1481,11 +1481,11 @@
     },
     {
       "name": "record_payrun_payouts",
-      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, debiting net pay and crediting the bank or cash account. It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. The same hash returns its earlier job, running or finished; only a failed job that paid no one frees it. No hash: a new one is made, so read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Record a FINALIZED payrun's net pay as paid OUTSIDE Jaz, e.g. by bank transfer (ASYNC): one journal per payslip, or one for them all when the payrun's posting rule has payoutBatchType PAYRUN (no payslip reference then). It moves no money and pays no one. Payslips left out: all still owed, in full; or name payslips, a part amount allowed. Payslips go UNPAID, PARTIALLY_PAID, PAID. preview_payrun_payouts first. The same hash returns its earlier job, running or finished; only a failed job that paid no one frees it. No hash: a new one is made, so read get_payrun before retrying. Undo: void_payrun_payout. If the result says it runs in the background, do not poll: its result arrives by itself. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "void_payrun_payout",
-      "description": "Void one recorded payrun payout, with a reason: its cash-out journal is voided and deleted, and the payslip owes that amount again. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Void one recorded payrun payout, with a reason: its cash-out journal is voided and deleted, and every payslip on it owes its amount again: a PAYRUN batch payout reopens them all, so say so first. journalResourceId: a get_payrun payouts row. Needed before unpost_payrun on a paid run. Refused into a locked period. Answers the payrun. Confirm first: say what it changes and wait for a yes. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "search_loans",

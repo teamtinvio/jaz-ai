@@ -659,6 +659,14 @@
           ],
           "description": "Filter by amount."
         },
+        "bankAccount": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by bank account, matching its resource ID or name. Only RECONCILIATION_CHECKS findings carry a bank account. The reserved ID 00000000-0000-0000-0000-000000000002, returned by the filter-options endpoint, selects findings with no bank account."
+        },
         "businessTransactionReference": {
           "allOf": [
             {
@@ -916,7 +924,7 @@
     "BTCurrency": {
       "properties": {
         "exchangeRate": {
-          "description": "Exchange rate from the organization's base currency to the transaction currency. Defaults to the organization's rate for the transaction date when omitted.",
+          "description": "Exchange rate from the organization's base currency to the transaction currency. Defaults to the organization's rate for the transaction date when omitted; refused with 422 when there is none for that date.",
           "type": "number"
         },
         "sourceCurrency": {
@@ -970,7 +978,7 @@
     "BTExchangeRate": {
       "properties": {
         "exchangeRate": {
-          "description": "Exchange rate from the organization's base currency to the payment currency. Defaults to the organization's rate for the payment date when omitted.",
+          "description": "Exchange rate from the organization's base currency to the payment currency. Defaults to the organization's rate for the payment date when omitted; refused with 422 when there is none for that date.",
           "type": "number"
         },
         "sourceCurrency": {
@@ -986,7 +994,7 @@
     "BTFeeTaxCurrency": {
       "properties": {
         "exchangeRate": {
-          "description": "Exchange rate between the organization's tax currency and the payment currency, as payment-currency units per 1 unit of the tax currency. When omitted, the rate for the payment date is used.",
+          "description": "Exchange rate between the organization's tax currency and the payment currency, as payment-currency units per 1 unit of the tax currency. When omitted, the rate for the payment date is used; refused with 422 when there is none for that date.",
           "type": "number"
         },
         "sourceCurrency": {
@@ -1183,6 +1191,23 @@
           "description": "Filter by statement balance."
         }
       },
+      "type": "object"
+    },
+    "BankRuleCurrencySettings": {
+      "properties": {
+        "exchangeToken": {
+          "description": "Exchange rate quote token for rateFunctionalToSource.",
+          "type": "string"
+        },
+        "rateFunctionalToSource": {
+          "description": "Exchange rate from the organization's base currency to the bank account's currency.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "exchangeToken",
+        "rateFunctionalToSource"
+      ],
       "type": "object"
     },
     "BankStatementEntryFilter": {
@@ -2300,14 +2325,14 @@
           "type": "string"
         },
         "payslips": {
-          "description": "Payslips of this payrun given a payout reference of their own, each listed once. Every payslip is still paid all it owes; one not listed takes reference.",
+          "description": "Payslips of this payrun given a payout reference of their own, each listed once. Every payslip is still paid all it owes; one not listed takes payoutReference when it is sent, else reference.",
           "items": {
             "$ref": "#/definitions/FinalizeAndPayoutPayslipRequest"
           },
           "type": "array"
         },
         "reference": {
-          "description": "Reference on this payrun's payouts, up to 255 characters. Omitted means the payrun's reference, else its name.",
+          "description": "Reference on this payrun's payouts, up to 255 characters, used when payoutReference is omitted. Omitted means the payrun's reference, else its name.",
           "example": "SEP2026",
           "maxLength": 255,
           "type": "string"
@@ -2341,6 +2366,17 @@
           ],
           "type": "string"
         },
+        "payoutReference": {
+          "description": "One reference for every payout of these payruns, up to 255 characters, used instead of each payrun's reference. A payslip given a reference of its own keeps it. Omitted means each payrun's reference.",
+          "example": "SALARY-SEP2026",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "payoutValueDate": {
+          "description": "Day the payouts were paid, in YYYY-MM-DD format (organization timezone), on or after valueDate (PAYRUN_PAYOUT_DATE_BEFORE_JOURNAL_DATE when earlier). Omitted means valueDate. Refused when an account the payouts post to is locked on that day (PAYRUN_PERIOD_LOCKED).",
+          "example": "2026-10-05",
+          "type": "string"
+        },
         "payrunPostingRuleResourceId": {
           "description": "Resource ID of the payrun posting rule every journal posts with. Omitted means the organization's default rule.",
           "type": "string"
@@ -2354,7 +2390,7 @@
           "type": "array"
         },
         "valueDate": {
-          "description": "Day of the journals and of the payouts, in YYYY-MM-DD format (organization timezone). Required.",
+          "description": "Day of the journals, in YYYY-MM-DD format (organization timezone), and of the payouts unless payoutValueDate is sent. Required.",
           "example": "2026-09-30",
           "type": "string"
         }
@@ -4852,7 +4888,7 @@
           "type": "string"
         },
         "costingMethod": {
-          "description": "Costing method (required when itemCategory is INVENTORY).",
+          "description": "Costing method (required when itemCategory is INVENTORY). Cannot be changed once an inventory item is saved; omit it, together with itemCategory, on updates to keep the saved value.",
           "enum": [
             "FIXED",
             "WAC"
@@ -4890,7 +4926,7 @@
           "type": "string"
         },
         "purchaseItemPrice": {
-          "description": "Purchase price (required when appliesToPurchase is true; must be > 0 for INVENTORY items with FIXED costing method).",
+          "description": "Purchase price (required when appliesToPurchase is true; 0 or more, required for INVENTORY items with FIXED costing method).",
           "maximum": 1000000000,
           "minimum": 0,
           "type": "number"
@@ -4930,7 +4966,7 @@
           "type": "string"
         },
         "unit": {
-          "description": "Unit of measure (required when itemCategory is INVENTORY).",
+          "description": "Unit of measure (required when itemCategory is INVENTORY). Cannot be changed once an inventory item is saved.",
           "type": "string"
         }
       },
@@ -4961,25 +4997,25 @@
           "type": "string"
         },
         "journalEntries": {
-          "description": "Debit/credit legs for this journal. Sum of debits must equal sum of credits per journal.",
+          "description": "Debit/credit legs for this journal. Debits must equal credits, after tax when tax is added on top.",
           "items": {
             "$ref": "#/definitions/BulkImportJournalEntry"
           },
           "type": "array"
         },
         "journalReference": {
-          "description": "Unique journal reference. The journal is identified by this field.",
+          "description": "Journal reference. Use a new one for each journal: a reference already in use creates another journal.",
           "example": "-0001",
           "type": "string"
         },
         "taxInclusion": {
-          "description": "When true, amounts on the journal include tax.",
-          "example": false,
+          "description": "When true or omitted, the amounts already include tax. When false, tax is added on top of the\nline amounts, so the lines must balance after tax. Create Journal differs: there, omitted\nmeans tax is added on top.",
+          "example": true,
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "description": "When true, the journal is subject to tax postings.",
-          "example": false,
+          "description": "Whether tax applies. When omitted, tax applies if any line carries a tax profile. Sending\nfalse with a line that carries a tax profile is rejected.",
+          "example": true,
           "type": "boolean"
         },
         "valueDate": {
@@ -6269,6 +6305,38 @@
       ],
       "type": "object"
     },
+    "CapsuleDateExpression": {
+      "properties": {
+        "between": {
+          "description": "Match dates between these two dates (exactly two, in YYYY-MM-DD format).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "eq": {
+          "description": "Match dates equal to this, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "gt": {
+          "description": "Match dates after this, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "gte": {
+          "description": "Match dates on or after this, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "lt": {
+          "description": "Match dates before this, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "lte": {
+          "description": "Match dates on or before this, in YYYY-MM-DD format.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "CapsuleFilter": {
       "properties": {
         "and": {
@@ -6286,7 +6354,7 @@
         "endDate": {
           "allOf": [
             {
-              "$ref": "#/definitions/DateExpression"
+              "$ref": "#/definitions/CapsuleDateExpression"
             }
           ],
           "description": "End date, in YYYY-MM-DD format (organization timezone)."
@@ -6306,7 +6374,7 @@
         "startDate": {
           "allOf": [
             {
-              "$ref": "#/definitions/DateExpression"
+              "$ref": "#/definitions/CapsuleDateExpression"
             }
           ],
           "description": "Start date, in YYYY-MM-DD format (organization timezone)."
@@ -6363,14 +6431,6 @@
           "description": "Combine with another filter using AND.",
           "type": "object"
         },
-        "controlFlag": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/BooleanExpression"
-            }
-          ],
-          "description": "Filter by control flag."
-        },
         "description": {
           "allOf": [
             {
@@ -6386,14 +6446,6 @@
             }
           ],
           "description": "Display name of the capsule type."
-        },
-        "isLocked": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/BooleanExpression"
-            }
-          ],
-          "description": "Filter by locked state."
         },
         "name": {
           "allOf": [
@@ -6528,7 +6580,7 @@
               "$ref": "#/definitions/CashJournalCurrency"
             }
           ],
-          "description": "Transaction currency and exchange rate details."
+          "description": "Transaction currency and exchange rate details. When omitted for a bank record in another currency, the organization's rate for the record's date is used, and the request is refused when there is none."
         },
         "internalNotes": {
           "description": "Internal notes, visible only inside the organization.",
@@ -6770,6 +6822,21 @@
       "required": [
         "sortBy"
       ],
+      "type": "object"
+    },
+    "CatalogTextRow": {
+      "properties": {
+        "beforeItem": {
+          "description": "Position of the item this row sits above, counting from 0 in display (uiIndex) order. Leave it out to place the row after the last item.",
+          "example": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The row's text, markdown allowed. Up to 2,000 characters; a blank row is dropped.",
+          "example": "## Phase 1",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "ChangeLoanRateRequest": {
@@ -7722,10 +7789,6 @@
           ],
           "description": "Resource ID of the linked network profile."
         },
-        "not": {
-          "description": "Exclude records matching these conditions.",
-          "type": "object"
-        },
         "notes": {
           "allOf": [
             {
@@ -8171,7 +8234,7 @@
           "type": "string"
         },
         "internalNotes": {
-          "description": "Override internal notes.",
+          "description": "Internal notes, not shown on documents. When omitted, the source's internal notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
@@ -8186,7 +8249,7 @@
           "type": "boolean"
         },
         "tags": {
-          "description": "Tags to apply (replaces source tags if provided).",
+          "description": "Tags for the new document. When sent, they replace the source's tags; when omitted or empty, the source's tags are used.",
           "items": {
             "type": "string"
           },
@@ -8194,7 +8257,7 @@
           "type": "array"
         },
         "terms": {
-          "description": "Override payment terms.",
+          "description": "Payment terms in days. When omitted, the source's terms are used.",
           "enum": [
             0,
             7,
@@ -8226,7 +8289,7 @@
           "type": "string"
         },
         "internalNotes": {
-          "description": "Override internal notes.",
+          "description": "Internal notes, not shown on documents. When omitted, the source's internal notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
@@ -8241,7 +8304,7 @@
           "type": "boolean"
         },
         "tags": {
-          "description": "Tags to apply (replaces source tags if provided).",
+          "description": "Tags for the new document. When sent, they replace the source's tags; when omitted or empty, the source's tags are used.",
           "items": {
             "type": "string"
           },
@@ -8249,7 +8312,7 @@
           "type": "array"
         },
         "terms": {
-          "description": "Override payment terms.",
+          "description": "Payment terms in days. When omitted, the source's terms are used.",
           "enum": [
             0,
             7,
@@ -8281,12 +8344,12 @@
           "type": "string"
         },
         "internalNotes": {
-          "description": "Override internal notes (not shown on documents).",
+          "description": "Internal notes, not shown on documents. When omitted, the source's internal notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
         "invoiceNotes": {
-          "description": "Override invoice notes shown on the document.",
+          "description": "Notes shown on the invoice. When omitted, the source's notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
@@ -8301,7 +8364,7 @@
           "type": "boolean"
         },
         "tags": {
-          "description": "Tags to apply (replaces source tags if provided).",
+          "description": "Tags for the new document. When sent, they replace the source's tags; when omitted or empty, the source's tags are used.",
           "items": {
             "type": "string"
           },
@@ -8309,7 +8372,7 @@
           "type": "array"
         },
         "terms": {
-          "description": "Override payment terms (defaults to the source quote's terms if omitted).",
+          "description": "Payment terms in days. When omitted, the source's terms are used.",
           "enum": [
             0,
             7,
@@ -8341,12 +8404,12 @@
           "type": "string"
         },
         "internalNotes": {
-          "description": "Override internal notes (not shown on documents).",
+          "description": "Internal notes, not shown on documents. When omitted, the source's internal notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
         "invoiceNotes": {
-          "description": "Override invoice notes shown on the document.",
+          "description": "Notes shown on the invoice. When omitted, the source's notes are used.",
           "maxLength": 1000,
           "type": "string"
         },
@@ -8361,7 +8424,7 @@
           "type": "boolean"
         },
         "tags": {
-          "description": "Tags to apply (replaces source tags if provided).",
+          "description": "Tags for the new document. When sent, they replace the source's tags; when omitted or empty, the source's tags are used.",
           "items": {
             "type": "string"
           },
@@ -8369,7 +8432,7 @@
           "type": "array"
         },
         "terms": {
-          "description": "Override payment terms (defaults to the source quote's terms if omitted).",
+          "description": "Payment terms in days. When omitted, the source's terms are used.",
           "enum": [
             0,
             7,
@@ -8401,7 +8464,7 @@
         },
         "businessTransactionType": {
           "default": "BANK_STATEMENT_ENTRY",
-          "description": "Type of business transaction this rule applies to. Defaults to BANK_STATEMENT_ENTRY if omitted.",
+          "description": "Type of business transaction this rule applies to. BANK_STATEMENT_ENTRY is the only type bank rules support, and it is used when this is omitted or blank.",
           "enum": [
             "BANK_STATEMENT_ENTRY"
           ],
@@ -9955,6 +10018,13 @@
           "description": "Resource ID of the PDF template the customer credit note prints with. When omitted, the contact's customer credit note template applies, else the organization default.",
           "type": "string"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Customer credit note date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
@@ -10757,6 +10827,13 @@
           "description": "Resource ID of the PDF template the invoice prints with. When omitted, the contact's invoice template applies, else the organization default.",
           "type": "string"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. An invoice created from a sale order with its own line items does not copy the order's rows; send them here. On a recurring invoice or subscription update, leave it out to keep the current rows and send an empty array to remove them; sent as the invoice's only field, with nothing else in the request, it changes only the rows. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Invoice date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
@@ -11071,7 +11148,7 @@
           "type": "string"
         },
         "costingMethod": {
-          "description": "Inventory costing method.",
+          "description": "Inventory costing method: FIXED or WAC (weighted average cost). Cannot be changed after the item is created.",
           "enum": [
             "FIXED",
             "WAC"
@@ -11090,7 +11167,7 @@
           "type": "string"
         },
         "itemCategory": {
-          "description": "Item category: NON_INVENTORY or INVENTORY.",
+          "description": "Item category: NON_INVENTORY or INVENTORY. When omitted or blank, creating an item uses NON_INVENTORY and creating an inventory item uses INVENTORY.",
           "enum": [
             "INVENTORY",
             "NON_INVENTORY"
@@ -11138,14 +11215,6 @@
         "saleTaxProfile": {
           "description": "Sale Tax Profile - required if 'appliesToSale' is true.",
           "type": "string"
-        },
-        "tags": {
-          "description": "Tags on the item.",
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 50,
-          "type": "array"
         },
         "unit": {
           "description": "Unit of measure.",
@@ -11310,12 +11379,11 @@
           "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
-          "description": "When true, listed prices already include tax.",
+          "description": "When true, listed prices already include tax. When omitted, tax is added on top of the line\namounts, so the lines of an active journal must balance after tax. A draft is checked when it\nis finalized.",
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "default": false,
-          "description": "When true, tax applies to the journal and line items carry tax profiles.",
+          "description": "Whether tax applies. When omitted, tax applies if any line carries a tax profile. Sending\nfalse with a line that carries a tax profile is rejected.",
           "type": "boolean"
         },
         "valueDate": {
@@ -12070,6 +12138,14 @@
             "ONE_BATCH"
           ],
           "type": "string"
+        },
+        "payoutBatchType": {
+          "description": "How a payrun's payouts are recorded: EMPLOYEE (one payout journal per payslip) or PAYRUN (one batch payout for the payslips paid together: one journal with a net pay line per payslip and one line for their total from the payment account). Create Payrun Payouts makes one batch payout per request, and finalizing and paying out makes one per payrun. Payouts through the payment gateway are always one per employee. Omitted means EMPLOYEE.",
+          "enum": [
+            "EMPLOYEE",
+            "PAYRUN"
+          ],
+          "type": "string"
         }
       },
       "required": [
@@ -12368,7 +12444,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Expected total amount (used for approval workflows).",
+          "description": "Set to the order total times repeatCount when the order is saved. Bills linked to the order are checked against it when over-billing is blocked.",
           "minimum": 0,
           "type": "number"
         },
@@ -12386,7 +12462,7 @@
           "type": "boolean"
         },
         "lineItems": {
-          "description": "Line items (max 200 per order).",
+          "description": "Line items (max 200 per order). A line's accountResourceId is optional on a purchase order: a line sent without one is saved without an account.",
           "items": {
             "$ref": "#/definitions/CreateBillClientRequestLineItem"
           },
@@ -12414,7 +12490,7 @@
         },
         "saveAsDraft": {
           "default": false,
-          "description": "Save as draft. When false (or omitted) the order is created as ACTIVE.",
+          "description": "Ignored; purchase orders are always created ACTIVE.",
           "type": "boolean"
         },
         "submitForApproval": {
@@ -12519,7 +12595,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Expected total amount (used for approval workflows).",
+          "description": "The most the orders made from this request may add up to. Omit for no limit. When over-ordering is blocked, an order that would take the request past it is refused.",
           "minimum": 0,
           "type": "number"
         },
@@ -12710,7 +12786,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Expected total amount (used for approval workflows).",
+          "description": "Set to the order total times repeatCount when the order is saved. Invoices linked to the order are checked against it when over-invoicing is blocked.",
           "minimum": 0,
           "type": "number"
         },
@@ -12778,6 +12854,13 @@
           ],
           "type": "integer"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. An order created from a sale quote does not copy the quote's rows; send them here. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Value date, in YYYY-MM-DD format (organization timezone).",
           "example": "2026-01-15",
@@ -12840,7 +12923,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Expected total amount (used for approval workflows).",
+          "description": "The most the orders made from this quote may add up to. Omit for no limit. When over-ordering is blocked, an order that would take the quote past it is refused.",
           "minimum": 0,
           "type": "number"
         },
@@ -12916,6 +12999,13 @@
             60
           ],
           "type": "integer"
+        },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
         },
         "valueDate": {
           "description": "Value date, in YYYY-MM-DD format (organization timezone).",
@@ -13113,12 +13203,11 @@
           "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to use the platform rate."
         },
         "taxInclusion": {
-          "description": "When true, listed prices already include tax.",
+          "description": "When true, listed prices already include tax. When omitted, tax is added on top of the line\namounts, so the lines must balance after tax.",
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "default": false,
-          "description": "When true, tax applies to the journal and line items carry tax profiles.",
+          "description": "Whether tax applies. When omitted, tax applies if any line carries a tax profile. Sending\nfalse with a line that carries a tax profile is rejected.",
           "type": "boolean"
         },
         "valueDate": {
@@ -13272,7 +13361,7 @@
           "type": "string"
         },
         "onExpiryAction": {
-          "description": "What happens when a request expires unsigned: AUTO_VOID cancels it, ALERT_THEN_VOID alerts the sender, then cancels it, MANUAL_ONLY leaves it for the sender. A new profile defaults to AUTO_VOID.",
+          "description": "What happens when a signature request expires unsigned. AUTO_VOID cancels the signature request. MANUAL_ONLY marks it expired. ALERT_THEN_VOID is still accepted and behaves as MANUAL_ONLY: the request is marked expired and nothing is cancelled. No email is sent on expiry, and in every case the sale quote or purchase request keeps its own status. A new profile defaults to AUTO_VOID.",
           "enum": [
             "AUTO_VOID",
             "ALERT_THEN_VOID",
@@ -13733,7 +13822,12 @@
           "type": "string"
         },
         "datatypeCode": {
-          "description": "Data type code (TEXT, LIST, DATE).",
+          "description": "Data type of the custom field: TEXT, LIST or DATE.",
+          "enum": [
+            "TEXT",
+            "LIST",
+            "DATE"
+          ],
           "type": "string"
         },
         "defaultValue": {
@@ -15953,7 +16047,11 @@
     "DepreciationRateType": {
       "properties": {
         "type": {
-          "description": "How the depreciation rate is expressed.",
+          "description": "How the depreciation rate is expressed: PERCENTAGE or YEAR.",
+          "enum": [
+            "PERCENTAGE",
+            "YEAR"
+          ],
           "type": "string"
         },
         "value": {
@@ -17387,7 +17485,16 @@
             "OPERATING_LEASE",
             "LOAN",
             "CHART_OF_ACCOUNT",
-            "TAX_PROFILE"
+            "TAX_PROFILE",
+            "CLAIM",
+            "EMPLOYEE_BALANCE",
+            "EMPLOYEE_PAYOUT",
+            "JOURNAL_SCHEDULE",
+            "PAYRUN",
+            "PURCHASE_ORDER",
+            "PURCHASE_REQUEST",
+            "SALE_ORDER",
+            "SALE_QUOTE"
           ],
           "type": "string"
         },
@@ -17946,6 +18053,11 @@
           ],
           "type": "string"
         },
+        "payoutValueDate": {
+          "description": "Day the payouts were paid, in YYYY-MM-DD format (organization timezone), on or after valueDate (PAYRUN_PAYOUT_DATE_BEFORE_JOURNAL_DATE when earlier). Omitted means valueDate. Refused when an account the payouts post to is locked on that day (PAYRUN_PERIOD_LOCKED).",
+          "example": "2026-10-05",
+          "type": "string"
+        },
         "payrunPostingRuleResourceId": {
           "description": "Resource ID of the payrun posting rule the journal posts with. Omitted means the organization's default rule.",
           "type": "string"
@@ -17964,7 +18076,7 @@
           "type": "string"
         },
         "valueDate": {
-          "description": "Day of the journal and of the payouts, in YYYY-MM-DD format (organization timezone). Required.",
+          "description": "Day of the journal, in YYYY-MM-DD format (organization timezone), and of the payouts unless payoutValueDate is sent. Required.",
           "example": "2026-09-30",
           "type": "string"
         }
@@ -17984,7 +18096,7 @@
           "type": "string"
         },
         "reference": {
-          "description": "Reference on this payslip's payout, up to 255 characters, such as a cheque number. Omitted means the payrun's reference.",
+          "description": "Reference on this payslip's payout, up to 255 characters, such as a cheque number. Omitted means the one the payrun's other payouts take: payoutReference when a bulk request sends it, else reference, else the payrun's own. When the payrun's payouts are one batch payout (the posting rule's payoutBatchType is PAYRUN), a reference other than that one is refused (PAYRUN_PAYOUT_BATCH_REFERENCE): the batch takes one reference.",
           "example": "CHQ100231",
           "maxLength": 255,
           "type": "string"
@@ -18012,7 +18124,7 @@
     "FixedAllocationRequest": {
       "properties": {
         "amount": {
-          "description": "Fixed amount to allocate (must be >= 0). Omit when amountSourceColumnKey is set.",
+          "description": "Fixed amount to allocate (must be >= 0). Required unless amountSourceColumnKey is set, which takes the amount from that column instead; leave it out then.",
           "minimum": 0,
           "type": "number"
         },
@@ -18593,6 +18705,39 @@
       ],
       "type": "object"
     },
+    "FloatExpression": {
+      "properties": {
+        "eq": {
+          "description": "Match values equal to this.",
+          "type": "number"
+        },
+        "gt": {
+          "description": "Match values greater than this.",
+          "type": "number"
+        },
+        "gte": {
+          "description": "Match values greater than or equal to this.",
+          "type": "number"
+        },
+        "in": {
+          "description": "Match values equal to any of these.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "lt": {
+          "description": "Match values less than this.",
+          "type": "number"
+        },
+        "lte": {
+          "description": "Match values less than or equal to this.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "ForgiveLoanRequest": {
       "properties": {
         "amount": {
@@ -18820,7 +18965,8 @@
             "CASHFLOW_ANOMALIES",
             "GL_JOURNAL_AUDIT",
             "RECEIVABLES_CUSTOMER_RISK",
-            "CASH_EXPENSE_HEALTH"
+            "CASH_EXPENSE_HEALTH",
+            "RECONCILIATION_CHECKS"
           ],
           "type": "string"
         },
@@ -18851,11 +18997,12 @@
           "description": "Filter conditions. Combine with and and or for complex queries."
         },
         "groupBy": {
-          "description": "How report rows are grouped.",
+          "description": "How report rows are grouped. BANK_ACCOUNT is offered only by RECONCILIATION_CHECKS; a grouping the report does not offer is rejected.",
           "enum": [
             "ANALYSIS_TYPE",
             "CONTACT",
-            "SEVERITY"
+            "SEVERITY",
+            "BANK_ACCOUNT"
           ],
           "type": "string"
         },
@@ -18875,7 +19022,8 @@
             "CASHFLOW_ANOMALIES",
             "GL_JOURNAL_AUDIT",
             "RECEIVABLES_CUSTOMER_RISK",
-            "CASH_EXPENSE_HEALTH"
+            "CASH_EXPENSE_HEALTH",
+            "RECONCILIATION_CHECKS"
           ],
           "type": "string"
         },
@@ -18894,6 +19042,16 @@
     },
     "GenerateBalanceSheetReportRequest": {
       "properties": {
+        "columnOrder": {
+          "description": "Order of the period columns. OLDEST_TO_RECENT shows the oldest period first. RECENT_TO_OLDEST, both _WITH_TOTAL values, and leaving it out show the newest period first; this report has no total column.",
+          "enum": [
+            "OLDEST_TO_RECENT",
+            "OLDEST_TO_RECENT_WITH_TOTAL",
+            "RECENT_TO_OLDEST",
+            "RECENT_TO_OLDEST_WITH_TOTAL"
+          ],
+          "type": "string"
+        },
         "compareCount": {
           "description": "Compare number of days (0-31).",
           "maximum": 31,
@@ -18921,6 +19079,14 @@
         "primarySnapshotDate": {
           "description": "Primary snapshot date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "whatIf": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/WhatIfInput"
+            }
+          ],
+          "description": "Optional What-If scenario (financial year override and/or drivers)."
         }
       },
       "required": [
@@ -19082,6 +19248,16 @@
     },
     "GenerateProfitAndLossReportRequest": {
       "properties": {
+        "columnOrder": {
+          "description": "Order of the period columns. OLDEST_TO_RECENT shows the oldest period first. RECENT_TO_OLDEST, both _WITH_TOTAL values, and leaving it out show the newest period first; this report has no total column.",
+          "enum": [
+            "OLDEST_TO_RECENT",
+            "OLDEST_TO_RECENT_WITH_TOTAL",
+            "RECENT_TO_OLDEST",
+            "RECENT_TO_OLDEST_WITH_TOTAL"
+          ],
+          "type": "string"
+        },
         "compareCount": {
           "description": "Compare number of days (0-31).",
           "maximum": 31,
@@ -19331,6 +19507,10 @@
         "reportNotesJson": {
           "description": "Structured notes shown on the report.",
           "type": "string"
+        },
+        "textBlocks": {
+          "description": "Text blocks edited on the report page, shown in place of the template's text blocks for this report only and never stored. Base64 of a JSON array of up to 50 items in the template's textBlocks shape: each has an id unique in the array and a type of TEXT_BLOCK or PAGE_BREAK; a TEXT_BLOCK also has a title, a titlePosition of left_aligned, center_aligned or right_aligned (center_aligned when left out), and optional contentValue (Markdown) and contentJson (rich-text editor JSON), each base64. Base64 of an empty array (W10=) shows no text blocks.",
+          "type": "string"
         }
       },
       "type": "object"
@@ -19528,10 +19708,6 @@
           ],
           "description": "Item code (SKU)."
         },
-        "not": {
-          "description": "Exclude records matching these conditions.",
-          "type": "object"
-        },
         "or": {
           "description": "Combine with another filter using OR.",
           "type": "object"
@@ -19716,7 +19892,7 @@
           "type": "string"
         },
         "exchangeRate": {
-          "description": "Exchange rate applied to the line, from the line's account currency to the organization's base currency. This is the opposite direction to the exchange rate on the journal itself. Only a line posting to an account held in another currency takes a rate: a rate on a base-currency line is rejected unless it is exactly 1. Update Journal validates this field but does not send it onward, so updating it does not change the line's rate. Reconcile Bank Statement with Manual Journal applies the rate as sent and does not run the base-currency check, because it does not read the line's account currency.",
+          "description": "Exchange rate applied to the line, from the line's account currency to the organization's base currency. This is the opposite direction to the exchange rate on the journal itself. Only a line posting to an account held in another currency takes a rate: a rate on a base-currency line is rejected unless it is exactly 1. When omitted on such a line, the organization's rate for the journal date is used; refused with 422 when there is none for that date. Update Journal validates this field but does not send it onward, so updating it does not change the line's rate. Reconcile Bank Statement with Manual Journal applies the rate as sent and does not run the base-currency check, because it does not read the line's account currency.",
           "type": "number"
         },
         "reversalDescription": {
@@ -19725,7 +19901,7 @@
           "type": "string"
         },
         "taxProfileResourceId": {
-          "description": "Resource ID of the line's tax profile.",
+          "description": "Resource ID of the line's tax profile. Not accepted on Create Transfer Trial Balance: opening\nbalances carry no tax.",
           "type": "string"
         },
         "type": {
@@ -21566,7 +21742,7 @@
     "MJCurrency": {
       "properties": {
         "exchangeRate": {
-          "description": "Exchange rate from the organization's base currency to the transaction currency.",
+          "description": "Exchange rate from the organization's base currency to the transaction currency. Defaults to the organization's rate for the transaction date when omitted; refused with 422 when there is none for that date.",
           "type": "number"
         },
         "sourceCurrency": {
@@ -21719,7 +21895,7 @@
     "MagicMatchReconcileEntry": {
       "properties": {
         "bankStatementEntryRateFunctionalToSource": {
-          "description": "Bank statement entry FX rate (functional → source) for cross-currency entries.",
+          "description": "Bank statement entry FX rate (functional → source) for cross-currency entries. When omitted, the organization's rate for the record's date is used, and the request is refused when there is none.",
           "type": "number"
         },
         "bankStatementEntryResourceId": {
@@ -22119,7 +22295,7 @@
               "$ref": "#/definitions/MJReconCurrency"
             }
           ],
-          "description": "Transaction currency and exchange rate details."
+          "description": "Transaction currency and exchange rate details. When omitted for a bank record in another currency, the organization's rate for the record's date is used, and the request is refused when there is none."
         },
         "internalNotes": {
           "description": "Internal notes, visible only inside the organization.",
@@ -22165,11 +22341,11 @@
           "description": "Tax currency and exchange rate details."
         },
         "taxInclusion": {
-          "description": "When true, amounts include tax.",
+          "description": "When true, amounts include tax. When omitted, tax is added on top of the line amounts.",
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "description": "When true, tax applies.",
+          "description": "Whether tax applies. When omitted, tax applies if any line carries a tax profile. Sending\nfalse with a line that carries a tax profile is rejected.",
           "type": "boolean"
         },
         "valueDate": {
@@ -24091,7 +24267,7 @@
           "type": "string"
         },
         "reference": {
-          "description": "This payout's reference. Omitted means the request's reference.",
+          "description": "This payout's reference. Omitted means the request's reference. When the payrun's payouts are one batch payout (its posting rule's payoutBatchType is PAYRUN), a reference other than the request's is refused (PAYRUN_PAYOUT_BATCH_REFERENCE): the batch takes one reference.",
           "example": "SEP2026JANE",
           "maxLength": 255,
           "type": "string"
@@ -24191,6 +24367,14 @@
             }
           ],
           "description": "Filter by how many journals a run posts."
+        },
+        "payoutBatchType": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by how a run's payouts are recorded, EMPLOYEE or PAYRUN."
         },
         "resourceId": {
           "allOf": [
@@ -25041,7 +25225,7 @@
     "PercentageAllocationRequest": {
       "properties": {
         "amount": {
-          "description": "Percentage of the matched bank entry amount to allocate (0-100).",
+          "description": "Percentage to allocate (0-100): of the matched bank entry amount, or of what is left after the fixed amounts under FIXED_AND_PERCENTAGE.",
           "maximum": 100,
           "minimum": 0,
           "type": "number"
@@ -26288,7 +26472,7 @@
               "$ref": "#/definitions/BigDecimalExpression"
             }
           ],
-          "description": "Filter by total amount."
+          "description": "Filter by expected total."
         },
         "or": {
           "description": "Combine with another filter using OR.",
@@ -26331,7 +26515,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by status: DRAFT, ACTIVE, CONFIRMED, or VOID."
+          "description": "Filter by status: PENDING (For Review), ACTIVE, CONFIRMED, or VOID."
         },
         "tags": {
           "allOf": [
@@ -26496,7 +26680,7 @@
               "$ref": "#/definitions/BigDecimalExpression"
             }
           ],
-          "description": "Filter by total amount."
+          "description": "Filter by expected total."
         },
         "or": {
           "description": "Combine with another filter using OR.",
@@ -28546,7 +28730,7 @@
               "$ref": "#/definitions/BTCurrencySettings"
             }
           ],
-          "description": "Exchange rate details. Required when the bank currency differs from the document currency."
+          "description": "Exchange rate details. Required when the bank currency differs from the document currency. When omitted, the document's currency at the organization's rate for the document's date is used, and the request is refused when there is none."
         },
         "paymentAmount": {
           "description": "Amount recorded against the bank account, in the bank account's currency. Required when the bank currency differs from the document currency.",
@@ -28855,10 +29039,10 @@
     "ReconcileWithDirectCashEntryShortcutConfig": {
       "properties": {
         "amountAllocationType": {
-          "description": "Allocation strategy: FIXED (absolute amounts) or PERCENTAGE (proportional).",
+          "description": "How the amount is allocated. PERCENTAGE splits it by percentageAllocation. FIXED_AND_PERCENTAGE takes the fixedAllocation amounts first and splits what is left by percentageAllocation, so it needs both lists.",
           "enum": [
-            "FIXED",
-            "PERCENTAGE"
+            "PERCENTAGE",
+            "FIXED_AND_PERCENTAGE"
           ],
           "type": "string"
         },
@@ -28877,13 +29061,13 @@
         "currencySettings": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrencySettingsRequest"
+              "$ref": "#/definitions/BankRuleCurrencySettings"
             }
           ],
-          "description": "Transaction currency settings for multi-currency rules."
+          "description": "Exchange rate for the created direct cash entries when the bank account is in a foreign currency."
         },
         "fixedAllocation": {
-          "description": "Fixed amount allocations (used when amountAllocationType is FIXED).",
+          "description": "Fixed amount allocations, taken first. At least one is required when amountAllocationType is FIXED_AND_PERCENTAGE.",
           "items": {
             "$ref": "#/definitions/FixedAllocationRequest"
           },
@@ -28894,10 +29078,11 @@
           "type": "string"
         },
         "percentageAllocation": {
-          "description": "Percentage allocations (used when amountAllocationType is PERCENTAGE).",
+          "description": "Percentage allocations, at least one, which must add up to 100: of the matched bank entry amount under PERCENTAGE, or of what is left after the fixed amounts under FIXED_AND_PERCENTAGE.",
           "items": {
             "$ref": "#/definitions/PercentageAllocationRequest"
           },
+          "minItems": 1,
           "type": "array"
         },
         "reference": {
@@ -28923,13 +29108,15 @@
         "taxCurrencySettings": {
           "allOf": [
             {
-              "$ref": "#/definitions/BTCurrencySettingsRequest"
+              "$ref": "#/definitions/BankRuleCurrencySettings"
             }
           ],
-          "description": "Tax currency settings for tax reporting in a different currency."
+          "description": "Exchange rate for the tax amounts on the created direct cash entries, when tax is reported in a different currency."
         }
       },
       "required": [
+        "amountAllocationType",
+        "percentageAllocation",
         "reference"
       ],
       "type": "object"
@@ -30111,7 +30298,7 @@
               "$ref": "#/definitions/BigDecimalExpression"
             }
           ],
-          "description": "Filter by total amount."
+          "description": "Filter by expected total."
         },
         "or": {
           "description": "Combine with another filter using OR.",
@@ -30154,7 +30341,7 @@
               "$ref": "#/definitions/StringExpression"
             }
           ],
-          "description": "Filter by status: CREATED, CONFIRMED, or VOID."
+          "description": "Filter by status: PENDING (For Review), CREATED, CONFIRMED, or VOID."
         },
         "tags": {
           "allOf": [
@@ -30312,14 +30499,6 @@
             }
           ],
           "description": "Filter by due date, in YYYY-MM-DD format."
-        },
-        "expectedTotal": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/BigDecimalExpression"
-            }
-          ],
-          "description": "Filter by total amount."
         },
         "or": {
           "description": "Combine with another filter using OR.",
@@ -30627,6 +30806,22 @@
           ],
           "description": "Filter by transaction type."
         },
+        "contactGroup": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchAgedReportListExpression"
+            }
+          ],
+          "description": "Filter by contact group: the resource IDs of the groups whose contacts to include."
+        },
+        "contactRelationship": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchAgedReportListExpression"
+            }
+          ],
+          "description": "Filter by contact relationship, the free-form label on the contact, matched exactly. A contact with no relationship never matches."
+        },
         "currencyCodes": {
           "allOf": [
             {
@@ -30672,6 +30867,22 @@
           ],
           "description": "Filter by transaction type."
         },
+        "contactGroup": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchAgedReportListExpression"
+            }
+          ],
+          "description": "Filter by contact group: the resource IDs of the groups whose contacts to include."
+        },
+        "contactRelationship": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/SearchAgedReportListExpression"
+            }
+          ],
+          "description": "Filter by contact relationship, the free-form label on the contact, matched exactly. A contact with no relationship never matches."
+        },
         "currencyCodes": {
           "allOf": [
             {
@@ -30687,6 +30898,19 @@
             }
           ],
           "description": "Filter by customer fields."
+        }
+      },
+      "type": "object"
+    },
+    "SearchAgedReportListExpression": {
+      "properties": {
+        "in": {
+          "description": "Match values equal to any of these. For one value, send a list of one.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
         }
       },
       "type": "object"
@@ -32010,15 +32234,28 @@
       },
       "type": "object"
     },
+    "SearchFixedAssetsReportAccountFilter": {
+      "properties": {
+        "resourceId": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by account resource ID."
+        }
+      },
+      "type": "object"
+    },
     "SearchFixedAssetsReportFilter": {
       "properties": {
         "assetAccount": {
           "allOf": [
             {
-              "$ref": "#/definitions/SearchGeneralLedgersReportAccountFilter"
+              "$ref": "#/definitions/SearchFixedAssetsReportAccountFilter"
             }
           ],
-          "description": "Filter by asset account."
+          "description": "Filter by the account the asset is recorded in."
         },
         "assetCategory": {
           "allOf": [
@@ -32306,6 +32543,76 @@
             }
           ],
           "description": "Entry description."
+        },
+        "natures": {
+          "description": "Account natures to include, matched exactly against each account's nature. Left out or empty, accounts of every nature show.",
+          "items": {
+            "enum": [
+              "ACCOUNTS_PAYABLE",
+              "ACCOUNTS_RECEIVABLE",
+              "ACCRUED_OPERATING",
+              "ACCUMULATED_AMORTIZATION",
+              "ACCUMULATED_DEPRECIATION",
+              "ACCUMULATED_IMPAIRMENT",
+              "AMORTIZATION",
+              "BAD_DEBT",
+              "BOND",
+              "BORROWINGS",
+              "CASH",
+              "CASH_EQUIVALENT",
+              "COGS",
+              "DEFERRED_REVENUE",
+              "DEFERRED_TAX",
+              "DEPRECIATION",
+              "DISCONTINUED_EXPENSE",
+              "DISCONTINUED_INCOME",
+              "DIVIDEND_INCOME",
+              "DIVIDENDS_PAYABLE",
+              "EXPECTED_CREDIT_LOSS",
+              "FAIR_VALUE_GAIN_LOSS",
+              "FX_BANK_REVALUATION",
+              "FX_REALIZED",
+              "FX_UNREALIZED",
+              "GAIN_LOSS_ON_DISPOSAL",
+              "GOODWILL",
+              "IMPAIRMENT",
+              "INCOME_TAX",
+              "INCOME_TAX_PAYABLE",
+              "INTANGIBLE",
+              "INTEREST_EXPENSE",
+              "INTEREST_INCOME",
+              "INTEREST_PAYABLE",
+              "INVENTORY",
+              "INVESTMENT",
+              "LEASE_DEPRECIATION",
+              "LEASE_LIABILITY",
+              "MARKETABLE_SECURITIES",
+              "OPERATING_EXPENSE",
+              "OPERATING_REVENUE",
+              "OTHER_CURRENT_ASSET",
+              "OTHER_CURRENT_LIABILITY",
+              "OTHER_EQUITY",
+              "OTHER_EXPENSE",
+              "OTHER_FINANCING_INCOME",
+              "OTHER_NON_CURRENT_ASSET",
+              "OTHER_NON_CURRENT_LIABILITY",
+              "OTHER_REVENUE",
+              "PPE",
+              "PREPAYMENT",
+              "PROVISION_EXPENSE",
+              "PROVISION_LIABILITY",
+              "RESTRICTED_CASH",
+              "RETAINED_EARNINGS",
+              "RIGHT_OF_USE_ASSET",
+              "SHARE_BASED_COMP",
+              "SHARE_CAPITAL",
+              "SHARE_PREMIUM",
+              "TREASURY_STOCK"
+            ],
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
         },
         "sourceCreditAmount": {
           "allOf": [
@@ -34022,6 +34329,76 @@
           ],
           "description": "Entry description."
         },
+        "natures": {
+          "description": "Account natures to include, matched exactly against each account's nature. Left out or empty, accounts of every nature show.",
+          "items": {
+            "enum": [
+              "ACCOUNTS_PAYABLE",
+              "ACCOUNTS_RECEIVABLE",
+              "ACCRUED_OPERATING",
+              "ACCUMULATED_AMORTIZATION",
+              "ACCUMULATED_DEPRECIATION",
+              "ACCUMULATED_IMPAIRMENT",
+              "AMORTIZATION",
+              "BAD_DEBT",
+              "BOND",
+              "BORROWINGS",
+              "CASH",
+              "CASH_EQUIVALENT",
+              "COGS",
+              "DEFERRED_REVENUE",
+              "DEFERRED_TAX",
+              "DEPRECIATION",
+              "DISCONTINUED_EXPENSE",
+              "DISCONTINUED_INCOME",
+              "DIVIDEND_INCOME",
+              "DIVIDENDS_PAYABLE",
+              "EXPECTED_CREDIT_LOSS",
+              "FAIR_VALUE_GAIN_LOSS",
+              "FX_BANK_REVALUATION",
+              "FX_REALIZED",
+              "FX_UNREALIZED",
+              "GAIN_LOSS_ON_DISPOSAL",
+              "GOODWILL",
+              "IMPAIRMENT",
+              "INCOME_TAX",
+              "INCOME_TAX_PAYABLE",
+              "INTANGIBLE",
+              "INTEREST_EXPENSE",
+              "INTEREST_INCOME",
+              "INTEREST_PAYABLE",
+              "INVENTORY",
+              "INVESTMENT",
+              "LEASE_DEPRECIATION",
+              "LEASE_LIABILITY",
+              "MARKETABLE_SECURITIES",
+              "OPERATING_EXPENSE",
+              "OPERATING_REVENUE",
+              "OTHER_CURRENT_ASSET",
+              "OTHER_CURRENT_LIABILITY",
+              "OTHER_EQUITY",
+              "OTHER_EXPENSE",
+              "OTHER_FINANCING_INCOME",
+              "OTHER_NON_CURRENT_ASSET",
+              "OTHER_NON_CURRENT_LIABILITY",
+              "OTHER_REVENUE",
+              "PPE",
+              "PREPAYMENT",
+              "PROVISION_EXPENSE",
+              "PROVISION_LIABILITY",
+              "RESTRICTED_CASH",
+              "RETAINED_EARNINGS",
+              "RIGHT_OF_USE_ASSET",
+              "SHARE_BASED_COMP",
+              "SHARE_CAPITAL",
+              "SHARE_PREMIUM",
+              "TREASURY_STOCK"
+            ],
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
         "sourceCreditAmount": {
           "allOf": [
             {
@@ -34735,7 +35112,7 @@
           "type": "string"
         },
         "onExpiryAction": {
-          "description": "What happens when a request expires unsigned.",
+          "description": "What happens when a signature request expires unsigned: AUTO_VOID cancels the signature request, MANUAL_ONLY and ALERT_THEN_VOID mark it expired. The sale quote or purchase request keeps its own status either way.",
           "enum": [
             "AUTO_VOID",
             "ALERT_THEN_VOID",
@@ -35527,7 +35904,7 @@
         "vatValue": {
           "allOf": [
             {
-              "$ref": "#/definitions/BigDecimalExpression"
+              "$ref": "#/definitions/FloatExpression"
             }
           ],
           "description": "Filter by tax rate."
@@ -35535,7 +35912,7 @@
         "withholdingValue": {
           "allOf": [
             {
-              "$ref": "#/definitions/BigDecimalExpression"
+              "$ref": "#/definitions/FloatExpression"
             }
           ],
           "description": "Tax Profile Withholding Value % (0-100)."
@@ -35843,6 +36220,13 @@
     },
     "TemplateDataExportAnalysisReport": {
       "properties": {
+        "bankAccount": {
+          "description": "Filter by bank accounts, matching each resource ID or name. Only RECONCILIATION_CHECKS findings carry a bank account. The reserved ID 00000000-0000-0000-0000-000000000002 selects findings with no bank account.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "contact": {
           "description": "Filter by contact resource IDs.",
           "items": {
@@ -35862,11 +36246,13 @@
           "type": "string"
         },
         "groupBy": {
-          "description": "How report rows are grouped.",
+          "default": "ANALYSIS_TYPE",
+          "description": "How report rows are grouped. BANK_ACCOUNT is offered only by RECONCILIATION_CHECKS; a grouping the report does not offer is rejected.",
           "enum": [
             "ANALYSIS_TYPE",
             "CONTACT",
-            "SEVERITY"
+            "SEVERITY",
+            "BANK_ACCOUNT"
           ],
           "type": "string"
         },
@@ -35896,7 +36282,8 @@
             "CASHFLOW_ANOMALIES",
             "GL_JOURNAL_AUDIT",
             "RECEIVABLES_CUSTOMER_RISK",
-            "CASH_EXPENSE_HEALTH"
+            "CASH_EXPENSE_HEALTH",
+            "RECONCILIATION_CHECKS"
           ],
           "type": "string"
         },
@@ -35975,6 +36362,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows.",
+          "type": "boolean"
         },
         "outputFormat": {
           "default": "XLSX",
@@ -36195,6 +36586,10 @@
           },
           "type": "array"
         },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows.",
+          "type": "boolean"
+        },
         "outputFormat": {
           "default": "XLSX",
           "description": "Export file format.",
@@ -36385,6 +36780,10 @@
             "$ref": "#/definitions/CustomPeriod"
           },
           "type": "array"
+        },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows.",
+          "type": "boolean"
         },
         "outputFormat": {
           "default": "XLSX",
@@ -36757,6 +37156,10 @@
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
         },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows.",
+          "type": "boolean"
+        },
         "outputFormat": {
           "default": "XLSX",
           "description": "Export file format.",
@@ -37075,6 +37478,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37119,6 +37526,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37202,6 +37613,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37246,6 +37661,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37287,6 +37706,10 @@
           "description": "Currency code (ISO 4217).",
           "type": "string"
         },
+        "currentDayEpoch": {
+          "description": "Optional override for \"today\" (epoch millis) when resolving THROUGH_TODAY YTD windows; omitted = server time.",
+          "type": "integer"
+        },
         "customSnapshotDates": {
           "description": "\"As at\" dates for Custom Periods, in YYYY-MM-DD format (organization timezone). One column per date, in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main date (primarySnapshotDate, still required).",
           "items": {
@@ -37297,6 +37720,10 @@
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows. Ignored when isPreview is true.",
+          "type": "boolean"
         },
         "inputReportDetails": {
           "allOf": [
@@ -37325,6 +37752,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         },
         "whatIf": {
           "allOf": [
@@ -37385,6 +37816,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37457,6 +37892,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37524,6 +37963,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37597,6 +38040,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37638,6 +38085,10 @@
           "description": "Currency code (ISO 4217).",
           "type": "string"
         },
+        "currentDayEpoch": {
+          "description": "Optional override for \"today\" (epoch millis) when resolving THROUGH_TODAY YTD windows; omitted = server time.",
+          "type": "integer"
+        },
         "customPeriods": {
           "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primarySnapshotStartDate / primarySnapshotEndDate, still required). Periods may overlap.",
           "items": {
@@ -37648,6 +38099,10 @@
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows. Ignored when isPreview is true.",
+          "type": "boolean"
         },
         "inputReportDetails": {
           "allOf": [
@@ -37683,6 +38138,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         },
         "whatIf": {
@@ -37748,6 +38207,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         }
       },
@@ -37816,6 +38279,10 @@
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -37865,6 +38332,10 @@
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
         },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows. Ignored when isPreview is true.",
+          "type": "boolean"
+        },
         "inputReportDetails": {
           "allOf": [
             {
@@ -37901,6 +38372,10 @@
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
         },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
+        },
         "whatIf": {
           "allOf": [
             {
@@ -37919,8 +38394,12 @@
     "TemplatedFixedAssetsReconSummaryReportRequest": {
       "properties": {
         "accountResourceIds": {
-          "description": "Resource IDs of the accounts to include.",
-          "type": "string"
+          "description": "Resource IDs of the fixed asset accounts to include. Omit for all. A single ID may also be sent as a string.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
         },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
@@ -37960,6 +38439,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         }
       },
@@ -38035,6 +38518,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         }
       },
@@ -38137,6 +38624,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -38193,6 +38684,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         }
       },
@@ -38260,6 +38755,10 @@
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -38316,6 +38815,10 @@
         },
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
+          "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
           "type": "string"
         }
       },
@@ -38384,6 +38887,10 @@
         "startDate": {
           "description": "Start date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -38401,6 +38908,14 @@
             }
           ],
           "description": "Benchmark columns beside the actuals. Left out, the template's Benchmark columns show, if any."
+        },
+        "classifierClassResourceIds": {
+          "description": "Resource IDs of the classifier classes shown as columns in the NANO_CLASSIFIERS view, or filtered by in the PERIODS and COMMON_SIZE views.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
         },
         "columnOrder": {
           "description": "Column order for the exported file.",
@@ -38422,9 +38937,21 @@
           ],
           "type": "string"
         },
+        "contactGroupResourceIds": {
+          "description": "Resource IDs of the contact groups shown as columns in the CONTACT_GROUPS view, or filtered by in the PERIODS and COMMON_SIZE views.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
         "currencyCode": {
           "description": "Currency code (ISO 4217).",
           "type": "string"
+        },
+        "currentDayEpoch": {
+          "description": "Optional override for \"today\" (epoch millis) when resolving THROUGH_TODAY YTD windows; omitted = server time.",
+          "type": "integer"
         },
         "customPeriods": {
           "description": "Custom Periods: any From / To periods, one column each in this order; send with compareWith CUSTOM_PERIODS.\nThey are comparison columns after the main period (primarySnapshotStartDate / primarySnapshotEndDate, still required). Periods may overlap.",
@@ -38436,6 +38963,10 @@
         "endDate": {
           "description": "End date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
+        },
+        "hideEmptyGroups": {
+          "description": "When true, leaves out each group below the top level that has no row left to print (no account, no text) and whose own total is empty or 0, together with its total row. Left out or false, every group shows. Ignored when isPreview is true.",
+          "type": "boolean"
         },
         "inputReportDetails": {
           "allOf": [
@@ -38480,6 +39011,21 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
+        },
+        "viewBy": {
+          "description": "How the report's columns are laid out. PERIODS: one column per period. COMMON_SIZE: beside each period, every line as a percentage of total operating revenue. TAGS, CONTACT_GROUPS and NANO_CLASSIFIERS: within each period, one column per tag, contact group or classifier class, the ones listed in tags, contactGroupResourceIds or classifierClassResourceIds (every one, with a period total column, when the list is left out or empty). Left out, the template's saved view applies, PERIODS when it has none. PERIODS and COMMON_SIZE take at most one of tags, contactGroupResourceIds and classifierClassResourceIds, as a filter; every other view takes only its own list, and a request breaking this is rejected.",
+          "enum": [
+            "COMMON_SIZE",
+            "CONTACT_GROUPS",
+            "NANO_CLASSIFIERS",
+            "PERIODS",
+            "TAGS"
+          ],
+          "type": "string"
         },
         "whatIf": {
           "allOf": [
@@ -38560,6 +39106,10 @@
         "showRoundedValues": {
           "description": "Round all monetary values to the nearest whole number.",
           "type": "boolean"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         },
         "whatIf": {
           "allOf": [
@@ -38648,6 +39198,10 @@
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "templateConfiguration": {
+          "description": "Unsaved layout to preview in place of the template's stored one, as a JSON-encoded string in the templateConfiguration shape of Create Organization Report Template. Accepted only with isPreview true, and never stored.",
+          "type": "string"
         }
       },
       "required": [
@@ -38676,6 +39230,21 @@
         "resourceId",
         "terminationDate"
       ],
+      "type": "object"
+    },
+    "TextRow": {
+      "properties": {
+        "beforeItem": {
+          "description": "Position of the line item this row sits above, counting from 0. Leave it out to place the row after the last line item.",
+          "example": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "The row's text, markdown allowed. Up to 2,000 characters; a blank row is dropped.",
+          "example": "## Phase 1",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "ThreadResponse": {
@@ -39115,6 +39684,14 @@
             }
           ],
           "description": "End date, in YYYY-MM-DD format (organization timezone)."
+        },
+        "hasSkippedRuns": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the schedule needs action. eq true returns only schedules with a run skipped at the plan usage limit and not created or dismissed since; eq false returns only schedules without one. Not accepted anywhere inside or."
         },
         "interval": {
           "allOf": [
@@ -40107,7 +40684,7 @@
         },
         "businessTransactionType": {
           "default": "BANK_STATEMENT_ENTRY",
-          "description": "Type of business transaction. Defaults to BANK_STATEMENT_ENTRY if omitted.",
+          "description": "Type of business transaction this rule applies to. BANK_STATEMENT_ENTRY is the only type bank rules support, and it is used when this is omitted or blank.",
           "enum": [
             "BANK_STATEMENT_ENTRY"
           ],
@@ -40122,7 +40699,7 @@
           "description": "Full replacement configuration: the entire configuration is replaced, not merged."
         },
         "name": {
-          "description": "Updated display name for the bank rule.",
+          "description": "Display name for the bank rule. Omit it to keep the current name.",
           "minLength": 1,
           "type": "string"
         },
@@ -40249,7 +40826,7 @@
           "type": "array"
         },
         "purchaseOrderResourceId": {
-          "description": "Resource ID of the purchase order the bill belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one.",
+          "description": "Resource ID of the purchase order the bill belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one. A bill linked to several orders cannot change them through this field: an empty string or another order is refused with BILL_LINKED_TO_MANY_ORDERS, and one of its own orders changes nothing.",
           "type": "string"
         },
         "reference": {
@@ -41448,6 +42025,13 @@
           "description": "Resource ID of the PDF template the customer credit note prints with. Omit it to keep the current template.",
           "type": "string"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Leave it out to keep the current rows, also when lineItems is sent: each row stays at the same line number, counted from the top, and moves to the bottom when fewer line items remain. Send an empty array to remove them all; a list replaces them. Sent on its own, it changes only the rows. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Customer credit note date, in YYYY-MM-DD format (organization timezone).",
           "type": "string"
@@ -42000,7 +42584,7 @@
           "type": "string"
         },
         "saleOrderResourceId": {
-          "description": "Resource ID of the sale order the invoice belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one.",
+          "description": "Resource ID of the sale order the invoice belongs to. Omit it to keep the current order, send an empty string to unlink the order, or send an order ID to link that order, replacing the current one. An invoice linked to several orders cannot change them through this field: an empty string or another order is refused with INVOICE_LINKED_TO_MANY_ORDERS, and one of its own orders changes nothing.",
           "type": "string"
         },
         "saveAsDraft": {
@@ -42051,6 +42635,13 @@
         "templateResourceId": {
           "description": "Resource ID of the PDF template the invoice prints with. Omit it to keep the current template.",
           "type": "string"
+        },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Leave it out to keep the current rows, also when lineItems is sent: each row stays at the same line number, counted from the top, and moves to the bottom when fewer line items remain. Send an empty array to remove them all; a list replaces them. Sent on its own, it changes only the rows, and an invoice pending approval stays pending. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
         },
         "valueDate": {
           "description": "Invoice date, in YYYY-MM-DD format (organization timezone).",
@@ -42144,16 +42735,8 @@
           "description": "Sale Tax Profile - required if 'appliesToSale' is true.",
           "type": "string"
         },
-        "tags": {
-          "description": "Tags on the item.",
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 50,
-          "type": "array"
-        },
         "unit": {
-          "description": "Unit of measure.",
+          "description": "Unit of measure. Cannot be changed on an inventory item.",
           "type": "string"
         }
       },
@@ -42230,12 +42813,11 @@
           "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
-          "description": "When true, listed prices already include tax.",
+          "description": "When true, listed prices already include tax. Leave it out to keep the saved setting. It\nresets to false when no line is taxed.",
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "default": false,
-          "description": "When true, tax applies to the journal and line items carry tax profiles.",
+          "description": "Whether tax applies. When lines are sent, tax applies only if one carries a tax profile, so\nsend the profile again on every line that keeps its tax. Without lines the saved setting is\nkept. Sending false with a line that carries a tax profile is rejected.",
           "type": "boolean"
         },
         "valueDate": {
@@ -42950,6 +43532,14 @@
             "ONE_BATCH"
           ],
           "type": "string"
+        },
+        "payoutBatchType": {
+          "description": "How a payrun's payouts are recorded: EMPLOYEE (one payout journal per payslip) or PAYRUN (one batch payout journal for the payslips paid together), as on Create Payrun Posting Rule. Payouts through the payment gateway are always one per employee. Null means no change.",
+          "enum": [
+            "EMPLOYEE",
+            "PAYRUN"
+          ],
+          "type": "string"
         }
       },
       "type": "object"
@@ -43200,7 +43790,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Filter by total amount.",
+          "description": "Set to the order total times repeatCount when the order is saved. Bills linked to the order are checked against it when over-billing is blocked.",
           "minimum": 0,
           "type": "number"
         },
@@ -43344,7 +43934,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Filter by total amount.",
+          "description": "The most the orders made from this request may add up to. Omit for no limit. When over-ordering is blocked, an order that would take the request past it is refused.",
           "minimum": 0,
           "type": "number"
         },
@@ -43570,7 +44160,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Filter by total amount.",
+          "description": "Set to the order total times repeatCount when the order is saved. Invoices linked to the order are checked against it when over-invoicing is blocked.",
           "minimum": 0,
           "type": "number"
         },
@@ -43650,6 +44240,13 @@
           ],
           "type": "integer"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Leave it out to keep the current rows, also when lineItems is sent: each row keeps its line number, counted from the top, less one for each line item deleted above it. So when line items are only deleted, a row stays above the same line item, and one above a deleted line item moves to the next remaining one, or the bottom. Send an empty array to remove them all; a list replaces them. Sent on its own, or with only hash, it changes only the rows. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Value date, in YYYY-MM-DD format.",
           "type": "string"
@@ -43698,7 +44295,7 @@
           "type": "string"
         },
         "expectedTotal": {
-          "description": "Filter by total amount.",
+          "description": "The most the orders made from this quote may add up to. Omit for no limit. When over-ordering is blocked, an order that would take the quote past it is refused.",
           "minimum": 0,
           "type": "number"
         },
@@ -43782,6 +44379,13 @@
           ],
           "type": "integer"
         },
+        "textRows": {
+          "description": "Headings and notes shown between the line items. Leave it out to keep the current rows, also when lineItems is sent: each row keeps its line number, counted from the top, less one for each line item deleted above it. So when line items are only deleted, a row stays above the same line item, and one above a deleted line item moves to the next remaining one, or the bottom. Send an empty array to remove them all; a list replaces them. Sent on its own, or with only hash, it changes only the rows. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/TextRow"
+          },
+          "type": "array"
+        },
         "valueDate": {
           "description": "Value date, in YYYY-MM-DD format.",
           "type": "string"
@@ -43853,7 +44457,7 @@
               "$ref": "#/definitions/CreateInvoiceClientRequest"
             }
           ],
-          "description": "Define an ACTIVE Invoice. The nested document must carry its own reference; automatic\nnumbering is not accepted here, because a scheduled run assigns a number per generated\noccurrence rather than from this preview.\nPublished schema note: this field reuses the create body, so the generated schema shows\nan autoReference property and marks reference optional. Neither holds here. Sending\nautoReference is rejected, and reference stays required."
+          "description": "Define an ACTIVE Invoice. The nested document must carry its own reference; automatic\nnumbering is not accepted here, because a scheduled run assigns a number per generated\noccurrence rather than from this preview.\nPublished schema note: this field reuses the create body, so the generated schema shows\nan autoReference property and marks reference optional. Neither holds here. Sending\nautoReference is rejected, and reference stays required, except in a body holding only\ninvoice with only textRows in it, which changes only the rows."
         },
         "repeat": {
           "default": "ONE_TIME",
@@ -43987,12 +44591,11 @@
           "description": "Exchange rate for converting tax amounts into the organization's tax currency. Omit it to keep the saved rate where it can be kept (see exchangeRate)."
         },
         "taxInclusion": {
-          "description": "When true, listed prices already include tax.",
+          "description": "When true, listed prices already include tax. Leave it out to keep the saved setting. It\nresets to false when no line is taxed.",
           "type": "boolean"
         },
         "taxVatApplicable": {
-          "default": false,
-          "description": "When true, tax applies to the journal and line items carry tax profiles.",
+          "description": "Whether tax applies. When omitted, tax applies if any line sent carries a tax profile. Sending\nfalse with a line that carries a tax profile is rejected.",
           "type": "boolean"
         },
         "valueDate": {
@@ -44017,7 +44620,7 @@
               "$ref": "#/definitions/CreateInvoiceClientRequest"
             }
           ],
-          "description": "Define an ACTIVE Invoice. The nested document must carry its own reference; automatic\nnumbering is not accepted here, because a scheduled run assigns a number per generated\noccurrence rather than from this preview.\nPublished schema note: this field reuses the create body, so the generated schema shows\nan autoReference property and marks reference optional. Neither holds here. Sending\nautoReference is rejected, and reference stays required."
+          "description": "Define an ACTIVE Invoice. The nested document must carry its own reference; automatic\nnumbering is not accepted here, because a scheduled run assigns a number per generated\noccurrence rather than from this preview.\nPublished schema note: this field reuses the create body, so the generated schema shows\nan autoReference property and marks reference optional. Neither holds here. Sending\nautoReference is rejected, and reference stays required, except in a body holding only\ninvoice with only textRows in it, which changes only the rows."
         },
         "proratedConfig": {
           "allOf": [
@@ -44129,7 +44732,7 @@
           "type": "string"
         },
         "onExpiryAction": {
-          "description": "What happens when a request expires unsigned: AUTO_VOID cancels it, ALERT_THEN_VOID alerts the sender, then cancels it, MANUAL_ONLY leaves it for the sender. A new profile defaults to AUTO_VOID.",
+          "description": "What happens when a signature request expires unsigned. AUTO_VOID cancels the signature request. MANUAL_ONLY marks it expired. ALERT_THEN_VOID is still accepted and behaves as MANUAL_ONLY: the request is marked expired and nothing is cancelled. No email is sent on expiry, and in every case the sale quote or purchase request keeps its own status. A new profile defaults to AUTO_VOID.",
           "enum": [
             "AUTO_VOID",
             "ALERT_THEN_VOID",
@@ -44352,22 +44955,22 @@
     "UpdateTransactionDefaultsRequest": {
       "properties": {
         "allowOverFulfillmentOrderToBill": {
-          "description": "When true, bills may bill more than their purchase order. PURCHASE_REQUEST and PURCHASE_ORDER only.",
+          "description": "When true, bills may bill more than their purchase order. PURCHASE_REQUEST and PURCHASE_ORDER only. Defaults to true. A quote, order or request that stores its own setting keeps it; one that stores none follows this default as it stands.",
           "example": true,
           "type": "boolean"
         },
         "allowOverFulfillmentOrderToInvoice": {
-          "description": "When true, invoices may bill more than their sale order. SALE_QUOTE and SALE_ORDER only.",
+          "description": "When true, invoices may bill more than their sale order. SALE_QUOTE and SALE_ORDER only. Defaults to true. A quote, order or request that stores its own setting keeps it; one that stores none follows this default as it stands.",
           "example": true,
           "type": "boolean"
         },
         "allowOverFulfillmentQuoteToOrder": {
-          "description": "When true, a sale order may order more than its quote. SALE_QUOTE and SALE_ORDER only.",
+          "description": "When true, a sale order may order more than its quote. SALE_QUOTE and SALE_ORDER only. Defaults to true. A quote, order or request that stores its own setting keeps it; one that stores none follows this default as it stands.",
           "example": true,
           "type": "boolean"
         },
         "allowOverFulfillmentRequestToOrder": {
-          "description": "When true, a purchase order may order more than its purchase request. PURCHASE_REQUEST and PURCHASE_ORDER only.",
+          "description": "When true, a purchase order may order more than its purchase request. PURCHASE_REQUEST and PURCHASE_ORDER only. Defaults to true. A quote, order or request that stores its own setting keeps it; one that stores none follows this default as it stands.",
           "example": true,
           "type": "boolean"
         },
@@ -44500,20 +45103,26 @@
           "type": "string"
         },
         "items": {
-          "description": "Catalog items.",
+          "description": "Catalog items. An update replaces the catalog's items with these.",
           "items": {
             "$ref": "#/definitions/UpsertCatalogItemClientRequest"
           },
           "type": "array"
         },
         "status": {
-          "default": "INACTIVE",
-          "description": "Catalog status.",
+          "description": "Catalog status. Left out, a new catalog is ACTIVE and an update keeps the current status. An update that changes the status saves only the name, description and status: the items, contact groups and text rows sent with it are ignored.",
           "enum": [
             "ACTIVE",
             "INACTIVE"
           ],
           "type": "string"
+        },
+        "textRows": {
+          "description": "Headings and notes shown between the items. beforeItem counts the items in display order (by uiIndex), from 0, so when textRows has rows, every item needs a uiIndex and no two may share one, or the request is refused. On an update, leave it out to keep the current rows: each keeps its position, counted from the top, and moves to the bottom when fewer items remain. Send an empty array to remove them all; a list replaces them. Sent only beside at least one item: the rows cannot be changed on their own. Up to 50 non-blank rows of up to 2,000 characters each; more is refused with TOO_MANY_TEXT_ROWS or TEXT_ROW_TOO_LONG.",
+          "items": {
+            "$ref": "#/definitions/CatalogTextRow"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -44558,7 +45167,7 @@
           "type": "number"
         },
         "uiIndex": {
-          "description": "Display position of the item in the catalog.",
+          "description": "Display position of the item in the catalog: items are shown in ascending uiIndex order. Required, and different on every item, when textRows has rows.",
           "minimum": 0,
           "type": "integer"
         },
@@ -44623,7 +45232,7 @@
           "type": "string"
         },
         "lockDate": {
-          "description": "Lock date, in YYYY-MM-DD format (organization timezone).",
+          "description": "Lock date, in YYYY-MM-DD format (organization timezone). On a row that updates an account, leave it out to keep the current lock date; send null to remove it.",
           "type": "string"
         },
         "name": {
@@ -46086,6 +46695,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -47539,7 +48154,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single bill by its resource ID. The response carries `purchaseOrderResourceIds`, empty when the bill has no purchase order. A linked bill also carries `linkedPurchaseOrderReference`, and `purchaseRequestResourceId` and `linkedPurchaseRequestReference` for that order's purchase request. To unlink or change the order, send `purchaseOrderResourceId` to Update Bill.",
+        "description": "Get a single bill by its resource ID. The response carries `purchaseOrderResourceIds`, empty when the bill has no purchase order. A linked bill also carries `linkedPurchaseOrderReference`, and `purchaseRequestResourceId` and `linkedPurchaseRequestReference` for that order's purchase request. A bill can be linked to several purchase orders, each holding part of it; `purchaseOrderResourceIds` lists them all. To unlink or change the order of a bill linked to one order, send `purchaseOrderResourceId` to Update Bill.",
         "operationId": "get-bill",
         "parameters": [
           {
@@ -51572,7 +52187,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a catalog.",
+        "description": "Create a catalog. Text rows (textRows) are headings and notes shown between its items.",
         "operationId": "create-catalog",
         "parameters": [
           {
@@ -51796,7 +52411,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single catalog by its resource ID.",
+        "description": "Get a single catalog by its resource ID, with its items in display order (by uiIndex) and the text rows shown between them. Each item carries the keys Update Catalog takes, classifiers included, so the items can be sent back to it unchanged. List Catalogs and Search Catalog return neither.",
         "operationId": "get-catalog",
         "parameters": [
           {
@@ -51868,7 +52483,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing catalog.",
+        "description": "Update an existing catalog. Its items are replaced with the ones sent, which are required. Leave textRows out to keep the text rows, send an empty array to remove them, or a list to replace them; they cannot be changed without sending the items.",
         "operationId": "update-catalog",
         "parameters": [
           {
@@ -52188,7 +52803,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create or update accounts in bulk. An account with a resourceId is updated; rows without one are created.",
+        "description": "Create or update accounts in bulk. An account with a resourceId is updated; rows without one are created. A row that updates an account keeps its lock date unless the row sends lockDate.",
         "operationId": "create-chart-of-account-bulk-upsert",
         "parameters": [
           {
@@ -52225,6 +52840,18 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -52582,6 +53209,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -52773,6 +53406,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -52828,6 +53467,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -52959,6 +53604,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -53152,6 +53803,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -53207,6 +53864,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -53868,6 +54531,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -53982,6 +54651,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -54048,6 +54723,12 @@
           },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -54166,6 +54847,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -54217,6 +54904,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -54274,6 +54967,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -54416,6 +55115,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -54480,6 +55185,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -54790,6 +55501,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -54849,8 +55566,20 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -58215,7 +58944,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a customer credit note. When saveAsDraft is omitted the credit note is created active, not as a draft.",
+        "description": "Create a customer credit note. When saveAsDraft is omitted the credit note is created active, not as a draft. Headings and notes between the line items go in textRows. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-customer-credit-note",
         "parameters": [
           {
@@ -58685,7 +59414,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single customer credit note by its resource ID.",
+        "description": "Get a single customer credit note by its resource ID. `textRows` holds the headings and notes between the line items, and is left out when the credit note has none.",
         "operationId": "get-customer-credit-note",
         "parameters": [
           {
@@ -58757,7 +59486,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing customer credit note.",
+        "description": "Update an existing customer credit note. A body holding only textRows changes only the headings and notes between the line items, on a draft or active credit note. Replacing lineItems without textRows keeps each row at the same line number, counted from the top, moved to the bottom when fewer line items remain. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-customer-credit-note",
         "parameters": [
           {
@@ -58801,6 +59530,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -64390,7 +65125,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Remove the records a finished data transfer created, while it is SUCCESS, PARTIAL_SUCCESS, FAILED or ROLLBACK_FAILED. Changes made to those records since the transfer are lost with them. Contacts that other records use are kept, and accounts that cannot be deleted stay. The rollback runs after this call answers: read Get Data Transfer until it is no longer ROLLING_BACK. ROLLED_BACK: done. ROLLBACK_FAILED: some records could not be removed. Any other status: the rollback did not finish, and some records may already be removed, so roll back again. Roll back the latest transfer first, and finish a ROLLBACK_FAILED one before starting another. A transfer in any other status answers 409. A transfer of another organization answers 404. Requires admin access to the Organization or Accounting module.",
+        "description": "Remove the records a finished data transfer created, while it is SUCCESS, PARTIAL_SUCCESS, FAILED or ROLLBACK_FAILED. Changes made to those records since the transfer are lost with them. Contacts that other records use are kept, and accounts that cannot be deleted stay. The rollback runs after this call answers: read Get Data Transfer until it is no longer ROLLING_BACK. ROLLED_BACK: done. ROLLBACK_FAILED: some records could not be removed. Any other status: the rollback did not finish, and some records may already be removed, so roll back again. Roll back the latest transfer first: an earlier one answers 409 with the code LATER_TRANSFER_EXISTS and the laterTransferResourceId to roll back before it. Finish a ROLLBACK_FAILED one before starting another. A transfer in any other status answers 409. A transfer of another organization answers 404. Requires admin access to the Organization or Accounting module.",
         "operationId": "create-data-transfer-rollback",
         "parameters": [
           {
@@ -67942,6 +68677,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -67997,6 +68738,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -68290,7 +69037,16 @@
               "OPERATING_LEASE",
               "LOAN",
               "CHART_OF_ACCOUNT",
-              "TAX_PROFILE"
+              "TAX_PROFILE",
+              "CLAIM",
+              "EMPLOYEE_BALANCE",
+              "EMPLOYEE_PAYOUT",
+              "JOURNAL_SCHEDULE",
+              "PAYRUN",
+              "PURCHASE_ORDER",
+              "PURCHASE_REQUEST",
+              "SALE_ORDER",
+              "SALE_QUOTE"
             ],
             "in": "path",
             "name": "entityType",
@@ -70247,7 +71003,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Filter dropdown values (contact / currency / transaction types) for an analysis report + period. Options are derived from the findings, sorted and stable. See the AnalysisReportFilter model for the reserved No Contact Selected / Not Applicable bucket ids.",
+        "description": "Filter dropdown values (contact / bank account / currency / transaction types) for an analysis report + period. Options are derived from the findings, sorted and stable. See the AnalysisReportFilter model for the reserved No Contact Selected / Not Applicable bucket ids.",
         "operationId": "generate-report-analysis-report-filters",
         "parameters": [
           {
@@ -73294,6 +74050,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "schema": {
@@ -73755,7 +74517,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create an invoice. Billing details default from the organization's profile when omitted, and the value date must not be later than the due date. When saveAsDraft is omitted the invoice is created active, not as a draft.",
+        "description": "Create an invoice. Billing details default from the organization's profile when omitted, and the value date must not be later than the due date. When saveAsDraft is omitted the invoice is created active, not as a draft. Headings and notes between the line items go in textRows; an invoice created from a sale order with its own line items does not copy the order's rows, so send them here. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-invoice",
         "parameters": [
           {
@@ -74302,7 +75064,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single invoice by its resource ID. The response carries `saleOrderResourceIds`, empty when the invoice has no sale order. A linked invoice also carries `linkedSaleOrderReference`, and `saleQuoteResourceId` and `linkedSaleQuoteReference` for that order's sale quote. To unlink or change the order, send `saleOrderResourceId` to Update Invoice.",
+        "description": "Get a single invoice by its resource ID. The response carries `saleOrderResourceIds`, empty when the invoice has no sale order. A linked invoice also carries `linkedSaleOrderReference`, and `saleQuoteResourceId` and `linkedSaleQuoteReference` for that order's sale quote. An invoice can be linked to several sale orders, each holding part of it; `saleOrderResourceIds` lists them all. To unlink or change the order of an invoice linked to one order, send `saleOrderResourceId` to Update Invoice. `textRows` holds the headings and notes between the line items, and is left out when the invoice has none.",
         "operationId": "get-invoice",
         "parameters": [
           {
@@ -74374,7 +75136,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing invoice.",
+        "description": "Update an existing invoice. A body holding only textRows changes only the headings and notes between the line items, on a draft, pending or active invoice, and an invoice pending approval stays pending. Replacing lineItems without textRows keeps each row at the same line number, counted from the top, moved to the bottom when fewer line items remain. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-invoice",
         "parameters": [
           {
@@ -75520,7 +76282,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create or update items in bulk (async background job). Returns a job ID for tracking progress via the Search Background Jobs endpoint.",
+        "description": "Create or update items in bulk, asynchronously. Returns a job ID. Poll it with Search Background Jobs. Rows are checked one by one, and a row that fails fails alone: the job ends PARTIAL_SUCCESS and each failure's rowIndex is the row's zero-based position in items. Changing the costing method or base unit of a saved inventory item is refused for that row (CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM, CANNOT_CHANGE_ITEM_UNIT_FOR_INVENTORY_ITEM).",
         "operationId": "create-item-bulk-upsert",
         "parameters": [
           {
@@ -76306,11 +77068,11 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create or update manual journals in bulk, asynchronously. Debits must equal credits per journal. Returns a job ID. Poll it with Search Background Jobs.",
+        "description": "Create manual journals in bulk, asynchronously. A reference already in use does not update that journal: a second one is created. Debits must equal credits per journal, after tax when taxInclusion is false. Returns a job ID. Poll it with Search Background Jobs.",
         "operationId": "create-journal-bulk-upsert",
         "parameters": [
           {
-            "description": "The journals to create or update.",
+            "description": "The journals to create.",
             "in": "body",
             "name": "body",
             "required": true,
@@ -76365,7 +77127,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Bulk Create or Update Journals",
+        "summary": "Bulk Create Journals",
         "tags": [
           "Journals"
         ]
@@ -78614,6 +79376,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -81397,7 +82165,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Resolve the authenticated caller's own context: identity (user and organization user), the employee bound to their login (if any), and whether they can create bills (Purchases module access). Server-resolved from the caller's token; returns only the caller's own data. Used by agents to route a receipt to a bill vs an expense claim and to file a self-claim. Mirrors the self-scoped `/api/v1/me/organizations`. Requires a user credential: an organization API key authenticates the organization rather than a user, so it receives a 401.",
+        "description": "Resolve the authenticated caller's own context: identity (user and organization user), the employee bound to their login (null when there is none, or when they have no Employees access), and whether they can create bills (Purchases module access). Server-resolved from the caller's token; returns only the caller's own data. Used by agents to route a receipt to a bill vs an expense claim and to file a self-claim. Mirrors the self-scoped `/api/v1/me/organizations`. Requires a user credential: an organization API key authenticates the organization rather than a user, so it receives a 401.",
         "operationId": "get-me",
         "produces": [
           "application/json"
@@ -81407,6 +82175,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "401": {
@@ -81457,6 +82231,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/MyOrganizationsResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "401": {
@@ -84179,7 +84959,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Resolve the organization's effective functional-to-source FX rate for a currency at a date: the organization's custom rate when one is configured, otherwise the platform daily rate (the same rate the platform applies for revaluation). Returns rateFunctionalToSource (1 base currency = X source currency).",
+        "description": "Resolve the organization's effective functional-to-source FX rate for a currency at a date: the organization's custom rate when one is configured, otherwise the platform daily rate (the same rate the platform applies for revaluation). Returns rateFunctionalToSource (1 base currency = X source currency). Returns 404 when there is no rate for the currency on that date.",
         "operationId": "list-organization-currency-effective-rate",
         "parameters": [
           {
@@ -84827,6 +85607,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -84882,6 +85668,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -85164,6 +85956,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -85219,6 +86017,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -86028,6 +86832,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -86083,6 +86893,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -86557,7 +87373,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Finalize several payruns in a background job, each as Finalize Payrun does and on its own, so one that can't be finalized fails with its code and leaves the others finalized. Each payrun posts with its own payrun posting rule given, else the organization's default rule. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
+        "description": "Finalize several payruns in a background job, each as Finalize Payrun does and on its own, so one that can't be finalized fails with its code and leaves the others finalized. Each payrun posts with its own payrun posting rule given, else the organization's default rule. A field this request does not take is refused with unknown_field, and nothing is posted. Returns a job ID. Poll it with Search Background Jobs. Refused before any job starts when a payrun is listed twice (PAYRUN_DUPLICATE).",
         "operationId": "create-payrun-bulk-finalize",
         "parameters": [
           {
@@ -86588,6 +87404,12 @@
           },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -86627,7 +87449,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Finalize several PROCESSED payruns and record each one's net pay as paid outside Jaz, such as by bank transfer, in a background job. Each payrun is finalized as Finalize Payrun does, with the one payrun posting rule and date given, then its payouts are recorded as Create Payrun Payouts records them: every payslip paid all it still owes, on the same date, from the one payment account. Each payrun is done on its own, so one that can't be finalized gets no payouts, fails with its code, and leaves the others done. Disburse is done in the Jaz web app. Refused before any job starts when a payrun isn't PROCESSED (PAYRUN_NOT_PROCESSED) or is listed twice (PAYRUN_DUPLICATE), or when a payrun's payouts would be refused, with the code Preview Payrun Payouts lists. Returns a job ID. Poll it with Search Background Jobs; each payrun's payouts run in a job of their own, and this job is done once they have all ended. A payrun whose payouts didn't all go through stays finalized and fails with PAYRUN_PAYOUTS_INCOMPLETE.",
+        "description": "Finalize several PROCESSED payruns and record each one's net pay as paid outside Jaz, such as by bank transfer, in a background job. Each payrun is finalized as Finalize Payrun does, with the one payrun posting rule and date given, then its payouts are recorded as Create Payrun Payouts records them: every payslip paid all it still owes, from the one payment account, on payoutValueDate, or on valueDate when it is omitted. Each payrun is done on its own, so one that can't be finalized gets no payouts, fails with its code, and leaves the others done. Disburse is done in the Jaz web app. Refused before any job starts when a payrun isn't PROCESSED (PAYRUN_NOT_PROCESSED) or is listed twice (PAYRUN_DUPLICATE), or when a payrun's payouts would be refused, with the code Preview Payrun Payouts lists. Returns a job ID. Poll it with Search Background Jobs; each payrun's payouts run in a job of their own, and this job is done once they have all ended. A payrun whose payouts didn't all go through stays finalized and fails with PAYRUN_PAYOUTS_INCOMPLETE. A field this request does not take is refused with unknown_field, and nothing is posted or recorded.",
         "operationId": "create-payrun-bulk-finalize-and-payout",
         "parameters": [
           {
@@ -86983,7 +87805,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Void a RECORD payout, with a reason, by its journal's resource ID, as the payrun's payouts list it: the journal is voided, the payslip owes that amount again, and the payrun's payouts no longer list it. A payout paid through the payment gateway is refused with PAYRUN_PAYOUT_DISBURSED, and one dated on or before an account's lock date with PAYRUN_PERIOD_LOCKED. Returns the payrun.",
+        "description": "Void a RECORD payout, with a reason, by its journal's resource ID, as the payrun's payouts list it: the journal is voided, the payslip owes that amount again (each payslip of a batch payout, its own amount), and the payrun's payouts no longer list it. A payout paid through the payment gateway is refused with PAYRUN_PAYOUT_DISBURSED, and one dated on or before an account's lock date with PAYRUN_PERIOD_LOCKED. Returns the payrun.",
         "operationId": "create-payrun-payout-void",
         "parameters": [
           {
@@ -87021,6 +87843,12 @@
           },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -87127,7 +87955,7 @@
     },
     "/api/v1/payruns/{resourceId}": {
       "delete": {
-        "description": "Delete a DRAFT, REJECTED, CANCELLED, or VOID payrun, whatever it was before, with its payslips, their lines, and its attachments; a payrun posted once leaves its voided journal in the ledger. A payrun waiting for approval (FOR_APPROVAL), PROCESSED, or FINALIZED is refused with PAYRUN_NOT_DRAFT; void an approved one first.",
+        "description": "Delete a DRAFT, REJECTED, CANCELLED, or VOID payrun, whatever it was before, with its payslips, their lines, and its attachments; a payrun posted once leaves its voided journal in the ledger. Any other payrun is refused with PAYRUN_NOT_DRAFT, and the message says what to do first: cancel one waiting for approval (FOR_APPROVAL), void a PROCESSED one, unpost and then void a FINALIZED one.",
         "operationId": "delete-payrun",
         "parameters": [
           {
@@ -87146,6 +87974,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -87203,6 +88037,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -87343,6 +88183,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -87617,7 +88463,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Post a PROCESSED payrun's journal, the one Preview Payrun Journal shows, and mark the payrun FINALIZED. The journal posts with the payrun posting rule given, else the organization's default rule (PAYRUN_POSTING_RULE_MISSING when it has none), and the payrun keeps that rule as the one it was posted with. The first problem Validate Payrun would list refuses the call with its code, so a DRAFT payrun is refused with PAYRUN_NOT_PROCESSED until Approve Payrun approves it. Finalizing a FINALIZED payrun returns it unchanged, so a retry never posts a second journal. Payslip PDFs are made in the background afterwards.",
+        "description": "Post a PROCESSED payrun's journal, the one Preview Payrun Journal shows, and mark the payrun FINALIZED. The journal posts with the payrun posting rule given, else the organization's default rule (PAYRUN_POSTING_RULE_MISSING when it has none), and the payrun keeps that rule as the one it was posted with. The first problem Validate Payrun would list refuses the call with its code, so a DRAFT payrun is refused with PAYRUN_NOT_PROCESSED until Approve Payrun approves it. Finalizing a FINALIZED payrun returns it unchanged, so a retry never posts a second journal. Payslip PDFs are made in the background afterwards. A field this request does not take is refused with unknown_field, and nothing is posted.",
         "operationId": "create-payrun-finalize",
         "parameters": [
           {
@@ -87658,6 +88504,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -87693,7 +88545,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Finalize a PROCESSED payrun and record its net pay as paid outside Jaz, such as by bank transfer, all at once. The payrun is finalized as Finalize Payrun does, with the payrun posting rule and date given, and its payouts start as Create Payrun Payouts starts them: every payslip paid all it still owes, on the same date, from the one payment account. Every check of Preview Finalize and Pay Out Payrun is made first, and a problem anywhere, the finalize's own included (such as PAYRUN_PERIOD_LOCKED), refuses the call with its code and changes nothing: the payrun stays PROCESSED. Disburse is done in the Jaz web app. Returns the FINALIZED payrun and its payout job; the payouts then run in that job. Poll it with Search Background Jobs.",
+        "description": "Finalize a PROCESSED payrun and record its net pay as paid outside Jaz, such as by bank transfer, all at once. The payrun is finalized as Finalize Payrun does, with the payrun posting rule and date given, and its payouts start as Create Payrun Payouts starts them: every payslip paid all it still owes, from the one payment account, on payoutValueDate, or on valueDate when it is omitted. Every check of Preview Finalize and Pay Out Payrun is made first, and a problem anywhere, the finalize's own included (such as PAYRUN_PERIOD_LOCKED), refuses the call with its code and changes nothing: the payrun stays PROCESSED. Disburse is done in the Jaz web app. Returns the FINALIZED payrun and its payout job; the payouts then run in that job. Poll it with Search Background Jobs. A field this request does not take is refused with unknown_field, and nothing is posted or recorded.",
         "operationId": "create-payrun-finalize-and-payout",
         "parameters": [
           {
@@ -87930,7 +88782,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Record a FINALIZED payrun's net pay as paid outside Jaz, such as by bank transfer, in a background job: one payout journal per payslip, for every payslip still owed or the ones named. Disburse is done in the Jaz web app. Every check of Preview Payrun Payouts is made first, so the call is refused with the code the preview lists, such as PAYRUN_PAYOUT_ACCOUNT_NOT_FOUND. Returns a job ID. Poll it with Search Background Jobs.",
+        "description": "Record a FINALIZED payrun's net pay as paid outside Jaz, such as by bank transfer, in a background job: one payout journal per payslip, for every payslip still owed or the ones named. When the payrun posting rule the payrun was posted with has payoutBatchType PAYRUN, they are one batch payout instead: one journal with a net pay line per payslip and one reference, so a payslip's own reference is refused (PAYRUN_PAYOUT_BATCH_REFERENCE). Disburse is done in the Jaz web app. Every check of Preview Payrun Payouts is made first, so the call is refused with the code the preview lists, such as PAYRUN_PAYOUT_ACCOUNT_NOT_FOUND. A field this request does not take is refused with unknown_field, and nothing is recorded. Returns a job ID. Poll it with Search Background Jobs.",
         "operationId": "create-payrun-payout",
         "parameters": [
           {
@@ -88013,7 +88865,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Preview what Create Payrun Payouts would do with the same input, with every problem that would stop it; nothing is recorded. Per payslip: its net pay, what is paid, what it still owes, this payout, its reference, and the journal it would post. paymentAccountResourceId can be left out, as before a bank account is picked: everything else is worked out, and the payment account's checks wait for it.",
+        "description": "Preview what Create Payrun Payouts would do with the same input, with every problem that would stop it; nothing is recorded. Per payslip: its net pay, what is paid, what it still owes, this payout, its reference, and the journal it would post. payoutBatchType says how they would be recorded: EMPLOYEE, a journal each, or PAYRUN, one batch payout for them all. paymentAccountResourceId can be left out, as before a bank account is picked: everything else is worked out, and the payment account's checks wait for it.",
         "operationId": "create-payrun-payout-preview",
         "parameters": [
           {
@@ -88260,6 +89112,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -88317,6 +89175,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -88607,6 +89471,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -88666,8 +89536,20 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -88783,7 +89665,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Void a PROCESSED payrun for good, with a reason, whether it was never finalized or was unposted. A FINALIZED payrun is refused with PAYRUN_NOT_PROCESSED: unpost it first. A draft never finalized is refused with PAYRUN_VOID_NEVER_POSTED: delete it instead. A VOID payrun frees its period for a new REGULAR payrun and comes back unchanged if voided again.",
+        "description": "Void a PROCESSED payrun for good, with a reason, whether it was never finalized or was unposted. A FINALIZED payrun is refused with PAYRUN_NOT_PROCESSED: unpost it first. A draft never finalized is refused with PAYRUN_VOID_NEVER_POSTED: delete it instead. The payrun comes back VOID, with voidedAt and voidedBy saying when and by whom. It frees its period for a new REGULAR payrun and comes back unchanged if voided again.",
         "operationId": "create-payrun-void",
         "parameters": [
           {
@@ -88821,6 +89703,12 @@
           },
           "402": {
             "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -88948,6 +89836,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -89011,6 +89905,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -89828,6 +90728,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -90019,6 +90925,12 @@
               "$ref": "#/definitions/BaseResponse"
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "402": {
             "description": "Payment Required",
             "schema": {
@@ -90074,6 +90986,12 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/BaseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
             }
           },
           "402": {
@@ -90616,7 +91534,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a purchase order. When saveAsDraft is omitted the purchase order is created active, not as a draft.",
+        "description": "Create a purchase order. Purchase orders are created ACTIVE; they have no draft state. A line's accountResourceId is optional: a line sent without one is saved without an account, and only the accounts lines name are checked. Refused with ORDER_PLAN_LIMIT_REACHED when the plan's order limit is reached (on plans without Orders, 50 each (none on Basic Comply) of quotes, sale orders, purchase requests and purchase orders, voided and deleted ones included, and all four stop once any one reaches 50). Invoicing or billing existing orders is not limited.",
         "operationId": "create-purchase-order",
         "parameters": [
           {
@@ -90756,7 +91674,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Delete multiple purchase orders asynchronously. Only DRAFT or VOID orders are eligible; others fail per-row in the job's errorDetails. Returns a job ID. Poll it with Search Background Jobs.",
+        "description": "Delete multiple purchase orders asynchronously. Only VOID or PENDING (For Review) orders are eligible; others fail per-row in the job's errorDetails. Returns a job ID. Poll it with Search Background Jobs.",
         "operationId": "create-purchase-order-bulk-delete",
         "parameters": [
           {
@@ -90978,7 +91896,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Bulk-create purchase orders asynchronously from JSON rows. Rows sharing a `purchaseOrderReference` are merged into one PO. Returns a job ID. Poll it with Search Background Jobs. NOTE: All bulk-imported POs are created as ACTIVE; saveAsDraft is not supported on this endpoint.",
+        "description": "Bulk-create purchase orders asynchronously from JSON rows. Rows sharing a `purchaseOrderReference` are merged into one PO. Returns a job ID. Poll it with Search Background Jobs. NOTE: All bulk-imported POs are created as ACTIVE; saveAsDraft is not supported on this endpoint. An import that would go past the plan's order limit is refused whole with ORDER_PLAN_LIMIT_REACHED.",
         "operationId": "create-purchase-order-line-item-bulk-upsert",
         "parameters": [
           {
@@ -91719,7 +92637,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a bill from an existing purchase order. The new bill inherits the order's contact, line items, tax flags, and currency. The caller supplies a fresh reference + value/due dates and optional overrides.",
+        "description": "Create a bill from an existing purchase order. Supply a fresh reference and dates; terms, internal notes and tags sent in the request replace the order's. Carried over: the contact; every line at full quantity, with its discount, tax profile, tax adjustment, withholding tax and tags; the tax settings, including tax-inclusive pricing and the default tax profile; the line columns shown (discount, quantity, unit); custom fields that hold a value; terms, tags, internal notes and capsule; the sections shown (discounts, shipping, taxes, notes), copied as the source has them; and the order's currency, at the organization's rate for the bill date, or at the order's own rate when that rate was set by hand or there is none for that date. Refused when there is neither, and when the order's currency is no longer active in the organization or multi-currency is off. To bill part of an order, use Create Bill with purchaseOrderResourceId and your own line items. Refused when the bill would take the order past its expected total and over-billing is blocked. An active bill confirms an order that is still ACTIVE.",
         "operationId": "create-purchase-order-convert-to-bill",
         "parameters": [
           {
@@ -92051,7 +92969,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Mark a purchase order as VOID. VOIDed orders cannot be reactivated.",
+        "description": "Mark a purchase order as VOID. VOIDed orders cannot be reactivated. Refused while a non-void bill is linked to it, drafts included. Needs the Orders admin role.",
         "operationId": "create-purchase-order-void",
         "parameters": [
           {
@@ -92226,7 +93144,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a purchase request. Set saveAsDraft to true to create it as a draft.",
+        "description": "Create a purchase request. Set saveAsDraft to true to create it as a draft. Refused with ORDER_PLAN_LIMIT_REACHED when the plan's order limit is reached (on plans without Orders, 50 each (none on Basic Comply) of quotes, sale orders, purchase requests and purchase orders, voided and deleted ones included, and all four stop once any one reaches 50). Invoicing or billing existing orders is not limited.",
         "operationId": "create-purchase-request",
         "parameters": [
           {
@@ -92436,7 +93354,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job that sends many accepted purchase requests back for edits with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Requests with a live order raised against them, requests out for signature, and requests in any other state are skipped and reported on the job tasks.",
+        "description": "Dispatch a background job that sends many submitted (ACTIVE) purchase requests back to DRAFT with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Requests in any other state, requests with a live order raised against them, and requests sent for signature (unless that signature request was voided) are skipped and reported on the job tasks.",
         "operationId": "create-purchase-request-bulk-request-change",
         "parameters": [
           {
@@ -92860,7 +93778,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing purchase request.",
+        "description": "Update an existing purchase request. Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress.",
         "operationId": "update-purchase-request",
         "parameters": [
           {
@@ -92946,7 +93864,7 @@
     },
     "/api/v1/purchase-requests/{resourceId}/accept": {
       "post": {
-        "description": "Mark a purchase request as ACCEPTED.",
+        "description": "Mark a purchase request as ACCEPTED. Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress.",
         "operationId": "create-purchase-request-accept",
         "parameters": [
           {
@@ -93259,7 +94177,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a bill from an existing purchase request. The new bill inherits contact, line items, tax flags, and currency. An intermediate purchase order is created automatically when needed. Supply a fresh reference, dates, and optional overrides.",
+        "description": "Create a bill from an existing purchase request. Supply a fresh reference and dates; terms, internal notes and tags sent in the request replace the request's. Carried over: the contact; every line at full quantity, with its discount, tax profile, tax adjustment, withholding tax and tags; the tax settings, including tax-inclusive pricing and the default tax profile; the line columns shown (discount, quantity, unit); custom fields that hold a value; terms, tags, internal notes and capsule; the sections shown (discounts, shipping, taxes, notes), copied as the source has them; and the request's currency, at the organization's rate for the bill date, or at the request's own rate when that rate was set by hand or there is none for that date. Refused when there is neither, and when the request's currency is no longer active in the organization or multi-currency is off. Each call creates a new purchase order under the request and links the bill to it, and is refused with PURCHASE_REQUEST_FULLY_ORDERED when the request is fully ordered and over-ordering is blocked.",
         "operationId": "create-purchase-request-convert-to-bill",
         "parameters": [
           {
@@ -93413,7 +94331,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Apply a partial fast-fix to a purchase request's mutable attributes (dates, contact, delivery address, notes, tags).",
+        "description": "Apply a partial fast-fix to a purchase request's mutable attributes (dates, contact, delivery address, notes, tags). Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress.",
         "operationId": "create-purchase-request-fast-fix",
         "parameters": [
           {
@@ -93502,7 +94420,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Send an accepted purchase request back for edits. The request returns to created state and the message is posted as the first comment on a new collaboration thread. A request that already has a live order raised against it, or that is out for signature, is skipped, as are requests in any other state, and all are reported in the response.",
+        "description": "Send a submitted (ACTIVE) purchase request back to its creator for edits. The request returns to DRAFT and the message is posted as the first comment on a new collaboration thread. Accepted, draft and void requests are skipped, as are requests with a live order raised against them and requests sent for signature (unless that signature request was voided), and all are reported in the response.",
         "operationId": "create-purchase-request-request-change",
         "parameters": [
           {
@@ -93591,7 +94509,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Mark a purchase request as VOID.",
+        "description": "Mark a purchase request as VOID. Refused while a live purchase order is linked to it. Also cancels a signature request in progress. Needs the Orders admin role.",
         "operationId": "create-purchase-request-void",
         "parameters": [
           {
@@ -98319,6 +99237,12 @@
           "304": {
             "description": "Not modified. Matches If-None-Match."
           },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "401": {
             "description": "Missing or invalid API key",
             "schema": {
@@ -98391,6 +99315,12 @@
           },
           "304": {
             "description": "Not modified. Matches If-None-Match."
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
           },
           "401": {
             "description": "Missing or invalid API key",
@@ -99981,7 +100911,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a sale order. Sale orders are created active.",
+        "description": "Create a sale order. It is created in CREATED status, ready to confirm. Refused with ORDER_PLAN_LIMIT_REACHED when the plan's order limit is reached (on plans without Orders, 50 each (none on Basic Comply) of quotes, sale orders, purchase requests and purchase orders, voided and deleted ones included, and all four stop once any one reaches 50). Invoicing or billing existing orders is not limited. Headings and notes between the line items go in textRows; an order created from a sale quote does not copy the quote's rows, so send them here. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-sale-order",
         "parameters": [
           {
@@ -100121,7 +101051,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Delete multiple sale orders asynchronously. Only DRAFT or VOID orders are eligible; others fail per-row in the job's errorDetails. Returns a job ID. Poll it with Search Background Jobs.",
+        "description": "Delete multiple sale orders asynchronously. Only VOID or PENDING (For Review) orders are eligible; others fail per-row in the job's errorDetails. Returns a job ID. Poll it with Search Background Jobs.",
         "operationId": "create-sale-order-bulk-delete",
         "parameters": [
           {
@@ -100343,7 +101273,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Bulk-create sale orders asynchronously from JSON rows. Rows sharing a `saleOrderReference` are merged into one SO. Returns a job ID. Poll it with Search Background Jobs. NOTE: All bulk-imported SOs are created as ACTIVE; saveAsDraft is not supported on this endpoint.",
+        "description": "Bulk-create sale orders asynchronously from JSON rows. Rows sharing a `saleOrderReference` are merged into one SO. Returns a job ID. Poll it with Search Background Jobs. NOTE: All bulk-imported sale orders are created as CREATED; saveAsDraft is not supported on this endpoint. An import that would go past the plan's order limit is refused whole with ORDER_PLAN_LIMIT_REACHED.",
         "operationId": "create-sale-order-line-item-bulk-upsert",
         "parameters": [
           {
@@ -100619,7 +101549,7 @@
         ]
       },
       "get": {
-        "description": "Get a single sale order by its resource ID.",
+        "description": "Get a single sale order by its resource ID. `textRows` holds the headings and notes between the line items, and is left out when the order has none.",
         "operationId": "get-sale-order",
         "parameters": [
           {
@@ -100685,7 +101615,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing sale order.",
+        "description": "Update an existing sale order. A body holding only textRows, and optionally hash, changes only the headings and notes between the line items, on a pending or active order. Editing lineItems without textRows keeps the rows: each row keeps its line number, counted from the top, less one for each line item deleted above it. So when line items are only deleted, a row stays above the same line item, and one above a deleted line item moves to the next remaining one, or the bottom. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-sale-order",
         "parameters": [
           {
@@ -100729,6 +101659,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -101004,7 +101940,7 @@
     },
     "/api/v1/sale-orders/{resourceId}/confirm": {
       "post": {
-        "description": "Approve an ACTIVE sale order (transitions ACTIVE → CONFIRMED). VOID orders cannot be confirmed.",
+        "description": "Confirm a CREATED sale order (CREATED → CONFIRMED). VOID and PENDING (For Review) orders cannot be confirmed.",
         "operationId": "create-sale-order-confirm",
         "parameters": [
           {
@@ -101078,7 +102014,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create an invoice from an existing sale order. The new invoice inherits the order's contact, line items, tax flags, currency, and bill-to/bill-from. The caller supplies a fresh reference + value/due dates and optional overrides.",
+        "description": "Create an invoice from an existing sale order. Supply a fresh reference and dates; terms, notes and tags sent in the request replace the order's. Carried over: the contact; every line at full quantity, with its discount, tax profile, tax adjustment, withholding tax and tags; the tax settings, including tax-inclusive pricing and the default tax profile; the line columns shown (discount, quantity, unit); bill-to and bill-from; shipping; text rows; custom fields that hold a value; terms, tags, notes and capsule; the sections shown (discounts, shipping, taxes, notes), copied as the source has them; and the order's currency, at the organization's rate for the invoice date, or at the order's own rate when that rate was set by hand or there is none for that date. Refused when there is neither, and when the order's currency is no longer active in the organization or multi-currency is off. To invoice part of an order, use Create Invoice with saleOrderResourceId and your own line items. Refused when the invoice would take the order past its expected total and over-invoicing is blocked. An active invoice confirms an order that is still CREATED.",
         "operationId": "create-sale-order-convert-to-invoice",
         "parameters": [
           {
@@ -101414,7 +102350,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Mark a sale order as VOID.",
+        "description": "Mark a sale order as VOID. Refused while a non-void invoice is linked to it, drafts included. Needs the Orders admin role.",
         "operationId": "create-sale-order-void",
         "parameters": [
           {
@@ -101589,7 +102525,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a sale quote. Set saveAsDraft to true to create it as a draft.",
+        "description": "Create a sale quote. Set saveAsDraft to true to create it as a draft. Refused with ORDER_PLAN_LIMIT_REACHED when the plan's order limit is reached (on plans without Orders, 50 each (none on Basic Comply) of quotes, sale orders, purchase requests and purchase orders, voided and deleted ones included, and all four stop once any one reaches 50). Invoicing or billing existing orders is not limited. Headings and notes between the line items go in textRows. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-sale-quote",
         "parameters": [
           {
@@ -101799,7 +102735,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Dispatch a background job that sends many accepted sale quotes back for edits with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Quotes with a live order raised against them, quotes out for signature, and quotes in any other state are skipped and reported on the job tasks.",
+        "description": "Dispatch a background job that sends many submitted (CREATED) sale quotes back to DRAFT with one shared message. Returns a job handle carrying the job ID and a subscription path for live progress. Quotes in any other state, quotes with a live order raised against them, and quotes sent for signature (unless that signature request was voided) are skipped and reported on the job tasks.",
         "operationId": "create-sale-quote-bulk-request-change",
         "parameters": [
           {
@@ -102157,7 +103093,7 @@
         ]
       },
       "get": {
-        "description": "Get a single sale quote by its resource ID.",
+        "description": "Get a single sale quote by its resource ID. `textRows` holds the headings and notes between the line items, and is left out when the quote has none.",
         "operationId": "get-sale-quote",
         "parameters": [
           {
@@ -102223,7 +103159,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing sale quote.",
+        "description": "Update an existing sale quote. Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress. A body holding only textRows, and optionally hash, changes only the headings and notes between the line items, on a draft or active quote. Editing lineItems without textRows keeps the rows: each row keeps its line number, counted from the top, less one for each line item deleted above it. So when line items are only deleted, a row stays above the same line item, and one above a deleted line item moves to the next remaining one, or the bottom. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-sale-quote",
         "parameters": [
           {
@@ -102271,6 +103207,12 @@
               "$ref": "#/definitions/ErrorResponse"
             }
           },
+          "413": {
+            "description": "Request Entity Too Large",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "schema": {
@@ -102303,7 +103245,7 @@
     },
     "/api/v1/sale-quotes/{resourceId}/accept": {
       "post": {
-        "description": "Mark a sale quote as ACCEPTED (transitions CREATED → ACCEPTED).",
+        "description": "Mark a sale quote as ACCEPTED (transitions CREATED → ACCEPTED). Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress.",
         "operationId": "create-sale-quote-accept",
         "parameters": [
           {
@@ -102616,7 +103558,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create an invoice from an existing sale quote. The new invoice inherits contact, line items, tax flags, currency, and bill-to/bill-from from the quote. Supply a fresh reference, dates, and optional overrides for notes, terms, and tags. An intermediate sale order is created automatically when the quote has not been converted yet.",
+        "description": "Create an invoice from an existing sale quote. Supply a fresh reference and dates; terms, notes and tags sent in the request replace the quote's. Carried over: the contact; every line at full quantity, with its discount, tax profile, tax adjustment, withholding tax and tags; the tax settings, including tax-inclusive pricing and the default tax profile; the line columns shown (discount, quantity, unit); bill-to and bill-from; shipping; text rows; custom fields that hold a value; terms, tags, notes and capsule; the sections shown (discounts, shipping, taxes, notes), copied as the source has them; and the quote's currency, at the organization's rate for the invoice date, or at the quote's own rate when that rate was set by hand or there is none for that date. Refused when there is neither, and when the quote's currency is no longer active in the organization or multi-currency is off. Each call creates a new sale order under the quote and links the invoice to it, and is refused with SALE_QUOTE_FULLY_ORDERED when the quote is fully ordered and over-ordering is blocked.",
         "operationId": "create-sale-quote-convert-to-invoice",
         "parameters": [
           {
@@ -102770,7 +103712,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Apply a partial fast-fix to a sale quote's mutable attributes (dates, contact, notes, tags).",
+        "description": "Apply a partial fast-fix to a sale quote's mutable attributes (dates, contact, notes, tags). Refused with ENTITY_SIGNING_IN_PROGRESS while a signature request on it is pending or in progress.",
         "operationId": "create-sale-quote-fast-fix",
         "parameters": [
           {
@@ -102853,7 +103795,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Send an accepted sale quote back for edits. The quote returns to created state and the message is posted as the first comment on a new collaboration thread. A quote that already has a live order raised against it, or that is out for signature, is skipped, as are quotes in any other state, and all are reported in the response.",
+        "description": "Send a submitted (CREATED) sale quote back to its creator for edits. The quote returns to DRAFT and the message is posted as the first comment on a new collaboration thread. Accepted, draft and void quotes are skipped, as are quotes with a live order raised against them and quotes sent for signature (unless that signature request was voided), and all are reported in the response.",
         "operationId": "create-sale-quote-request-change",
         "parameters": [
           {
@@ -102942,7 +103884,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Mark a sale quote as VOID.",
+        "description": "Mark a sale quote as VOID. Refused while a live sale order is linked to it. Also cancels a signature request in progress. Needs the Orders admin role.",
         "operationId": "create-sale-quote-void",
         "parameters": [
           {
@@ -103234,7 +104176,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Search schedules across all types with filters, sort, and pagination.",
+        "description": "Search schedules across all types with filters, sort, and pagination. A recurring invoice's or subscription's `data.textRows` holds the headings and notes between its invoice template's line items, and is left out when there are none. Rows saved when the schedule was created are returned as sent; each generated invoice fits them to its own line items.",
         "operationId": "search-scheduled-transaction",
         "parameters": [
           {
@@ -103999,7 +104941,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "List the organization's scheduled invoices, paginated.",
+        "description": "List the organization's scheduled invoices, paginated. Each schedule's `data.textRows` holds the headings and notes between its invoice template's line items, and is left out when there are none. Rows saved when the schedule was created are returned as sent; each generated invoice fits them to its own line items.",
         "operationId": "list-scheduled-invoices",
         "produces": [
           "application/json"
@@ -104062,7 +105004,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a recurring invoice schedule.",
+        "description": "Create a recurring invoice schedule. Headings and notes between the invoice template's line items go in invoice.textRows. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-scheduled-invoice",
         "parameters": [
           {
@@ -104210,7 +105152,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single scheduled invoice by its resource ID.",
+        "description": "Get a single scheduled invoice by its resource ID. `data.textRows` holds the headings and notes between the invoice template's line items, and is left out when there are none. Rows saved when the schedule was created are returned as sent; each generated invoice fits them to its own line items.",
         "operationId": "get-scheduled-invoice",
         "parameters": [
           {
@@ -104282,7 +105224,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing scheduled invoice.",
+        "description": "Update an existing scheduled invoice. A body holding only invoice, with only textRows in it, changes only the headings and notes between the template's line items: the schedule and the rest of the template are kept, and reference, valueDate and dueDate are not required. Any other body sending invoice needs reference, valueDate and dueDate; there, leaving textRows out keeps the rows and an empty array removes them. textRows outside invoice is refused. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-scheduled-invoice",
         "parameters": [
           {
@@ -104326,6 +105268,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -105239,7 +106187,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "List the organization's scheduled subscriptions, paginated.",
+        "description": "List the organization's scheduled subscriptions, paginated. Each subscription's `data.textRows` holds the headings and notes between its invoice template's line items, and is left out when there are none. Rows saved when the subscription was created are returned as sent; each generated invoice fits them to its own line items.",
         "operationId": "list-scheduled-subscriptions",
         "produces": [
           "application/json"
@@ -105302,7 +106250,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a subscription schedule that generates invoices on a billing cadence.",
+        "description": "Create a subscription schedule that generates invoices on a billing cadence. Headings and notes between the invoice template's line items go in invoice.textRows. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "create-scheduled-subscription",
         "parameters": [
           {
@@ -105450,7 +106398,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Get a single scheduled subscription by its resource ID.",
+        "description": "Get a single scheduled subscription by its resource ID. `data.textRows` holds the headings and notes between the invoice template's line items, and is left out when there are none. Rows saved when the subscription was created are returned as sent; each generated invoice fits them to its own line items.",
         "operationId": "get-scheduled-subscription",
         "parameters": [
           {
@@ -105522,7 +106470,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update an existing scheduled subscription.",
+        "description": "Update an existing scheduled subscription. A body holding only invoice, with only textRows in it, changes only the headings and notes between the template's line items: the subscription and the rest of the template are kept, and reference, valueDate and dueDate are not required. Any other body sending invoice needs reference, valueDate and dueDate; there, leaving textRows out keeps the rows and an empty array removes them. textRows outside invoice is refused. More than 50 non-blank rows is refused with TOO_MANY_TEXT_ROWS, and a row over 2,000 characters with TEXT_ROW_TOO_LONG.",
         "operationId": "update-scheduled-subscription",
         "parameters": [
           {
@@ -105566,6 +106514,12 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
             "schema": {
               "$ref": "#/definitions/ErrorResponse"
             }
@@ -109471,7 +110425,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a transfer trial balance (opening balance journal). Always created as ACTIVE. Reference is auto-generated.",
+        "description": "Create a transfer trial balance (opening balance journal). Always created as ACTIVE. Reference is auto-generated. Lines cannot carry a tax profile.",
         "operationId": "transfer-trial-balance",
         "parameters": [
           {
@@ -110715,7 +111669,7 @@
       "type": "apiKey"
     },
     "BearerAuth": {
-      "description": "Bearer token issued by the device code flow (POST /auth/device).",
+      "description": "Bearer access token issued at sign-in.",
       "in": "header",
       "name": "Authorization",
       "type": "apiKey"
@@ -111012,7 +111966,7 @@
       "name": "Signature Profiles"
     },
     {
-      "description": "Upload export files from another accounting system, preview them, start a transfer of chart of accounts, contacts, items and opening balances into the organization, and follow or cancel it.",
+      "description": "Upload export files from another accounting system, preview them, start a transfer of chart of accounts, contacts, items and opening balances into the organization, and follow, cancel or roll it back.",
       "name": "Data Transfer"
     },
     {

@@ -395,7 +395,7 @@ Updates are partial; a `--clear-...` flag empties a field. No natural-language s
 |------------|-----------|
 | `get <id>` | `--json` |
 | `search` | `--name`, `--is-default`, `--inner-axis`, `--journal-date-policy`, `--net-pay-account-resource-id`, `--limit`, `--offset`, `--sort`, `--order` |
-| `create` | `--name`, `--net-pay-account`, `--inner-axis`, `--journal-date-policy`, `--reference-template`, `--line-template`, `--default`, `--input` |
+| `create` | `--name`, `--net-pay-account`, `--inner-axis`, `--journal-date-policy`, `--payout-batch-type`, `--reference-template`, `--line-template`, `--default`, `--input` |
 | `update <id>` | the same flags; `--default` moves the default, which cannot be unset or deleted |
 | `delete <id>` | Refused for the default rule only; runs posted with it keep their journals |
 
@@ -451,7 +451,7 @@ A run goes DRAFT, `approve` (PROCESSED, locked), `finalize` (posted). A draft ma
 | `void <id>` | `--reason <text>` (required). Cancels an approved run for good; a FINALIZED run is unposted first, a draft is refused: delete it |
 | `preview-payouts <id>` | `--account <id>` (bank or cash, run currency), `--value-date`, `--ref`, `--notes`, repeated `--payslip <id[=amount]>` (none: every payslip owed, in full). Saves nothing and moves no money |
 | `record-payouts <id>` | The same flags plus `--hash` (retry key, generated if omitted). Records money paid OUTSIDE Jaz and moves none; always a record, never a gateway payment. A 202 job. The same `--hash` and flags return its earlier job, running or finished; without `--hash` a new one is made, a new payout. Only a failed job that paid no one frees its hash |
-| `void-payout <journalId>` | `--reason <text>` (required). Voids and deletes the payout's journal; the payslip owes it again. The journal id is in the run's `payouts` (`payruns get`) |
+| `void-payout <journalId>` | `--reason <text>` (required). Voids and deletes the payout's journal; the payslip owes it again (a batch payout reopens every payslip on it). The journal id is in the run's `payouts` (`payruns get`) |
 
 ### `clio payslips`: payslips of payruns
 | Subcommand | Key flags |

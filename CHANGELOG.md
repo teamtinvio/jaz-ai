@@ -1,5 +1,15 @@
 # Changelog
 
+## [11.3.0] - 2026-12-24
+
+### Added
+- Headings and notes between the lines of an invoice, customer credit note, sale quote, sale order or catalog (`textRows`). On an update, leave them out to keep them, send a list to replace them, or an empty list to remove them. Changing only the headings leaves an invoice awaiting approval pending.
+- A payrun posting rule can record one payout journal for all the payslips paid together (`payoutBatchType`, `clio payrun-posting-rules create --payout-batch-type`).
+
+### Changed
+- Recording and voiding payrun payouts say when one journal covers several payslips: voiding it reopens every payslip on it.
+- Bulk fixed asset updates list the two depreciation rate types, PERCENTAGE and YEAR.
+
 ## [11.2.2] - 2026-12-24
 
 ### Changed
