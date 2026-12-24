@@ -9,8 +9,6 @@ description: >-
   operational accounting task.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
-metadata:
-  version: "11.2.1"
 ---
 
 # Jobs Skill

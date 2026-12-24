@@ -10,7 +10,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Codex CLI, Cursor, Copilot, Claude Cowork, Claude.ai, and any agent that reads markdown. Reaches Jaz through its tools (the Jaz connector, or the CLI in a terminal); the workspace folder needs an agent that can write files, and without one the kit keeps its state in the conversation. Load alongside jaz-jobs for close playbooks and jaz-conversion for migrations.
 metadata:
-  version: "11.2.1"
+  version: "11.2.2"
 ---
 
 # Jaz Kit

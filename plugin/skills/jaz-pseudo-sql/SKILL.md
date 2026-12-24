@@ -11,8 +11,6 @@ description: >-
   export_pseudo_sql, get_pseudo_sql_export, run_pseudo_sql_and_download.
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, use the report operations; `describe_capabilities` (`capabilities_read` on the connector) lists each one's parameters.
-metadata:
-  version: "11.2.1"
 ---
 
 # Jaz Pseudo-SQL Skill

@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.2.2] - 2026-12-24
+
+### Changed
+- The skills in the Claude directory plugin no longer carry a version number. The plugin itself still does.
+
 ## [11.2.1] - 2026-12-24
 
 ### Changed

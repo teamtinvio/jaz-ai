@@ -9,8 +9,6 @@ description: >-
   transfer tools (upload, preview, start). Also use when the user mentions data migration, conversion,
   import, or switching accounting software, whenever a customer's prior system
   is Xero, QuickBooks, Sage, MYOB, or an Excel-based ledger.
-metadata:
-  version: "11.2.1"
 ---
 
 # Jaz Conversion Skill
