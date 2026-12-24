@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "11.1.0+3679e479b",
+  "contentVersion": "11.1.1+b81d85e1c",
   "counts": {
     "tools": 571,
     "namespaces": 65,
@@ -1773,7 +1773,7 @@
     {
       "name": "create_scheduled_journal",
       "namespace": "scheduled_transactions",
-      "description": "Recurring journal. Use `schedulerEntries` (NOT journalEntries); each needs accountResourceId, amount, type (DEBIT|CREDIT), description. Use `repeat` (NOT frequency/interval): ONE_TIME|DAILY|WEEKLY|MONTHLY|YEARLY. Debits must equal credits. Flat structure: reference, valueDate, saveAsDraft at top level.",
+      "description": "Recurring journal. Use `schedulerEntries` (NOT journalEntries); each needs accountResourceId, amount, type (DEBIT|CREDIT), description. Use `repeat` (NOT frequency/interval): ONE_TIME|DAILY|WEEKLY|MONTHLY|YEARLY. Debits must equal credits, after tax where taxInclusion is not true. Flat structure: reference, valueDate, saveAsDraft at top level.",
       "readOnly": false,
       "destructive": false
     },

@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.1.1] - 2026-12-24
+
+### Fixed
+- Creating a journal or scheduled journal takes a tax profile on each line and `taxInclusion`, and lines that balance only after tax are no longer refused.
+- Turning tax off on a scheduled journal also removes the tax profiles from the lines sent.
+
 ## [11.1.0] - 2026-12-23
 
 ### Added

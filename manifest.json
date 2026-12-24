@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "jaz-ai",
   "display_name": "Jaz Accounting",
-  "version": "11.1.0",
+  "version": "11.1.1",
   "description": "Fastest ledger for agents",
   "long_description": "Built for businesses, finance teams, and accountants. IFRS-first, multi-currency, multi-user by default. Invoicing, bills, payments, quotes & orders, bank reconciliation, fixed assets, leases, loans, prepaids and deferrals, inventory, expense claims, payroll, tax, reports, and period close, all available for read and write. MCP tools load only when needed, so your agents stay lean and fast. Ask \"what can you do?\" to see everything.",
   "author": {
@@ -313,7 +313,7 @@
     },
     {
       "name": "create_journal",
-      "description": "Create a journal entry. IMPORTANT:\n- Each entry needs accountResourceId, type (DEBIT or CREDIT), and amount.\n- Total debits MUST equal total credits; the API rejects unbalanced journals.\n- Search accounts first to get the correct resourceIds.\n- Foreign currency: pass the currency object and enter every amount in that currency, NOT the org base.\n- Double-check your math: sum all DEBIT amounts and all CREDIT amounts; they must be equal. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Create a journal entry. IMPORTANT:\n- Each entry needs accountResourceId, type (DEBIT or CREDIT), and amount.\n- Total debits MUST equal total credits; the API rejects unbalanced journals. Tax is added on top of a taxed line unless taxInclusion is true, so amounts must balance after it.\n- Search accounts first to get the correct resourceIds.\n- Foreign currency: pass the currency object and enter every amount in that currency, NOT the org base.\n- Double-check your math: sum all DEBIT amounts and all CREDIT amounts; they must be equal. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "create_transfer_trial_balance",
@@ -925,7 +925,7 @@
     },
     {
       "name": "create_scheduled_journal",
-      "description": "Recurring journal. Use `schedulerEntries` (NOT journalEntries); each needs accountResourceId, amount, type (DEBIT|CREDIT), description. Use `repeat` (NOT frequency/interval): ONE_TIME|DAILY|WEEKLY|MONTHLY|YEARLY. Debits must equal credits. Flat structure: reference, valueDate, saveAsDraft at top level.\n\nDynamic strings (reference): {{Day}}, {{Date}}, {{Date+X}}, {{DateRange:X}}, {{Month}}, {{Month+X}}, {{MonthRange:X}}, {{Year}}, {{Year+X}}. If this action involved a judgment call, record it (jot field or jot tool)."
+      "description": "Recurring journal. Use `schedulerEntries` (NOT journalEntries); each needs accountResourceId, amount, type (DEBIT|CREDIT), description. Use `repeat` (NOT frequency/interval): ONE_TIME|DAILY|WEEKLY|MONTHLY|YEARLY. Debits must equal credits, after tax where taxInclusion is not true. Flat structure: reference, valueDate, saveAsDraft at top level.\n\nDynamic strings (reference): {{Day}}, {{Date}}, {{Date+X}}, {{DateRange:X}}, {{Month}}, {{Month+X}}, {{MonthRange:X}}, {{Year}}, {{Year+X}}. If this action involved a judgment call, record it (jot field or jot tool)."
     },
     {
       "name": "create_scheduled_invoice",

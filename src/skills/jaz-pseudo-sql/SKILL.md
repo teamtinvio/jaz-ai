@@ -12,7 +12,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For canonical report types and the standard analytics surface, use the report operations; `describe_capabilities` (`capabilities_read` on the connector) lists each one's parameters.
 metadata:
-  version: "11.1.0"
+  version: "11.1.1"
 ---
 
 # Jaz Pseudo-SQL Skill
