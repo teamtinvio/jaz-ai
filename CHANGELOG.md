@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.3.1] - 2026-12-26
+
+### Fixed
+- A report pack that runs out of time still says to ask for fewer sections, periods or lines, whichever way the API words the timeout.
+
 ## [11.3.0] - 2026-12-24
 
 ### Added

@@ -429,7 +429,7 @@ Renders a report pack as one PDF, or one Word document with `outputFormat` `DOCX
 - **Dates** are `YYYY-MM-DD`; left out, the period saved on the pack is used. A start after the end is 422.
 - **`outputFormat`** is `PDF` (the default) or `DOCX`; anything else is 422 `validation_error`. A pack too large for Word is 413 `WORD_TOO_LARGE`; one that cannot be made as Word is 422 `WORD_NOT_AVAILABLE`.
 - **`fileUrl` expires 30 minutes** after the answer. `fileName` ends in `.pdf` or `.docx`.
-- **Slow:** the render happens while the request waits and can take minutes; a request still running at 5 minutes is ended with a plain-text 503 (`Request timed out`, not the JSON error shape). A pack that cannot be rendered is 500 `pdf_generation_failed`. Do not retry either straight away: each send renders the whole pack again.
+- **Slow:** the render happens while the request waits and can take minutes; a request still running at 5 minutes is ended with a 503 (`Request timed out`). A pack that cannot be rendered is 500 `pdf_generation_failed`. Do not retry either straight away: each send renders the whole pack again.
 - **A section that cannot be produced refuses the whole pack**: 422 `report_pack_section_failed`, with the sections in `error_details.failedSections`. A busy renderer is 503 `BODY_BUSY` with `Retry-After`; a pack too large to render is 413 `BODY_TOO_LARGE`.
 
 ### Rendering with a template
