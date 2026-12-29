@@ -11,7 +11,7 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "11.4.1"
+  version: "11.4.2"
 ---
 
 # Clio CLI Skill
@@ -380,7 +380,7 @@ The lease register never posts rent and the loan register never posts cash: reco
 2. **Export to CSV**: `clio contacts list --all --format csv > contacts.csv`
 3. **Multi-org scripts**: `clio invoices list --org acme-sg --json && clio invoices list --org acme-ph --json`
 4. **Draft-then-finalize**: The CLI defaults to saving as draft (overrides the API default of `saveAsDraft: false`). Use `--finalize` to create a finalized transaction immediately. Note: `cash-in`, `cash-out` and `cash-transfer` have no draft state and so take no `--finalize`; they always post ACTIVE.
-5. **Idempotent creates**: Use `--input` with the same JSON to get consistent results. The API dedup guards catch duplicate contacts, items, and accounts.
+5. **Never repeat a create blindly**: after a timeout or a 5xx it may have saved (it can take 20 minutes to appear), and the same `--input` sent again can make a second record. Search for the record first.
 6. **Check before bulk ops**: Always preview with `--json | jq length` before piping IDs into `quick-fix`. To find & fix (recode, retag, re-date) records found by a condition, across record types, `clio ledger-find-fix preview` lists what would change and why anything is excluded, and `clio ledger-find-fix apply -- <previewId>` runs exactly that, once.
 7. **Preview before saving**: `clio loans preview-schedule`, `clio deferrals preview-schedule` and `clio fixed-assets preview-schedule` show the figures and save nothing. `clio leases preview-rent` checks the rent ranges against the term and saves nothing; the liability needs a saved draft lease.
 8. **Help center for guidance**: `clio hc "how to reconcile"` searches every help.jaz.ai article and returns the passages that answer. No sign-in needed.

@@ -9,7 +9,7 @@
 
 <p align="center"><b>Fastest ledger for agents.</b><br>Jaz accounting on the command line, and inside any AI agent.</p>
 
-572 tools · 84 command groups · 7 skills · 11 job playbooks · 154 field-tested API rules.
+572 tools · 84 command groups · 17 report types · 7 skills · 11 job playbooks · 154 field-tested API rules.
 
 ```bash
 npm install -g jaz-clio
@@ -22,6 +22,7 @@ Node.js 18+. Works with [Jaz](https://jaz.ai) and [Juan Accounting](https://juan
 - [Three ways in](#three-ways-in)
 - [Auth](#auth)
 - [CLI](#cli)
+  - [Foreign currency](#foreign-currency)
 - [MCP server](#mcp-server)
 - [Skills](#skills)
 - [Jaz Kit · run your practice](#jaz-kit--run-your-practice)
@@ -32,7 +33,7 @@ Node.js 18+. Works with [Jaz](https://jaz.ai) and [Juan Accounting](https://juan
 
 | | What it is | Try it |
 |---|---|---|
-| **CLI** | Every accounting operation as a command | `clio invoices list` |
+| **CLI** | Jaz accounting as commands | `clio invoices list` |
 | **MCP** | A local server for Claude Code, Cursor, Codex, Copilot | `clio mcp` |
 | **Skills** | Teach any agent the Jaz API, no server needed | `clio init` |
 
@@ -45,11 +46,15 @@ clio auth login           # sign in to Jaz in your browser (OAuth, the default)
 clio auth whoami          # verify
 ```
 
-`clio auth login` opens Jaz sign-in. The CLI and local MCP share the session and refresh its tokens automatically. Add `--no-browser` to open the printed link yourself on the same computer. Agents can use `--json`: the sign-in link goes to stderr, and stdout carries only the result and the organization choices.
+The CLI and local MCP share the session and refresh its tokens automatically. Add `--no-browser` to open the printed link yourself on the same computer.
 
-Use `clio auth organizations --json` to list accessible organizations, `clio auth select <resourceId>` to select one, and `--org oauth:<resourceId>` on every organization-scoped command to pin it. `clio auth logout` removes the local session and keeps any API-key profiles; revoke the grant in Jaz to remove remote access.
+- **Pin an organization**: `clio auth organizations --json` lists the ones you can reach. Put `--org oauth:<resourceId>` on every organization-scoped command, or set a default with `clio auth select <resourceId>`.
+- **Agents**: `clio auth login --json` sends the sign-in link to stderr and only the result and the organization choices to stdout.
+- **API keys and personal access tokens** (optional): create a key in Jaz under **Settings > Access Management > API Keys**, save it with `clio auth add <key> --as <label>`, and use it with `--org <label>`. `JAZ_API_KEY` and `--api-key` also work.
+- **Which one wins**: `--org` overrides an inherited `JAZ_API_KEY`; without `--org`, the environment key is used. Do not combine `--api-key` with `--org`.
+- **Sign out**: `clio auth logout` removes the local session and keeps API-key profiles. Revoke the grant in Jaz to remove remote access.
 
-API-key profiles, `--api-key`, `JAZ_API_KEY`, and PATs remain supported. Use `--org oauth:<resourceId>` for OAuth or `--org <label>` for a saved key profile (`clio auth add <key>`); either overrides an inherited `JAZ_API_KEY`. Without `--org`, the environment key still takes precedence. Do not combine `--api-key` with `--org`. Do not share OAuth storage or commit it to a workspace. Every command takes `--json` for structured output.
+Never commit saved credentials to a workspace.
 
 ## CLI
 
@@ -74,7 +79,7 @@ clio modules list                                      # which features are swit
 clio navigate reports.profit-and-loss                  # deep link into the Jaz dashboard (offline)
 ```
 
-84 command groups, 17 report types, 11 job playbooks. Every command takes `--json`. Run `clio --help` for the full list.
+Every command takes `--json` for structured output. Run `clio --help` for the full list, or `clio <group> --help` for one group.
 
 Command groups by area:
 
@@ -115,7 +120,7 @@ when none is set.
 
 > **No install at all?** Claude.ai, ChatGPT, Cowork, and Microsoft Copilot Studio can use Jaz through the hosted connector. Add `https://mcp.jaz.ai/mcp` as a custom connector and sign in with OAuth, no key. The local setup below is for terminal use, scripting, and editors that run MCP servers as local processes.
 
-Run `clio auth login` once on this computer before enabling local MCP, then pin the organization with `--org` (`clio auth organizations` lists the IDs).
+[Sign in](#auth) once on this computer first, then pin the organization with `--org`.
 
 **Claude Code**
 
@@ -123,7 +128,7 @@ Run `clio auth login` once on this computer before enabling local MCP, then pin 
 claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
 ```
 
-**Cursor · Windsurf** (VS Code uses a `servers` key instead of `mcpServers`; see the [repository README](https://github.com/teamtinvio/jaz-ai#install--30-seconds))
+**Cursor · Windsurf** (VS Code uses a `servers` key instead of `mcpServers`; see the [repository README](https://github.com/teamtinvio/jaz-ai#local-mcp-server))
 
 ```json
 {
@@ -136,7 +141,7 @@ claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
 }
 ```
 
-OAuth can reach the organizations granted at sign-in; `--org` pins one, and without it name the organization on each call. Optional key-based access also supports comma-separated keys or a personal access token.
+To work across several organizations, leave `--org` out and name the organization on each call. With API keys, separate them by commas:
 
 ```json
 { "env": { "JAZ_API_KEY": "jk-org1-key,jk-org2-key" } }
@@ -144,7 +149,7 @@ OAuth can reach the organizations granted at sign-in; `--org` pins one, and with
 
 ## Skills
 
-154 API rules from production testing: field-name maps, error-recovery patterns, response-shape quirks, plus 11 job playbooks. Installable into any agent project, no server involved.
+API rules from production testing (field-name maps, error recovery, response shapes) and job playbooks, installed into any agent project. No server involved.
 
 ```bash
 clio init                     # auto-detect the agent, install skills + agent-rules
@@ -156,24 +161,15 @@ clio init --no-rules          # skills only, skip the agent-rules file
 
 ## Jaz Kit · run your practice
 
-The workspace layer for closing real books, whether that is one company or fifty.
-
-A close is not one conversation. Month-end runs many steps over several days, and an accountant serving eight clients runs it eight times, with eight different sets of bank accounts, materiality thresholds, and recurring entries. Jaz Kit gives each company a folder that remembers all of it, so no session re-asks what it should already know.
+The workspace layer for closing real books, whether that is one company or fifty. Each company gets a folder that remembers its bank accounts, materiality, policies and where the last close stopped, so no session asks again.
 
 ```
-/jk-setup                 create a company workspace, connect it with OAuth
-/jk-open acme             load its context, verify the connection
-/jk-close 2026-06         run the close, resumable across sessions
-/jk-review                approve the drafts waiting on you
-/jk-status                every company: what is due, what is pending
-/jk-exit                  wrap up and journal the session
+/jk-setup             create a company workspace, connect it with OAuth
+/jk-open acme         load its context, verify the connection
+/jk-close 2026-06     run the close, resumable across sessions
 ```
 
-Also `/jk-keys`, `/jk-policy`, `/jk-teach`, `/jk-save`, `/jk-help`. **`/jaz-*` runs a single workflow; `/jk-*` runs your practice.**
-
-Each company lives under `~/Documents/Jaz Kit/orgs/<company>/`, holding its close config, policies, and organization ID. OAuth credentials stay outside the kit. Pin that ID on every CLI or MCP call and verify it before working. Existing per-company API keys remain optional.
-
-Everything is drafted first, every record carries a link into Jaz for you to review, and an interrupted close resumes exactly where it stopped. Multi-company work needs this CLI, which you already have. Full guide in the [repository README](https://github.com/teamtinvio/jaz-ai#jaz-kit--run-your-practice).
+Work is drafted first, and every record carries a link into Jaz for you to review. Work across several companies needs this CLI. Full guide: [Jaz Kit in the repository README](https://github.com/teamtinvio/jaz-ai#jaz-kit--run-your-practice).
 
 ## Help-center search
 
@@ -189,4 +185,4 @@ Runs on your machine. Calls go to the Jaz API over HTTPS. No telemetry, no data 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/teamtinvio/jaz-ai/blob/main/LICENSE)

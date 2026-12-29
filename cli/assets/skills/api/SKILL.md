@@ -14,7 +14,7 @@ description: >-
 license: MIT
 compatibility: Uses Jaz OAuth by default; organization API keys remain supported. Works with Claude Code, Google Antigravity, OpenAI Codex, GitHub Copilot, Cursor, and any agent that reads markdown.
 metadata:
-  version: "11.4.1"
+  version: "11.4.2"
 ---
 
 # Jaz API Skill
@@ -46,6 +46,7 @@ These facts settle most requests without opening another file. The number after 
 - A create answers only `{ resourceId }`; GET the record for anything else (68). A cash in, cash out or cash transfer create answers its `parentEntityResourceId`, the ID that DELETE and PUT take (74).
 - A draft is finalized by one PUT with `saveAsDraft: false` and `resourceId` in the body (83, 85). Finalized invoices and bills are `UNPAID`, then `PARTIALLY_PAID` and `PAID`; journals are `ACTIVE`. No resource has a `FINALIZED` or `POSTED` status, and `OVERDUE` is not a status either: find overdue documents with `status in [UNPAID, PARTIALLY_PAID]` plus `dueDate lt <today in the organization's timezone>` (67).
 - Journals carry `journalEntries` with `amount` and `type: "DEBIT" | "CREDIT"` (23). Payments go in `{ payments: [...] }`, each with `paymentAmount` (bank currency), `transactionAmount` (document currency), `accountResourceId`, `paymentMethod`, `reference` and `valueDate` (4, 7, 8). Credit notes are applied through a `credits` array with `amountApplied` (27).
+- Never repeat a failed create blindly: after a timeout or a 5xx it may have saved (it can take 20 minutes to appear). Look the record up first, or over REST use an `Idempotency-Key` (jaz-api-reference `endpoints.md` → Safe Retries).
 
 **Lists and search**
 - A search body is `{ filter?, sort: { sortBy: ["field"], order: "ASC" | "DESC" }, limit: 1-1000, offset }`. `sortBy` is always an array, and `sort` is required whenever `offset` is sent, even `offset: 0` (43, 50).
@@ -122,7 +123,7 @@ For detailed reference, read these files in this skill directory (the four rule 
 
 Load **jaz-api-reference** alongside this skill for what each endpoint takes and returns, and for search. A file these pages name that is not listed above (`endpoints.md`, `endpoints-*.md`, `full-api-surface.md`, `search-*.md`) is in its `references/`:
 
-- `endpoints.md`: conventions every endpoint shares (base URL, auth, date format, pagination, success codes, auto-wrapping) and the index of which domain file holds each endpoint section
+- `endpoints.md`: conventions every endpoint shares (base URL, auth, date format, pagination, success codes, safe retries, auto-wrapping) and the index of which domain file holds each endpoint section
 - `endpoints-master-data.md`, `endpoints-transactions.md`, `endpoints-banking-magic.md`, `endpoints-schedules-reports.md`, `endpoints-assets-payroll.md`, `endpoints-bulk-edits.md`: request/response examples by domain (Quick Fix per-entity field lists are in `endpoints-bulk-edits.md`)
 - `full-api-surface.md`: endpoint catalog by resource (about 200 paths), limits, platform features that change API behavior
 - `search-reference.md`: per-endpoint filter fields, sort fields, operator types

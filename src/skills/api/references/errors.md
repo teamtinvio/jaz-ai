@@ -1,7 +1,6 @@
 # Jaz API Error Catalog
 
-> Every error encountered during live testing against production Jaz API, with root cause and fix.
-> Organized by endpoint. Use this to diagnose issues fast.
+> Errors met in live testing against the production Jaz API, with cause and fix, by endpoint.
 
 ---
 
@@ -26,7 +25,7 @@ Common `error_type` values:
 | `invalid_request_body` | 400 | Malformed JSON or unexpected structure |
 | `not_found` | 404 | Resource or endpoint doesn't exist |
 | `internal_server_error` | 500 | Server-side issue (may be transient) |
-| `mutation_error` | 422 | GraphQL mutation rejected by platform backend (added in backend PR #112) |
+| `mutation_error` | 422 | The change was refused; `errors` says why |
 
 ---
 
@@ -127,12 +126,8 @@ Send `appliesTo` as an OBJECT (`{ "invoices": true, "bills": true }`): it sets `
 
 ## Payment Errors
 
-### Bill payments standalone endpoint: FIXED (PR #112)
-**Was**: `POST /bills/{id}/payments` always returned 500 regardless of payload correctness.
-**Root cause**: Nil pointer dereference in the API backend `mappings/bills.go`: the `TaxCurrency` nil check was outside the `TransactionFee != nil` guard. Any payment without transaction fees caused a panic.
-**Fix**: Backend PR #112 moved the TaxCurrency check inside the nil guard, matching the working pattern in `invoices.go`.
-**Status**: Standalone bill payments now work for basic payments. Embed-in-creation pattern remains a valid alternative.
-**Note**: `TransactionFeeCollected` is NOT supported on bill payments (model field missing). Only invoice payments support collected fees.
+### Bill payments: collected fees
+`TransactionFeeCollected` is not supported on bill payments, only on invoice payments.
 
 ### Various field errors (422): payments require 6 specific fields
 **Cause**: Using wrong field names. Common mistakes:
@@ -826,7 +821,10 @@ The same applies on update: `PUT /cash-in-entries/:id` with `saveAsDraft: true` 
 
 ### 500 Internal Server Error (intermittent)
 **Cause**: Server-side transient issue.
-**Fix**: Retry once with 1-2 second delay. If persists, skip and log.
+**Fix**: Retry a read once. A create or change may have saved: never repeat it blindly, look the record up first.
+
+### `idempotency_*` (409, 422, 503)
+Answers to a request sent with an `Idempotency-Key`. Over REST the key makes repeating a create safe. What to do with each: jaz-api-reference `endpoints.md` → Safe Retries.
 
 ### 429 Too Many Requests (rare)
 **Cause**: Too many concurrent requests.
@@ -937,8 +935,8 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 | `INVALID_PAYMENT_ADJUSTMENT_ACCOUNT` | Account is a control account (AR, AP, the VAT pair, the FX accounts, Retained Earnings, withholding tax), a bank or cash account, deposit-linked, missing, or deleted | Pick an ordinary postable account. Most seeded accounts qualify: Rounding, Other Income, Bank Charges |
 | `PAYMENT_ADJUSTMENT_MAKES_NET_CASH_INVALID` | Net cash would not remain above zero | Reduce the magnitude of a negative adjustment |
 | `PAYMENT_ADJUSTMENT_NOT_APPLICABLE_FOR_PAYMENT_METHOD` | Method is `DEBT_WRITE_OFF`, `CLEARING_SETTLEMENT`, `INTER_COMPANY` or `WITHHOLDING_TAX_CERTIFICATE` | Those record a settlement, not a bank movement, so there is no cash leg to adjust. Drop the adjustment |
-| `PAYMENT_ADJUSTMENT_CANNOT_CHANGE_WHEN_RECONCILED` | The payment is matched to a bank statement entry and the request would change its adjustment | **Reachable.** The update path reads the caller's adjustment, and since arap v10.7.21 the comparison covers amount, account AND description, so an account-only or description-only move trips it too. Un-reconcile the payment first, or resend the adjustment unchanged. Resending all three values unchanged, or omitting the field, is not a change. See rule 160 |
-| `DELETE_TRANSACTION_VALUE_DATE_CANNOT_BE_EARLIER_THAN_LOCK_DATE` | An account on the payment's ledger rows has a lock date later than the payment `valueDate` | An update deletes and recreates the ledger rows, so the delete half trips first and the code names a delete for a call that was an update. Since arap v10.7.21 the adjustment account is in scope too. Not adjustment-specific: changing the `reference`, `valueDate`, `paymentMethod`, either amount or the bank account is lock-date validated on its own. Clear the lock via `update_account`, or leave the ledger rows alone. Verified on production 2026-08-11 |
+| `PAYMENT_ADJUSTMENT_CANNOT_CHANGE_WHEN_RECONCILED` | The payment is matched to a bank statement entry and the request would change its adjustment | **Reachable.** The update path reads the caller's adjustment, and since August 2026 the comparison covers amount, account AND description, so an account-only or description-only move trips it too. Un-reconcile the payment first, or resend the adjustment unchanged. Resending all three values unchanged, or omitting the field, is not a change. See rule 160 |
+| `DELETE_TRANSACTION_VALUE_DATE_CANNOT_BE_EARLIER_THAN_LOCK_DATE` | An account on the payment's ledger rows has a lock date later than the payment `valueDate` | An update deletes and recreates the ledger rows, so the delete half trips first and the code names a delete for a call that was an update. Since August 2026 the adjustment account is in scope too. Not adjustment-specific: changing the `reference`, `valueDate`, `paymentMethod`, either amount or the bank account is lock-date validated on its own. Clear the lock via `update_account`, or leave the ledger rows alone. Verified on production 2026-08-11 |
 | `PAYMENT_ADJUSTMENT_NOT_APPLICABLE_FOR_BATCH_PAYMENT` | Batch payments do not support adjustments | Record the adjustment on an individual payment |
 
 ---

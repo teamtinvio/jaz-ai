@@ -3,7 +3,7 @@
 > **The endpoints clio wraps (the REST surface is larger).** This file catalogues roughly 200
 > paths, organized by resource, including undocumented endpoints, magic AI features, admin
 > APIs, and advanced search/filter syntax. The committed OpenAPI spec (`spec/openapi.yaml`)
-> carries 674 spec paths and 845 spec operations and is the authoritative list; check it before concluding
+> carries 675 spec paths and 846 spec operations and is the authoritative list; check it before concluding
 > an endpoint does not exist. For request/response examples of core endpoints, see
 > endpoints.md.
 >
@@ -67,7 +67,7 @@
 | POST | `/bills/search` | Advanced search with filters |
 | PUT | `/bills/:resourceId` | Update bill |
 | DELETE | `/bills/:resourceId` | Delete bill |
-| POST | `/bills/:resourceId/payments` | Record payment(s) (fixed in PR #112) |
+| POST | `/bills/:resourceId/payments` | Record payment(s) |
 | GET | `/bills/:resourceId/payments` | List recorded payments |
 | POST | `/bills/:resourceId/credits` | Apply supplier credit note(s) |
 | GET | `/bills/:resourceId/credits` | List applied credits |
@@ -817,7 +817,7 @@ These features exist in the Jaz platform and may affect API responses or cause u
 
 Bulk-update transactions or line items in a single call. Pattern: `POST /api/v1/quick-fix/{entity}` + `POST /api/v1/quick-fix/{entity}/line-items`.
 
-**ARAP**: `invoices`, `bills`, `customer-credit-notes`, `supplier-credit-notes` (× 2 = 8)
+**Documents**: `invoices`, `bills`, `customer-credit-notes`, `supplier-credit-notes` (× 2 = 8)
 **Accounting**: `journals`, `cash-entries` (× 2 = 4)
 **Schedulers**: `sale-schedules`, `purchase-schedules`, `subscription-schedules`, `journal-schedules` (× 2 = 8)
 **Orders**: `sale-orders`, `sale-quotes`, `purchase-orders`, `purchase-requests` (line items only = 4)
@@ -827,13 +827,14 @@ Response: `{ updated: [...], failed: [{ resourceId, error, errorCode }] }`. HTTP
 
 ### Background Jobs
 
-Universal async tracking layer. Any operation returning a `jobId` can be polled here.
+Any operation that returns a `jobId` is tracked here. Statuses, examples and the `resourceId` filter: `endpoints-bulk-edits.md` section 23.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/background-jobs/search` | Search/poll jobs; filter by `resourceId` (the jobId value), `status`, `jobType`, `createdAt` |
+| GET | `/background-jobs/:resourceId` | One job by its ID (the `jobId` value) |
+| POST | `/background-jobs/search` | Search jobs; filter by `resourceId` (the `jobId` value), `status`, `jobType`, `createdAt` |
 
-**CRITICAL**: filter uses `resourceId` path, NOT `jobId`. `filter.jobId.eq` is silently ignored. Known jobTypes: `UPSERT_CONTACTS`, `UPSERT_ITEMS`, `PROCESS_BANK_STATEMENT_FILES`, `MAGIC_TRANSACTION_*`.
+Known jobTypes: `UPSERT_CONTACTS`, `UPSERT_ITEMS`, `PROCESS_BANK_STATEMENT_FILES`, `MAGIC_TRANSACTION_*`.
 
 ### Export Records
 

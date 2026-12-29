@@ -31,6 +31,7 @@ For Claude Code, prefer the marketplace plugin (skills + MCP server in one insta
 
 ```
 /plugin marketplace add teamtinvio/jaz-ai
+/plugin install jaz-ai@jaz-plugins
 ```
 
 ## Skill paths

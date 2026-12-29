@@ -1041,6 +1041,80 @@
       ],
       "type": "object"
     },
+    "BackgroundJob": {
+      "properties": {
+        "errorDetails": {
+          "description": "Reasons why records failed or were skipped, for a job that ended as PARTIAL_SUCCESS or FAILED. An entry is often JSON encoded as a string.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "failedCount": {
+          "description": "Number of records that failed.",
+          "example": 1,
+          "type": "integer"
+        },
+        "fileName": {
+          "description": "Name of the uploaded file, for a job that a file started.",
+          "example": "invoices.xlsx",
+          "type": "string"
+        },
+        "fileStorageKey": {
+          "description": "Storage key of the uploaded file, for a job that a file started.",
+          "type": "string"
+        },
+        "finishedAt": {
+          "description": "When the job finished, as epoch milliseconds. Omitted until it finishes.",
+          "example": 1766800042000,
+          "type": "integer"
+        },
+        "jobId": {
+          "description": "Resource ID of the background job.",
+          "example": "b7a2c3d4-e5f6-4890-abcd-ef1234567890",
+          "type": "string"
+        },
+        "jobType": {
+          "description": "What the job does (e.g. UPSERT_ITEMS, UPSERT_CONTACTS, INVOICES, BILLS).",
+          "example": "INVOICES",
+          "type": "string"
+        },
+        "magicTransactionsFbNode": {
+          "description": "Subscription path for real-time updates of the transactions the job creates from files.",
+          "type": "string"
+        },
+        "processedCount": {
+          "description": "Number of records completed so far.",
+          "example": 8,
+          "type": "integer"
+        },
+        "skippedCount": {
+          "description": "Number of records that were not run, such as a repeat of an earlier record.",
+          "example": 1,
+          "type": "integer"
+        },
+        "startedAt": {
+          "description": "When the job started, as epoch milliseconds. Omitted until it starts.",
+          "example": 1766800000000,
+          "type": "integer"
+        },
+        "status": {
+          "description": "Job status. SUCCESS, PARTIAL_SUCCESS, FAILED, and CANCELLED are final.",
+          "example": "PARTIAL_SUCCESS",
+          "type": "string"
+        },
+        "subscriptionFBPath": {
+          "description": "Subscription path for real-time status updates.",
+          "type": "string"
+        },
+        "totalRecords": {
+          "description": "Total number of records in the job.",
+          "example": 10,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "BackgroundJobFilter": {
       "properties": {
         "createdAt": {
@@ -11887,7 +11961,7 @@
           "type": "string"
         },
         "templateConfiguration": {
-          "description": "Template layout, as a JSON-encoded string. When omitted, the template starts from the system default layout for the report type (see Get Default Report Template Configuration). Required for REPORT_PACK. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. The layout must keep the rows the report cannot do without, marked \"deletable\": false in the default layout (for example Net Profit, or Assets, Liabilities, and Equity), and every formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused.",
+          "description": "Template layout, as a JSON-encoded string. When omitted, the template starts from the system default layout for the report type (see Get Default Report Template Configuration). Required for REPORT_PACK. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. The layout must keep the rows the report cannot do without, marked \"deletable\": false in the default layout (for example Net Profit, or Assets, Liabilities, and Equity), and every formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused. A layout holds at most 20,000 rows, columns, and other items, with 160,000 fields in all, and a report pack's at most 2,000, with 16,000 fields. A longer one is refused with 422.",
           "type": "string"
         },
         "templateName": {
@@ -22565,11 +22639,11 @@
     "MyOrganizationsResponse": {
       "properties": {
         "boundOrganizationResourceId": {
-          "description": "Organization this token is restricted to, when the token was authorized\nfor a single organization. Empty when the authorization did not pin the\ntoken to a single organization. Always present, so clients can rely on\nthe field to learn the token's grant shape without probing an\norganization-scoped endpoint.",
+          "description": "Resource ID of the organization the token was authorized for, when that is\na single one. Empty for every other token, including one that is limited to\na list of organizations, even a list of one. Always present.",
           "type": "string"
         },
         "data": {
-          "description": "The organizations the authenticated user is allowed to access. Restricted\nto the bound organization when the token was authorized for one.",
+          "description": "The organizations the authenticated user can access with this token. Only\nthe bound organization when the token was authorized for one, and only the\nallowed ones when the token is limited to some organizations.",
           "items": {
             "$ref": "#/definitions/MyOrganization"
           },
@@ -43302,7 +43376,7 @@
           "type": "array"
         },
         "templateConfiguration": {
-          "description": "Template layout, as a JSON-encoded string. Replaces the stored layout in full. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. Rows marked \"deletable\": false in the stored layout must be kept, and a new or changed formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A changed logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO; a logo the stored layout already prints in the same place is kept as it is. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused, unless the stored layout holds it and it is sent back unchanged. A TEMPLATE's templateResourceId sent back unchanged is still refused when packTemplates no longer lists its template.",
+          "description": "Template layout, as a JSON-encoded string. Replaces the stored layout in full. A formula row's formulaConfig.formula string supports only + and -: send formulaConfig.tokens for a formula that multiplies, divides, or uses brackets or numbers. Each token is {\"kind\": \"REF\", \"ref\": \"<row id>\"}, {\"kind\": \"OP\", \"op\": \"+\", \"-\", \"*\" or \"/\"}, {\"kind\": \"NUM\", \"value\": \"100\"}, {\"kind\": \"LPAREN\"}, or {\"kind\": \"RPAREN\"}. Rows marked \"deletable\": false in the stored layout must be kept, and a new or changed formula must parse and refer only to rows in the layout; otherwise the request is rejected with INVALID_TEMPLATE_CONFIGURATION or INVALID_TEMPLATE_FORMULA. A changed logo, in documentLogo or in a cover page's coverPageConfig.logo, must be an image uploaded for this organization with Upload PDF Template Image, kind LOGO; a logo the stored layout already prints in the same place is kept as it is. A report pack's includedComponents holds 2 to 20 components, cover and contents pages included, each of type TEMPLATE, COVER_PAGE, TABLE_OF_CONTENTS, SIGNATURE_PAGE or APPENDIX with its settings in templateConfig, coverPageConfig, tableOfContentsConfig, signaturePageConfig or appendixPageConfig, and a TEMPLATE's templateConfig.templateResourceId is one of the templates packTemplates lists. A page position (coverPageConfig, tableOfContentsConfig, signaturePageConfig and appendixPageConfig) is left_aligned or center_aligned, each of those pages has a title of at least 1 character, tableOfContentsConfig.dotLeaders is DOTS, DASHES or NONE, and signaturePageConfig.labelLines holds up to 5 lines of {\"enabled\", \"label\"}, at least one enabled, each enabled one with a label. A report's pdfTitleConfigs.layout is left_aligned or center_aligned, and a row sits inside at most 4 groups. A value outside these is refused, unless the stored layout holds it and it is sent back unchanged. A TEMPLATE's templateResourceId sent back unchanged is still refused when packTemplates no longer lists its template. A layout holds at most 20,000 rows, columns, and other items, with 160,000 fields in all, and a longer one is refused with 422, even when sent back unchanged. A changed layout of a report pack holds at most 2,000, with 16,000 fields.",
           "type": "string"
         },
         "templateName": {
@@ -45800,6 +45874,95 @@
           }
         ],
         "summary": "Search Background Jobs",
+        "tags": [
+          "Background Jobs"
+        ]
+      }
+    },
+    "/api/v1/background-jobs/{resourceId}": {
+      "get": {
+        "description": "Get the status and row counts of an asynchronous job by its ID: the `jobId` that a bulk operation returns, or the `backgroundJobId` that a file upload returns. A new job can take a few seconds to appear, so retry a 404 received right after the ID was returned. The job is over when its status is SUCCESS, PARTIAL_SUCCESS, FAILED, or CANCELLED; for PARTIAL_SUCCESS and FAILED, `errorDetails` holds the reasons. Requires Admin access to Sales or Purchases.",
+        "operationId": "get-background-job",
+        "parameters": [
+          {
+            "description": "Resource ID of the background job.",
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/BaseResponse"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/BackgroundJob"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get Background Job",
         "tags": [
           "Background Jobs"
         ]
@@ -70913,7 +71076,7 @@
           "503": {
             "description": "The service is busy with other reports (error_type BODY_BUSY, with Retry-After), or the request timed out: the pack was still rendering after 5 minutes.",
             "schema": {
-              "type": "string"
+              "$ref": "#/definitions/ErrorResponse"
             }
           }
         },
@@ -82221,7 +82384,7 @@
     },
     "/api/v1/me/organizations": {
       "get": {
-        "description": "Returns every organization the authenticated user is allowed to access. User-scoped: no organization header is required, so a connector token can enumerate its organizations and target one per request. When the token was authorized for a single organization, boundOrganizationResourceId names it and the list is restricted to that organization; the field is empty when the authorization did not pin the token to a single organization.",
+        "description": "Returns every organization the authenticated user can access with this token. No organization header is required, so a connector token can list its organizations and target one per request. When the token was authorized for a single organization, only that organization is listed and boundOrganizationResourceId names it. A token that is instead limited to a list of organizations, even a list of one, lists only those, and boundOrganizationResourceId is then empty.",
         "operationId": "list-me-organizations",
         "produces": [
           "application/json"
@@ -82253,6 +82416,12 @@
           },
           "500": {
             "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/APIError"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "schema": {
               "$ref": "#/definitions/APIError"
             }
@@ -89960,7 +90129,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Create a PDF template for one template type. The new template starts from the organization's default template of that type: its layout, with any templateSettings sent merged onto it, and, without styleCode, its style. In the merge an object merges key by key at every depth, and a list, a value or null replaces what the default holds, so send only what should differ. When the organization has no template of the type, templateSettings is stored as sent and must be the whole layout. A new template is never the default: make it one with Update PDF Template and isDefault true. An organization holds up to 100 templates of each type. A changed logo, letterhead or payment QR code must be an image uploaded for this organization with Upload PDF Template Image: pass the file it returns. A new image is checked to exist: one not found is refused with 422, and a request whose image could not be checked is refused with 503 and can be sent again. The layout takes the settings List PDF Template Layout Settings lists for the template type, with their values and bounds: any other key, at any depth and in the objects of a list, is refused with 422, even one the document printer reads, and so is a value of the wrong kind or out of its choices or bounds, a required label left empty, or a set of widths that does not add up to 100. A key or value the default template holds is not refused when sent unchanged. A refused key that looks like a misspelling names the setting meant. A colorTheme other than default for a template drawn in a style that prints no colour (STYLE_CODE_CLASSIC or STYLE_CODE_BENTO) is refused too. One refusal lists every problem of the request.",
+        "description": "Create a PDF template for one template type. The new template starts from the organization's default template of that type: its layout, with any templateSettings sent merged onto it, and, without styleCode, its style. In the merge an object merges key by key at every depth, and a list, a value or null replaces what the default holds, so send only what should differ. When the organization has no template of the type, templateSettings is stored as sent and must be the whole layout. A new template is never the default: make it one with Update PDF Template and isDefault true. An organization holds up to 100 templates of each type. A changed logo, letterhead or payment QR code must be an image uploaded for this organization with Upload PDF Template Image: pass the file it returns. A new image is checked to exist: one not found is refused with 422, and a request whose image could not be checked is refused with 503 and can be sent again. The layout takes the settings List PDF Template Layout Settings lists for the template type, with their values and bounds: any other key, at any depth and in the objects of a list, is refused with 422, even one the document printer reads, and so is a value of the wrong kind or out of its choices or bounds, a required label left empty, or a set of widths that does not add up to 100. A key or value the default template holds is not refused when sent unchanged. templateSettings holds at most 2,000 rows, columns, and other items, with 16,000 fields in all, and a longer one is refused with 422. A refused key that looks like a misspelling names the setting meant. A colorTheme other than default for a template drawn in a style that prints no colour (STYLE_CODE_CLASSIC or STYLE_CODE_BENTO) is refused too. One refusal lists every problem of the request.",
         "operationId": "create-pdf-template",
         "parameters": [
           {
@@ -90612,7 +90781,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Update a PDF template's name, layout, style, or page order, or make it the default for its template type. Fields left out keep their current values. templateSettings is not merged as on Create PDF Template: it replaces the stored layout in full, and a key left out of it is removed, so read the template, change what you need, and send the whole layout back. isDefault true makes this template the default, and the template that was the default stops being one. The template type cannot be changed: a request that sends templateType, or any other field not listed here, is rejected with 400. A locked template (controlFlag true) cannot be updated. A changed logo, letterhead or payment QR code must be an image uploaded for this organization with Upload PDF Template Image: pass the file it returns. A new image is checked to exist: one not found is refused with 422, and a request whose image could not be checked is refused with 503 and can be sent again. The layout takes the settings List PDF Template Layout Settings lists for the template type, with their values and bounds: any other key, at any depth and in the objects of a list, is refused with 422, even one the document printer reads, and so is a value of the wrong kind or out of its choices or bounds, a required label left empty, or a set of widths that does not add up to 100. A key or value the stored layout holds is not refused when sent back unchanged. A refused key that looks like a misspelling names the setting meant. A changed colorTheme other than default for a template drawn in a style that prints no colour (STYLE_CODE_CLASSIC or STYLE_CODE_BENTO) is refused too. One refusal lists every problem of the request.",
+        "description": "Update a PDF template's name, layout, style, or page order, or make it the default for its template type. Fields left out keep their current values. templateSettings is not merged as on Create PDF Template: it replaces the stored layout in full, and a key left out of it is removed, so read the template, change what you need, and send the whole layout back. isDefault true makes this template the default, and the template that was the default stops being one. The template type cannot be changed: a request that sends templateType, or any other field not listed here, is rejected with 400. A locked template (controlFlag true) cannot be updated. A changed logo, letterhead or payment QR code must be an image uploaded for this organization with Upload PDF Template Image: pass the file it returns. A new image is checked to exist: one not found is refused with 422, and a request whose image could not be checked is refused with 503 and can be sent again. The layout takes the settings List PDF Template Layout Settings lists for the template type, with their values and bounds: any other key, at any depth and in the objects of a list, is refused with 422, even one the document printer reads, and so is a value of the wrong kind or out of its choices or bounds, a required label left empty, or a set of widths that does not add up to 100. A key or value the stored layout holds is not refused when sent back unchanged. templateSettings holds at most 2,000 rows, columns, and other items, with 16,000 fields in all, and a longer one is refused with 422, even when sent back unchanged. A refused key that looks like a misspelling names the setting meant. A changed colorTheme other than default for a template drawn in a style that prints no colour (STYLE_CODE_CLASSIC or STYLE_CODE_BENTO) is refused too. One refusal lists every problem of the request.",
         "operationId": "update-pdf-template",
         "parameters": [
           {

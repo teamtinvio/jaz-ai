@@ -553,7 +553,7 @@ Create or update items in bulk (max 500). Provide `resourceId` to update (partia
 { "data": { "jobId": "uuid", "status": "QUEUED", "totalRecords": 2 } }
 ```
 
-Asynchronous: poll `POST /background-jobs/search` with the `jobId` as `resourceId` until `SUCCESS`, `FAILED` or `PARTIAL_SUCCESS`; a refused row fails alone and is listed in `errorDetails` (`rowIndex` 0-based). Create defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`. Update: only send changed fields; a left-out `blockInsufficientDeductions` keeps the saved value. A row that changes a saved inventory item's `costingMethod` fails with `CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM`.
+Asynchronous: read `GET /background-jobs/{jobId}` until the job is over (section 23, in endpoints-bulk-edits.md); a refused row fails alone and is listed in `errorDetails` (`rowIndex` 0-based). Create defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`. Update: only send changed fields; a left-out `blockInsufficientDeductions` keeps the saved value. A row that changes a saved inventory item's `costingMethod` fails with `CANNOT_CHANGE_COSTING_METHOD_FOR_INVENTORY_ITEM`.
 
 ---
 

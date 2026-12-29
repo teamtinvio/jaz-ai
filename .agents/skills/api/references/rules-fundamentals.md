@@ -36,14 +36,15 @@ Part of the jaz-api skill. [SKILL.md](../SKILL.md) holds the reading order and t
 22. **CoA code mapping: match by NAME, not code**; pre-existing accounts may have different codes. Resource IDs are the universal identifier.
 
 ### Bulk Upsert (Items, Contacts & Rates)
-- **Items bulk-upsert** (`POST /items/bulk-upsert`): max 500 per call. Provide `resourceId` per item to update (partial: only changed fields needed, server preserves existing values). Omit `resourceId` to create (defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`). **ASYNC**: returns `{ jobId, status, totalRecords }`; poll `search_background_jobs` by `resourceId`. A refused row fails alone (`PARTIAL_SUCCESS`).
-- **Contacts bulk-upsert** (`POST /contacts/bulk-upsert`): max 500 per call. Provide `resourceId` to update (partial), omit to create. `billingName` required for create. **ASYNC**: returns `{ jobId, status: "QUEUED", totalRecords }`. Poll `search_background_jobs` with `filter: {resourceId:{eq:jobId}}` until status is `SUCCESS`, `FAILED`, or `PARTIAL_SUCCESS`. Unlike items, contacts bulk-upsert is asynchronous.
+- **Items bulk-upsert** (`POST /items/bulk-upsert`): max 500 per call. Provide `resourceId` per item to update (partial: only changed fields needed, server preserves existing values). Omit `resourceId` to create (defaults: `status=ACTIVE`, `itemCategory=NON_INVENTORY`). **ASYNC**: returns `{ jobId, status, totalRecords }`; see Background Jobs below. A refused row fails alone (`PARTIAL_SUCCESS`).
+- **Contacts bulk-upsert** (`POST /contacts/bulk-upsert`): max 500 per call. Provide `resourceId` to update (partial), omit to create. `billingName` required for create. **ASYNC**, as for items.
 - **Rates bulk-upsert** (`POST /organization/currencies/rates/bulk-upsert`): max 500 per call. Requires `rateDirection` per rate (`FUNCTIONAL_TO_SOURCE` or `SOURCE_TO_FUNCTIONAL`). **Auto-enables currencies not yet enabled in the org**; no need to call `add_currency` first. Response: `{ resourceId: null, resourceIds: [...] }`.
 
 ### Background Jobs (Universal Async Tracking)
 - **ANY operation that returns a `jobId`** can be polled via `search_background_jobs`. This includes: contacts bulk-upsert (`UPSERT_CONTACTS`), items bulk-upsert (`UPSERT_ITEMS`), bank statement import (`PROCESS_BANK_STATEMENT_FILES`), and magic processing (`MAGIC_TRANSACTION_*`).
 - **🚨 CRITICAL: Filter by `resourceId`, NOT `jobId`**; `filter: {jobId:{eq:...}}` is silently ignored (returns ALL jobs). Must use `filter: {resourceId:{eq:theJobId}}`. The response field is named `jobId` but the filter path is `resourceId`.
-- **Poll until terminal status**: `SUCCESS`, `FAILED`, or `PARTIAL_SUCCESS`. Use `processedCount`, `failedCount`, `totalRecords` for progress. `PARTIAL_SUCCESS` means some records succeeded and some failed; check `errorDetails` array for per-record errors.
+- **Over REST, read one job with `GET /background-jobs/{jobId}`.** A new job can take a few seconds to appear, so retry a 404 right after the ID was returned. Needs Admin access to Sales or Purchases, like the search.
+- **Poll until it is over**: `SUCCESS`, `PARTIAL_SUCCESS`, `FAILED` or `CANCELLED`. A loop that leaves out `CANCELLED` can wait forever. Use `processedCount`, `failedCount`, `totalRecords` for progress. `PARTIAL_SUCCESS` means some records succeeded and some failed; check `errorDetails` array for per-record errors.
 - **`startedAt` filter does NOT work**; use `createdAt` for date range filtering.
 - **`errorDetails` is `[]` (empty array) on success**, not `null`.
 - **Known jobTypes**: `UPSERT_CONTACTS`, `UPSERT_ITEMS`, `PROCESS_BANK_STATEMENT_FILES`, `MAGIC_TRANSACTION_PURCHASE`, `MAGIC_TRANSACTION_SALE`, `MAGIC_TRANSACTION_SALE_CREDIT_NOTE`.

@@ -18,7 +18,7 @@ POST /api/v1/quick-fix/{entity}/line-items
 
 ### Entities (grouped by domain)
 
-**ARAP**: `invoices`, `bills`, `customer-credit-notes`, `supplier-credit-notes`
+**Documents**: `invoices`, `bills`, `customer-credit-notes`, `supplier-credit-notes`
 **Accounting**: `journals`, `cash-entries`
 **Schedulers**: `sale-schedules`, `purchase-schedules`, `subscription-schedules`, `journal-schedules`
 **Orders (line items only)**: `sale-orders`, `sale-quotes`, `purchase-orders`, `purchase-requests`. There is no `POST /api/v1/quick-fix/{order-entity}` route.
@@ -38,7 +38,7 @@ POST /api/v1/quick-fix/bills
 }
 ```
 
-### Line-Item-Level Request (ARAP, Accounting, Orders)
+### Line-Item-Level Request (Documents, Accounting, Orders)
 
 ```json
 POST /api/v1/quick-fix/invoices/line-items
@@ -365,14 +365,20 @@ The summary (one row per document) endpoints `POST /api/v1/invoices/bulk-upsert`
 
 ---
 
-## 23. Background Jobs Search
+## 23. Background Jobs
+
+Every operation that answers with a `jobId` runs as a background job. It is over when its `status` is `SUCCESS`, `PARTIAL_SUCCESS`, `FAILED` or `CANCELLED`; wait for all four. For `PARTIAL_SUCCESS` and `FAILED`, `errorDetails` holds the reasons. Both requests need Admin access to Sales or Purchases.
+
+### GET /api/v1/background-jobs/{jobId}
+
+One job by its ID: the `jobId` a bulk operation returned, or the `backgroundJobId` a file upload returned. Answers `{ "data": { ... } }` with the fields of a search row below. A new job can take a few seconds to appear, so retry a 404 received right after the ID was returned.
 
 ### POST /api/v1/background-jobs/search
 
-🚨 **CRITICAL**: Filter by `resourceId` (NOT `jobId`). `filter.jobId.eq` is silently ignored.
+Finds jobs by status, type or date. To filter by job ID, use `resourceId`: `filter.jobId` is silently ignored and returns every job.
 
 ```json
-// Request: look up a specific job
+// Request: one job by its ID
 {
   "filter": { "resourceId": { "eq": "job-uuid-abc-123" } },
   "limit": 1
@@ -404,5 +410,3 @@ The summary (one row per document) endpoints `POST /api/v1/invoices/bulk-upsert`
   "totalPages": 1
 }
 ```
-
-Terminal statuses: `SUCCESS`, `FAILED`, `PARTIAL_SUCCESS`. On `PARTIAL_SUCCESS`, `errorDetails` contains per-record errors.

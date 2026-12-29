@@ -290,7 +290,8 @@
       "path": "/employees/payruns/active",
       "label": "Active",
       "aliases": [
-        "payruns"
+        "payruns",
+        "employee payruns"
       ]
     },
     {
@@ -657,6 +658,11 @@
       "key": "mailbox.gst-returns.in-progress",
       "path": "/mailbox/gst-returns/in-progress",
       "label": "In Progress"
+    },
+    {
+      "key": "mailbox.gst-returns.resubmission",
+      "path": "/mailbox/gst-returns/resubmission",
+      "label": "Resubmission"
     },
     {
       "key": "mailbox.invoicenow.received",
@@ -1892,6 +1898,11 @@
       "label": "Set To End"
     },
     {
+      "key": "scheduled.bills.transactions.action-needed",
+      "path": "/scheduled/bills/transactions/action-needed",
+      "label": "Action Needed"
+    },
+    {
       "key": "scheduled.bills.transactions.active",
       "path": "/scheduled/bills/transactions/active",
       "label": "Active",
@@ -1927,6 +1938,11 @@
       "label": "Set To End"
     },
     {
+      "key": "scheduled.invoices.transactions.action-needed",
+      "path": "/scheduled/invoices/transactions/action-needed",
+      "label": "Action Needed"
+    },
+    {
       "key": "scheduled.invoices.transactions.active",
       "path": "/scheduled/invoices/transactions/active",
       "label": "Active",
@@ -1960,6 +1976,11 @@
       "key": "scheduled.journals.line-items.set-to-end",
       "path": "/scheduled/journals/line-items/set-to-end",
       "label": "Set To End"
+    },
+    {
+      "key": "scheduled.journals.transactions.action-needed",
+      "path": "/scheduled/journals/transactions/action-needed",
+      "label": "Action Needed"
     },
     {
       "key": "scheduled.journals.transactions.active",
@@ -3720,7 +3741,11 @@
       "urlTemplate": "?modal=import-payruns",
       "mountPath": "/home",
       "label": "Import Payruns",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "import payruns",
+        "import payrun"
+      ]
     },
     {
       "key": "employees.modal.new-claim",
@@ -3756,7 +3781,8 @@
       "label": "New Payrun",
       "requiresId": false,
       "aliases": [
-        "new payrun"
+        "new payrun",
+        "employee payrun"
       ]
     },
     {
@@ -3963,6 +3989,15 @@
       "mountPath": "/fixed-assets/register/active",
       "label": "View Fixed Asset",
       "requiresId": true
+    },
+    {
+      "key": "inventory.modal.recompute-average-cost",
+      "resource": "inventory",
+      "modalType": "recompute-average-cost",
+      "urlTemplate": "?modal=recompute-average-cost",
+      "mountPath": "/inventory/balances/all-items",
+      "label": "Recompute Average Cost",
+      "requiresId": false
     },
     {
       "key": "inventory.modal.view-inventory",
@@ -6038,7 +6073,13 @@
       "urlTemplate": "?modal=usage",
       "mountPath": "/home",
       "label": "Usage",
-      "requiresId": false
+      "requiresId": false,
+      "aliases": [
+        "usage",
+        "transaction limits",
+        "usage limits",
+        "limits"
+      ]
     },
     {
       "key": "settings.modal.user_management",
@@ -6276,6 +6317,7 @@
             "delete-batch",
             "cancel-batch",
             "show-loader",
+            "sg-gst-file-online",
             "fastfile-terms-summary"
           ]
         }
@@ -6380,23 +6422,31 @@
             "employee-view-payslip",
             "payrun-delete",
             "payrun-add-employees",
+            "payrun-new-employee",
             "payrun-edit-payslip",
             "payrun-preview-payslip",
             "payrun-view-payslip",
             "payrun-finalize",
+            "payrun-finalize-and-record-payout",
+            "payrun-finalize-and-disburse-payout",
             "payrun-record-payout",
             "payrun-disburse-payout",
             "payrun-unpost",
             "payrun-edit-payslip-template",
             "payrun-void",
             "payrun-edit-void-notes",
+            "payrun-payslip-emails",
+            "payrun-edit-employee",
             "payrun-convert-to-active",
             "payrun-submit-for-approval",
             "payrun-approve",
             "payrun-request-changes",
             "payrun-reject",
             "payrun-cancel",
-            "payruns-finalize"
+            "payruns-finalize",
+            "payruns-finalize-and-record-payout",
+            "payruns-finalize-and-disburse-payout",
+            "payruns-reject"
           ]
         },
         {
@@ -6779,6 +6829,10 @@
             "assign-expenses",
             "purchase-link-existing-order",
             "purchase-unlink-order",
+            "purchase-link-orders",
+            "purchase-unlink-order-part",
+            "purchase-order-over-linked",
+            "purchase-order-pick-unbalanced",
             "purchase-unlink-request"
           ]
         },
@@ -6948,6 +7002,10 @@
             "edit-text-row",
             "sale-link-existing-order",
             "sale-unlink-order",
+            "sale-link-orders",
+            "sale-unlink-order-part",
+            "sale-order-over-linked",
+            "sale-order-pick-unbalanced",
             "sale-unlink-quote"
           ]
         },
@@ -7144,7 +7202,8 @@
             "arrange_callback",
             "new_invite_code",
             "edit_invite_code",
-            "delete_invite_code"
+            "delete_invite_code",
+            "skipped_records"
           ]
         },
         {
@@ -7173,6 +7232,7 @@
     "onboard",
     "reason",
     "maxCustomUsers",
+    "emailRecipientLimit",
     "usageCategory",
     "usageItem",
     "menu_modal",

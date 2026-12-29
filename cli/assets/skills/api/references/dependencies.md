@@ -63,7 +63,7 @@ Resources MUST be created in this order. Steps at the same level can run in para
 
 ### Level 4: Settlements (parallel)
 - `POST /invoices/{id}/payments` → record invoice payments (needs invoice + bank account)
-- `POST /bills/{id}/payments` → record bill payments (needs bill + bank account; fixed in PR #112)
+- `POST /bills/{id}/payments` → record bill payments (needs bill + bank account)
 - `POST /customer-credit-notes` → create customer CNs (needs contacts)
 - `POST /supplier-credit-notes` → create supplier CNs (needs contacts)
 - `POST /invoices/{id}/credits` → apply CNs to invoices (needs invoice + CN IDs)

@@ -76,6 +76,92 @@ Paging one of these by page number reads overlapping windows: duplicates in, the
 
 ---
 
+## Safe Retries
+
+A create can succeed although its answer never reaches you. Send it again as it is, and there can be two records. **Never repeat a failed create blindly**: send it with an `Idempotency-Key`, or look the record up first.
+
+This section is for requests you send to the API yourself. With the MCP tools or `clio`, look the record up before you repeat a create.
+
+### Send a create so that it can be repeated
+
+1. Make a new key for each new request, such as a UUID (up to 255 bytes), and send it as `Idempotency-Key`. Keep the key with the exact bytes of the body.
+2. On an invoice, send `reference` and not `autoReference`, so that you can find the invoice by it (jaz-api rule 104 says where a number comes from). A second invoice is refused with `DUPLICATE_SALE_REFERENCE` only if an invoice that is not a draft already has the reference. A draft that is not submitted for approval is always accepted.
+3. After an unclear answer, send the same bytes to the same path with the same key, and add `Idempotency-Resend: true`. If the first request succeeded, you get its answer again.
+
+### What to do with each answer
+
+Take the first row that fits.
+
+| Answer | What it means | Do |
+|---|---|---|
+| 200 to 299 | Done. `Idempotent-Replayed: true` marks the saved answer of the first request | Nothing. With `Idempotent-Replay-Truncated: true` the body holds only the IDs: GET the record. If it returned a `jobId`, follow the job ([section 23](./endpoints-bulk-edits.md#23-background-jobs)) |
+| Any status with `Idempotency-Outcome: unknown` (such as 409 `idempotency_outcome_unknown`) | The record may exist | Wait the seconds in `Idempotency-Settles-In` if it is there, then look the record up. Count from the answer that sent you here, and do not send the request again with the same key: the wait can start again. Use a new key only if the record does not exist |
+| 401 with `Idempotency-Outcome: not_run` | Refused at sign-in. This request created nothing, but an earlier one with the key may have | Sign in again, then send the same request with the same key. With a different API key, look the record up first: it does not share keys with the old one |
+| 409 `idempotency_in_progress` | The first request is running, or its record may still be saving | Send the same request again after `Retry-After` |
+| 503 `idempotency_unavailable` or `server_busy` | This request was not run, but an earlier one with the key may have been | Send the same request again after `Retry-After` |
+| 429, any other 5xx, or no answer | Unclear | Send the same request again, after `Retry-After` if it is there |
+| 422 `idempotency_key_reused` | The key belongs to a different request | For a new request, use a new key. If this is a corrected version of the first one, look the record up and use a new key only if it does not exist |
+| 422 `idempotency_key_not_supported` | See "Where a key works" | Send it without the header. After an unclear answer, look the record up first |
+| 413 | Too large, or too many records | Send fewer records at a time, each request with a new key |
+| Any other 4xx | This request was refused, but an earlier one with the key may have created the record | Correct it and send it with the same key |
+
+"The same request" means the same bytes, path and key, with `Idempotency-Resend: true`.
+
+### Looking the record up
+
+- **Wait before you trust an empty result.** A record can still appear up to 20 minutes after you last sent the request, and up to an hour if the request starts a background job.
+- **If the request starts a background job, check the job too** ([section 23](./endpoints-bulk-edits.md#23-background-jobs)). While it is queued or processing, it can still create records.
+
+### Where a key works
+
+- **Takes a key**: `POST` requests that create something, such as documents, payments, refunds, journals, cash entries, contacts, items, order conversions, reconciliations and most bulk upserts.
+- **Refuses a key (422)**: actions on a record that exists (approve, submit, void, Quick Fix), file uploads, a request over 2 MB, and a partner key. Some requests, such as payrun payouts and jots, take what makes a repeat safe in the body instead.
+- **Ignores a key**: `GET`, `PUT`, `PATCH`, `DELETE`, searches, previews and calculators.
+- **Its own rules**: the SQL export (jaz-pseudo-sql skill).
+- A key counts for 7 days, for one user or API key, one organization and the exact path. A new API key is a new caller, so finish your retries before you replace one.
+
+### Example
+
+```js
+// Node.js 18+. Save key and body before the first call. After a restart, call it again with sentBefore = true.
+const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
+async function createInvoice(key, body, sentBefore = false) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let res, text;
+    try {
+      res = await fetch("https://api.getjaz.com/api/v1/invoices", {
+        method: "POST",
+        headers: {
+          "x-jk-api-key": process.env.JAZ_API_KEY,
+          "Content-Type": "application/json",
+          "Idempotency-Key": key,
+          ...((sentBefore || attempt > 0) && { "Idempotency-Resend": "true" }),
+        },
+        body, // the same string every time
+      });
+      text = await res.text();
+    } catch {
+      await sleep(2 ** attempt); // no answer
+      continue;
+    }
+    if (res.ok) return JSON.parse(text);
+    if (res.headers.get("Idempotency-Outcome") === "unknown") {
+      const wait = res.headers.get("Idempotency-Settles-In") ?? 0;
+      throw new Error(`May exist: search for the reference after ${wait} seconds`);
+    }
+    const running = res.status === 409 && text.includes("idempotency_in_progress");
+    if (!running && res.status !== 429 && res.status < 500) throw new Error(text); // refused
+    const wait = Number(res.headers.get("Retry-After") ?? 2 ** attempt);
+    if (wait > 60) throw new Error(`Send the same request again after ${wait} seconds`);
+    await sleep(wait);
+  }
+  throw new Error("No clear answer yet: send the same request again later");
+}
+```
+
+---
+
 ## Auto-Wrapping (NormalizeToArray)
 
 Middleware on payment, credit, and refund endpoints automatically wraps a flat JSON object into an array. Both formats work:
@@ -153,7 +239,7 @@ Create and update endpoints accept alias field names (`issueDate` for `valueDate
 | 21. Scheduler GET/PUT/DELETE | [endpoints-schedules-reports.md](./endpoints-schedules-reports.md) |
 | 22. Contacts Bulk Upsert | [endpoints-bulk-edits.md](./endpoints-bulk-edits.md) |
 | 22a. Invoice, Bill and Credit Note Bulk Imports (with payment) | [endpoints-bulk-edits.md](./endpoints-bulk-edits.md) |
-| 23. Background Jobs Search | [endpoints-bulk-edits.md](./endpoints-bulk-edits.md) |
+| 23. Background Jobs | [endpoints-bulk-edits.md](./endpoints-bulk-edits.md) |
 | 24. Export Records | [endpoints-schedules-reports.md](./endpoints-schedules-reports.md) |
 | 25. Jots (Judgment Journal) | [endpoints-transactions.md](./endpoints-transactions.md) |
 | 26. Bank Rules CRUD | [endpoints-banking-magic.md](./endpoints-banking-magic.md) |
@@ -167,4 +253,4 @@ Create and update endpoints accept alias field names (`issueDate` for `valueDate
 
 ---
 
-*Last updated: 2026-11-27 (added Data Transfer, section 33). Previous: 2026-11-26 (added PDF Templates, section 30, Email Templates, section 31, and Signature Profiles, section 32). Previous: 2026-11-25 (split by domain into the files indexed above). Previous: 2026-11-06 (Collaboration mentions are markup in `content`). Previous: 2026-11-05 (added Collaboration, section 29). Previous: 2026-09-24 (added Report Templates, section 28). Previous: 2026-09-23 (added Unapplied Payments, section 27). Previous: 2026-09-13 (added Bank Rules CRUD, section 26). Previous: 2026-07-11 (added Jots judgment journal, section 25). Previous: 2026-04-09, added Contacts bulk-upsert (22), Background Jobs search (23), Export Records (24). 2026-03-13: Payment record CRUD, nano-classifier, scheduler GET/PUT/DELETE.*
+*Last updated: 2026-12-29 (added Safe Retries, and Get Background Job in section 23). Previous: 2026-11-27 (added Data Transfer, section 33). Previous: 2026-11-26 (added PDF Templates, section 30, Email Templates, section 31, and Signature Profiles, section 32). Previous: 2026-11-25 (split by domain into the files indexed above). Previous: 2026-11-06 (Collaboration mentions are markup in `content`). Previous: 2026-11-05 (added Collaboration, section 29). Previous: 2026-09-24 (added Report Templates, section 28). Previous: 2026-09-23 (added Unapplied Payments, section 27). Previous: 2026-09-13 (added Bank Rules CRUD, section 26). Previous: 2026-07-11 (added Jots judgment journal, section 25). Previous: 2026-04-09, added Contacts bulk-upsert (22), Background Jobs search (23), Export Records (24). 2026-03-13: Payment record CRUD, nano-classifier, scheduler GET/PUT/DELETE.*

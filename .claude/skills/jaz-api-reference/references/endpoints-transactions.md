@@ -65,7 +65,7 @@ A full replace: a header field the body leaves out is reset, so send the stored 
 
 Same structure as invoices. All field names identical. FX currency rules also apply; use `currency` object form (see Section 7 FX notes).
 
-**Bill payments**: The standalone `POST /bills/{id}/payments` endpoint was broken (nil pointer dereference in the API backend), **fixed in backend PR #112**. Both standalone and embedded payment approaches now work. The embed-in-creation pattern remains a valid alternative:
+**Bill payments**: record a payment on a saved bill with `POST /bills/{id}/payments` (section 11), or embed it when you create the bill:
 
 ```json
 // Request: Bill with embedded payment:
@@ -95,7 +95,7 @@ Same structure as invoices. All field names identical. FX currency rules also ap
 
 The `payments` array uses the same 6-field structure as standalone payments. production clients uses embedded payments for bills.
 
-**Note**: Bill payments do NOT support `TransactionFeeCollected` (model field missing). Only invoice payments support collected transaction fees.
+**Note**: Bill payments do NOT support `TransactionFeeCollected`. Only invoice payments support collected transaction fees.
 
 ### PUT /api/v1/bills/{resourceId}
 
@@ -270,8 +270,8 @@ Shared delete endpoint for ALL cash entry types (cash-in, cash-out, cash-transfe
 
 ## 11. Payments
 
-### POST /api/v1/invoices/{invoiceResourceId}/payments (WORKS)
-### POST /api/v1/bills/{billResourceId}/payments (FIXED in PR #112)
+### POST /api/v1/invoices/{invoiceResourceId}/payments
+### POST /api/v1/bills/{billResourceId}/payments
 
 ```json
 // Request:
@@ -300,9 +300,9 @@ Shared delete endpoint for ALL cash entry types (cash-in, cash-out, cash-transfe
 
 Always wrap in `{ payments: [...] }` even for single payment.
 
-**Bill payments standalone endpoint**: Was broken (nil pointer dereference), **fixed in backend PR #112**. Now works for basic payments. Embed-in-creation pattern also remains valid (see Section 8). production clients uses embedded payments for bills.
+A bill payment can also be embedded when you create the bill (section 8).
 
-**TransactionFeeCollected**: NOT supported on bill payments (model field missing in the API backend). Only invoice payments support collected transaction fees.
+**TransactionFeeCollected**: NOT supported on bill payments. Only invoice payments support collected transaction fees.
 
 ---
 
@@ -645,7 +645,7 @@ reason is recorded.
 // Response: 202 (async job handle, NOT the outcome)
 { "data": { "jobId": "...", "status": "...", "totalRecords": 12, "totalChunks": 1, "subscriptionFBPath": "..." } }
 ```
-Poll the result with `POST /api/v1/background-jobs/search` (section 23, in endpoints-bulk-edits.md); the 202 only means
+Poll the result with `GET /api/v1/background-jobs/{jobId}` (section 23, in endpoints-bulk-edits.md); the 202 only means
 the job was accepted.
 
 ---

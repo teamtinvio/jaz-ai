@@ -34,7 +34,7 @@ A what-if on a loan is `preview_loan_schedule` and on a hire purchase `calculate
 ## Bulk operations
 
 - Find & fix (recode) many records: `preview_ledger_find_fix`, then apply once the user confirms.
-- `bulk_upsert_*` tools accept up to 500 rows per call. Async tools return a `jobId`; poll `search_background_jobs(filter:{resourceId:{eq:jobId}})` until SUCCESS / FAILED / PARTIAL_SUCCESS.
+- `bulk_upsert_*` tools accept up to 500 rows per call. Async tools return a `jobId`; poll `search_background_jobs(filter:{resourceId:{eq:jobId}})` until SUCCESS / PARTIAL_SUCCESS / FAILED / CANCELLED.
 - On `PARTIAL_SUCCESS`: succeeded rows are committed. Inspect `errorDetails[].rowIndex` and re-submit only failed rows.
 - Sync `bulk_upsert_chart_of_accounts` returns `failedRows[]` inline, no polling.
 

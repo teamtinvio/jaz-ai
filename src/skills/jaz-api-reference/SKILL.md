@@ -16,7 +16,7 @@ description: >-
 license: MIT
 compatibility: Uses Jaz OAuth by default; organization API keys remain supported. Works with Claude Code, Google Antigravity, OpenAI Codex, GitHub Copilot, Cursor, and any agent that reads markdown. Load the jaz-api skill alongside this one.
 metadata:
-  version: "11.4.1"
+  version: "11.4.2"
 ---
 
 # Jaz API Reference Skill
@@ -33,7 +33,7 @@ The **jaz-api** skill holds the rest: the numbered rules (production gotchas), t
 
 | File | Read it for |
 |------|-------------|
-| [references/endpoints.md](references/endpoints.md) | Start here. Conventions every endpoint shares (base URL, auth, date format, pagination, success codes, auto-wrapping) and the index of which file holds each endpoint section |
+| [references/endpoints.md](references/endpoints.md) | Start here. Conventions every endpoint shares (base URL, auth, date format, pagination, success codes, safe retries, auto-wrapping) and the index of which file holds each endpoint section |
 | [references/endpoints-master-data.md](references/endpoints-master-data.md) | Organization, chart of accounts, tax profiles, currencies and rates, contacts, items, tags, custom fields, inventory items and balances, contact groups, bookmarks, catalogs, nano classifiers |
 | [references/endpoints-transactions.md](references/endpoints-transactions.md) | Invoices, bills, journals, cash entries, payments and payment records, credit notes and refunds, cash transfers, attachments, transfer trial balance, approvals, jots, unapplied payments, comments and notifications |
 | [references/endpoints-banking-magic.md](references/endpoints-banking-magic.md) | Jaz Magic extraction, bank records, the cashflow ledger search, deposits, bank rules |
@@ -48,5 +48,6 @@ The **jaz-api** skill holds the rest: the numbered rules (production gotchas), t
 ## By task
 
 - **Building a create or update body**: the endpoint's section in its domain file (find it in the `endpoints.md` index), then jaz-api's `field-map.md` for names you would guess wrong.
+- **Retrying a create**: `endpoints.md` → Safe Retries, before you send the first one.
 - **Writing a search**: `search-reference.md` for the fields an endpoint filters and sorts on, `search-enums.md` for the values a field accepts, `search-syntax.md` for a `query` string.
 - **Does an endpoint for X exist?**: `full-api-surface.md`. It catalogues the endpoints clio wraps, not the whole REST surface; its header says where the complete list lives.

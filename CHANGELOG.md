@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.4.2] - 2026-12-29
+
+### Added
+- API reference skill: Safe Retries, how to send a create with an `Idempotency-Key` so that repeating it makes no second record, and what to do with each answer. For requests you send to the API yourself.
+- API skills: read one background job by its ID over REST (`GET /background-jobs/{jobId}`).
+
+### Fixed
+- The skills no longer say to retry a failed create. After a timeout or a server error the record may exist: look it up first.
+- The skills name `CANCELLED` as a final status of a background job. An agent that follows them stops waiting for a cancelled job.
+- README: links that open on GitHub, the second Claude Code install step, where to create an API key, and one place for each fact.
+
 ## [11.4.1] - 2026-12-29
 
 ### Fixed

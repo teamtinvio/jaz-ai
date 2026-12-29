@@ -22,77 +22,54 @@
 ## Contents
 
 - [Install · 30 seconds](#install--30-seconds)
+  - [Remote connector · no install](#remote-connector--no-install)
+  - [Microsoft 365 Copilot · Copilot Studio](#microsoft-365-copilot--copilot-studio)
+  - [OpenAI Responses API](#openai-responses-api)
+  - [Local MCP server](#local-mcp-server)
+  - [Skills only](#skills-only)
 - [Sign in with OAuth](#sign-in-with-oauth)
-- [How many tools is it?](#how-many-tools-is-it)
-- [What you get](#what-you-get)
-- [Three layers](#three-layers)
+  - [Choose the organization](#choose-the-organization)
+  - [API keys and personal access tokens](#api-keys-and-personal-access-tokens)
+  - [Your own application](#your-own-application)
 - [Quick start](#quick-start)
-- [Token economics + speed](#token-economics--speed)
-- [For AI agents](#for-ai-agents)
+- [What you get](#what-you-get)
+  - [Skills, CLI, MCP](#skills-cli-mcp)
+  - [What each skill teaches](#what-each-skill-teaches)
+  - [How many tools is it?](#how-many-tools-is-it)
 - [For accountants](#for-accountants)
 - [Jaz Kit · run your practice](#jaz-kit--run-your-practice)
-- [Reference](#reference)
 - [Troubleshooting](#troubleshooting)
+- [Reference](#reference)
 - [Privacy & security](#privacy--security)
 - [Support](#support)
 - [License](#license)
-
-For a guided setup, copy the [Jaz agent setup prompt](agent-setup-prompt.md) and paste it into your agent. It will help you choose where to connect Jaz, handle installation, and guide you through sign-in.
 
 ## Install · 30 seconds
 
 | Your agent | Install |
 |------------|---------|
-| **Claude.ai · ChatGPT · Cowork** (hosted, no install) | Add a custom connector → `https://mcp.jaz.ai/mcp` → sign in. See [Remote connector](#remote-connector--no-install). |
-| **Microsoft 365 Copilot · Copilot Studio** (hosted, no install) | Add an MCP tool → `https://mcp.jaz.ai/mcp` → OAuth sign-in. See [Microsoft 365 Copilot](#microsoft-365-copilot--copilot-studio). |
-| **Claude Code** | `/plugin marketplace add teamtinvio/jaz-ai` |
-| **Claude Desktop** | Install the `.mcpb` from [latest release](https://github.com/teamtinvio/jaz-ai/releases/latest), then enter a Jaz API key in its settings |
-| **Cursor / Windsurf** | Add the stdio MCP config (below) |
-| **VS Code (incl. GitHub Copilot)** | Add the VS Code MCP config (below) to `.vscode/mcp.json` |
+| **Claude.ai · ChatGPT · Cowork** (hosted, no install) | Add `https://mcp.jaz.ai/mcp` as a custom connector and sign in. See [Remote connector](#remote-connector--no-install). |
+| **Microsoft 365 Copilot · Copilot Studio** (hosted, no install) | Add `https://mcp.jaz.ai/mcp` as an MCP tool. See [Microsoft 365 Copilot](#microsoft-365-copilot--copilot-studio). |
+| **OpenAI Responses API** (hosted, no install) | See [OpenAI Responses API](#openai-responses-api). |
+| **Claude Code** | `/plugin marketplace add teamtinvio/jaz-ai`, then `/plugin install jaz-ai@jaz-plugins` |
+| **Claude Desktop** | Install the `.mcpb` from the [latest release](https://github.com/teamtinvio/jaz-ai/releases/latest), then enter a Jaz API key in its settings |
 | **Gemini CLI** | `gemini extensions install https://github.com/teamtinvio/jaz-ai` |
-| **OpenAI Codex CLI / Agents SDK** | Add the stdio MCP config (below) |
-| **OpenAI Responses API** | Hosted HTTP MCP only (see [Responses API note](#openai-responses-api)) |
-| **npm (CLI)** | `npm install -g jaz-clio && clio auth login` |
+| **Cursor · Windsurf · VS Code (incl. GitHub Copilot) · OpenAI Codex CLI · Agents SDK** | Add the config in [Local MCP server](#local-mcp-server) |
+| **Terminal** | `npm install -g jaz-clio && clio auth login` |
+
+For a guided setup, copy the [Jaz agent setup prompt](agent-setup-prompt.md) and paste it into your agent. It helps you choose where to connect Jaz, handles installation, and guides you through sign-in.
 
 The Claude Code plugin runs the MCP server bundled inside it (needs Node.js 18 or later on `PATH`), so a session starts it without an npm download, and the server version changes only when the plugin updates. To stay current, turn on auto-update for the `jaz-plugins` marketplace (`/plugin` → **Marketplaces**), or run `claude plugin update jaz-ai@jaz-plugins`.
 
-**Stdio MCP config** (Claude Desktop, Cursor, Windsurf, OpenAI Codex CLI / Agents SDK, any host that runs MCP servers as local processes):
-
-```json
-{
-  "mcpServers": {
-    "jaz": {
-      "command": "npx",
-      "args": ["-y", "jaz-clio@11.4.1", "mcp", "--org", "oauth:<resourceId>"]
-    }
-  }
-}
-```
-
-**VS Code MCP config** (`.vscode/mcp.json`, workspace-scoped, read by VS Code and the GitHub Copilot Chat extension):
-
-```json
-{
-  "servers": {
-    "jaz": {
-      "command": "npx",
-      "args": ["-y", "jaz-clio@11.4.1", "mcp", "--org", "oauth:<resourceId>"]
-    }
-  }
-}
-```
-
-Sign in first with `npx -y jaz-clio@latest auth login`, then replace `<resourceId>` with the organization to pin (`auth organizations` lists them). Pin `jaz-clio@11.4.1` for stability, or `jaz-clio@latest` for auto-updates. **Multi-org**: drop `--org` and OAuth reaches every organization granted at sign-in, with explicit `org_id` selection per call. Optional key-based access accepts comma-separated keys, e.g. `"JAZ_API_KEY": "jk-aaa,jk-bbb"`. Personal access tokens (`pat-...`) also work for multi-org.
-
 ### Remote connector · no install
 
-Bring Jaz into **Claude** (claude.ai, Desktop, mobile, Cowork) and **ChatGPT** with no install and no API key in any config. Just sign in.
+Bring Jaz into **Claude** (claude.ai, Desktop, mobile, Cowork) and **ChatGPT** with no install and no API key in any config.
 
 1. In Claude: **Settings → Connectors → Add custom connector** (ChatGPT: **Add a connector**).
 2. Enter the URL `https://mcp.jaz.ai/mcp`.
 3. Sign in with your Jaz account (email one-time code or passkey) and **Allow**.
 
-It uses OAuth 2.1 + PKCE: the agent receives a scoped, time-limited token tied to your account, never your password. One sign-in reaches **every organization you belong to**; name the org in your request (e.g. *"in Acme Pte Ltd, list unpaid invoices"*), and access to each is checked on every call. The same operations as the local server, packaged as namespace tools (one `tools/list` entry per accounting area, each routing to the operations inside it) with honest read-only / write / destructive hints. Ask *"what can you do?"* and the connector answers from its own live capability map. Bookkeeping only: it records entries and reads data. It moves no money.
+One sign-in reaches **every organization you belong to**; name the organization in your request (e.g. *"in Acme Pte Ltd, list unpaid invoices"*). Bookkeeping only: it records entries and reads data. It moves no money.
 
 ### Microsoft 365 Copilot · Copilot Studio
 
@@ -108,11 +85,11 @@ Same tool surface and per-call organization checks as the [remote connector](#re
 
 **If sign-in fails with "Could not discover authorization server metadata":** choose **Dynamic** instead of **Dynamic discovery** in step 3, then enter `https://api.getjaz.com/oauth/authorize` as the Authorization URL and `https://api.getjaz.com/oauth/token` as the Token URL. Copilot Studio still registers itself, so you need no client ID or secret. Everything else is unchanged.
 
-**Prefer a local install on the Microsoft stack?** Copilot Studio is cloud-only and cannot run local MCP servers. Use VS Code with GitHub Copilot Chat instead: the [VS Code MCP config](#install--30-seconds) runs Jaz locally with the shared OAuth sign-in (or an optional API key), and `npx jaz-clio init --platform copilot` installs the skills to `.github/copilot-instructions.md`.
+**Prefer a local install on the Microsoft stack?** Copilot Studio is cloud-only and cannot run local MCP servers. Use VS Code with GitHub Copilot Chat instead: the [VS Code config](#local-mcp-server) runs Jaz locally with the shared OAuth sign-in (or an optional API key), and `npx jaz-clio init --platform copilot` installs the skills to `.github/copilot-instructions.md`.
 
 ### OpenAI Responses API
 
-The Responses API only accepts **HTTP MCP** (no stdio). Point it at the hosted Jaz connector:
+The Responses API only accepts **HTTP MCP** (no stdio). Point it at the hosted connector:
 
 ```json
 {
@@ -124,24 +101,62 @@ The Responses API only accepts **HTTP MCP** (no stdio). Point it at the hosted J
 }
 ```
 
-The endpoint is OAuth-gated (no static API key). Obtain a token through the [remote connector](#remote-connector--no-install) sign-in and pass it as a bearer token. To use a plain API key instead, take the OpenAI Codex CLI / Agents SDK stdio path above.
+The endpoint takes an OAuth token, not an API key. Obtain one through the [remote connector](#remote-connector--no-install) sign-in and pass it as a bearer token. To use an API key instead, run the [local MCP server](#local-mcp-server) with the OpenAI Codex CLI or Agents SDK.
 
-**Just want skills** (no MCP, any agent on the [Agent Skills](https://agentskills.io) standard):
+### Local MCP server
+
+For any host that runs MCP servers as local processes. Sign in once with `npx -y jaz-clio@latest auth login`, then add the server with your organization's ID in place of `<resourceId>` (`npx -y jaz-clio@latest auth organizations` lists them).
+
+**OpenAI Codex CLI**:
+
+```bash
+codex mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
+```
+
+**Claude Desktop, Cursor, Windsurf** and most other hosts (for the Agents SDK, pass the same `command` and `args`):
+
+```json
+{
+  "mcpServers": {
+    "jaz": {
+      "command": "npx",
+      "args": ["-y", "jaz-clio@11.4.2", "mcp", "--org", "oauth:<resourceId>"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`, also read by GitHub Copilot Chat) uses `servers` as the key:
+
+```json
+{
+  "servers": {
+    "jaz": {
+      "command": "npx",
+      "args": ["-y", "jaz-clio@11.4.2", "mcp", "--org", "oauth:<resourceId>"]
+    }
+  }
+}
+```
+
+Pin `jaz-clio@11.4.2` for stability, or use `jaz-clio@latest` for automatic updates. To work across organizations, see [Choose the organization](#choose-the-organization).
+
+### Skills only
+
+No MCP, for any agent on the [Agent Skills](https://agentskills.io) standard:
 
 ```bash
 npx jaz-clio init                  # auto-detects your agent
 npx jaz-clio init --platform cursor
 npx jaz-clio init --no-rules       # skills only, skip the agent-rules file
-npx jaz-clio init --check          # report drift between installed agent-rules version and current
+npx jaz-clio init --check          # exit 1 if the installed agent rules are out of date
 ```
 
-Skills install to `.agents/skills/` (Agent Skills standard, used by Cursor, Copilot, Codex, Antigravity, Windsurf, Goose, Roo Code, Junie, Amp, and more) or `.claude/skills/` (Claude Code).
+Skills install to `.claude/skills/` (Claude Code) or `.agents/skills/` (Cursor, Copilot, Codex, Antigravity, Windsurf, Goose, Roo Code, Junie, Amp, and more).
 
-`init` also writes a one-page `jaz-agent-rules.md` block to the path your platform reads on workspace open, so any agent (Claude / GPT / Gemini / Copilot / Cursor) starts every session with the meta-tool discovery flow, the 6 API gotchas, and the registers-first rule for leases, loans, deferrals and fixed assets.
+`init` also writes a one-page block of agent rules to the file your platform reads when it opens the workspace: how to find a tool, the API rules that prevent most errors, and the registers to use for leases, loans, deferrals and fixed assets. The block sits between version-stamped markers (`<!-- BEGIN jaz-agent-rules vX.Y.Z -->` and `<!-- END jaz-agent-rules -->`), so running `init` again updates only that block and leaves your own rules as they are.
 
-The block is wrapped in version-stamped markers (`<!-- BEGIN jaz-agent-rules vX.Y.Z -->` / `<!-- END jaz-agent-rules -->`), so re-running `init` updates only the Jaz block; your own rules above and below stay untouched. Run `clio init --check` to report drift between your installed version and the current package version (exit 1 = drift, exit 0 = current).
-
-| Platform | Rules file path |
+| Platform | Rules file |
 |---|---|
 | Claude Code | `CLAUDE.md` |
 | Codex / Antigravity / Goose | `AGENTS.md` |
@@ -152,64 +167,51 @@ The block is wrapped in version-stamped markers (`<!-- BEGIN jaz-agent-rules vX.
 
 ## Sign in with OAuth
 
-OAuth is the default for new setups. Hosted connectors handle sign-in inside the agent. For the CLI, local MCP, Claude Code plugin, or Gemini extension, run `npx -y jaz-clio@latest auth login` on the computer that runs Jaz. The browser opens for Jaz sign-in and consent; local tools share the saved session and refresh it automatically. No key belongs in the MCP configuration. The Claude Desktop extension is the exception: it is set up with an API key, created in Jaz under Settings > Access Management > API Keys and entered in the extension's settings. The Free plan has no API access, by sign-in or by key: subscribe first.
+OAuth is the default. Hosted connectors sign in inside the agent. For the CLI, local MCP, Claude Code plugin, or Gemini extension, run this on the computer that runs Jaz:
 
-If several organizations are available, choose one after sign-in. Agents can use `auth login --json` to obtain the choices, then `auth select <resourceId> --json`. Pin commands and local MCP with `--org oauth:<resourceId>`. Use `auth organizations --json` to refresh the list. Install skills independently of authentication.
+```bash
+npx -y jaz-clio@latest auth login
+```
 
-For a custom application calling the API directly, use Jaz's authorization-code flow with PKCE and refresh tokens. Register the application's callback at `https://api.getjaz.com/oauth/register`, start consent at `https://api.getjaz.com/oauth/authorize`, and exchange or refresh tokens at `https://api.getjaz.com/oauth/token`. Registration returns the client credentials used by the token endpoint. Keep them private. Select the intended organization during consent for a single-organization integration; use explicit organization selection through CLI/MCP for agent workflows. The published OpenAPI specification's API-key examples describe the optional key-based route.
+The browser opens for sign-in and consent. Local tools share the saved session and refresh it automatically, so no key belongs in the MCP configuration. `auth logout` removes only the local session; revoke the grant in Jaz to remove server-side access.
 
-API keys and PATs remain supported. Explicit `--org` selects its saved credentials ahead of an inherited `JAZ_API_KEY`; without `--org`, the environment key retains precedence. Do not combine `--api-key` with `--org`. Existing key profiles remain available through `--org <label>`; use `auth add <key> --as <label>` for optional key-based access. Never paste credentials into agent chat. `auth logout` removes only the local OAuth session; revoke the grant in Jaz to remove server-side access.
+- **Claude Desktop extension**: the exception. It is set up with an [API key](#api-keys-and-personal-access-tokens).
+- **Free plan**: no API access, by sign-in or by key. Subscribe first.
+- **Isolated agent sandbox**: browser sign-in needs a callback to the computer running Jaz. Set up the machine you intend to use, or use a hosted connector. Do not copy refresh tokens from another application.
 
-Browser login requires a callback to the computer running Jaz. For an isolated agent sandbox, configure the user's intended machine or use a hosted connector. Do not copy refresh tokens from another application.
+### Choose the organization
 
-## How many tools is it?
+- **One organization**: pin it with `--org oauth:<resourceId>` on every command and in the MCP config. `auth organizations --json` lists the IDs.
+- **Several organizations**: leave `--org` out of the MCP config. The server then reaches every organization granted at sign-in, and each call names one with `org_id` (`list_organizations` returns them).
+- **Agents signing in for you**: `auth login --json` returns the choices, then `auth select <resourceId> --json` picks one.
 
-One catalog, three packagings. Every install reaches the **same 572 operations**; they are presented differently because hosts have different context budgets.
+### API keys and personal access tokens
 
-| Install | `tools/list` shows | Operations reachable | Why |
-|---|---|---|---|
-| Claude Code plugin, `.mcpb`, Gemini, Cursor / VS Code / Windsurf / Codex | **3** meta-tools | all 572 operations | Lazy: `search_tools` → `describe_tools` → `execute_tool`. ~360 tokens of context instead of ~78KB. |
-| Remote connector (`mcp.jaz.ai`), M365 Copilot, OpenAI Responses | 65 namespace tools | all 572 operations | One tool per accounting area; each routes to its operations, documented in its description. |
-| `JAZ_MCP_FLAT=1` (either transport) | 572 tools | all 572 operations | Every operation listed directly. Heaviest payload; enables per-tool read-only parallelism. |
+Optional. Create a key in Jaz under **Settings > Access Management > API Keys**.
 
-A directory listing that says "572 tools" and a client that shows 3 or 50 are describing the same server. Nothing is missing.
+- **Saved profile**: `auth add <key> --as <label>`, then `--org <label>`.
+- **Environment**: `JAZ_API_KEY`. It accepts one key, several separated by commas (`jk-aaa,jk-bbb`) for several organizations, or a personal access token (`pat-...`).
+- **Which one wins**: an explicit `--org` is used ahead of an inherited `JAZ_API_KEY`; without `--org`, the environment key is used. Do not combine `--api-key` with `--org`.
 
-Ask the agent **"what can you do?"** on any of them; it answers from the connector's own live capability map (`describe_capabilities`), never from the length of its tool list.
+Never paste credentials into agent chat.
 
-## What you get
+### Your own application
 
-- **572 tools** covering every Jaz endpoint. Each tool description disambiguates against similar tools, lists enum values inline, and notes which operations are safe to retry. The model picks the right tool on the first call.
-- **7 skills** with the production-grade rules and playbooks any agent needs:
+An application that calls the API directly uses the authorization-code flow with PKCE and refresh tokens:
 
-| Skill | What it teaches an agent |
-|-------|--------------------------|
-| **jaz-api** | 154 API rules, error catalog, field aliases, response shapes |
-| **jaz-api-reference** | Request/response examples for every core endpoint, the endpoint catalog, search filters, syntax and enums |
-| **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
-| **jaz-conversion** | Xero / QuickBooks / Sage / MYOB / Excel migration, CoA mapping, FX, clearing accounts, TB verification |
-| **jaz-jobs** | 11 job playbooks (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review) |
-| **jaz-pseudo-sql** | Read-only SQL over the curated reporting schema: ad-hoc questions, joins and aggregates, sync preview or async CSV export |
-| **jaz-kit** | Multi-organization operator workspace: per-org context, resumable period closes, draft review queue, policies and rules |
+| Step | URL |
+|---|---|
+| Register your callback, receive the client credentials | `https://api.getjaz.com/oauth/register` |
+| Start consent | `https://api.getjaz.com/oauth/authorize` |
+| Exchange or refresh tokens | `https://api.getjaz.com/oauth/token` |
 
-- **3 meta-tools** (`search_tools`, `describe_tools`, `execute_tool`) for deferred discovery so the full catalog never has to load into context.
-- **Help center search** built in: `search_help_center` answers from the Jaz help center.
-- **Structured-search DSL** for natural-feeling queries (`status:unpaid amount:>500 contact:Acme`).
+Keep the client credentials private. For a single-organization integration, select the organization during consent. The API-key examples in the [OpenAPI spec](spec/openapi.yaml) show the optional key-based route.
 
-## Three layers
-
-The stack is one binary plus markdown skills, exposed through three layers that compose. The default agent setup is **Skills + MCP**. The CLI is the same binary as the MCP server with a different transport flag.
-
-| Layer | What it is | Use it alone when |
-|-------|------------|-------------------|
-| **Skills** | Domain knowledge as markdown (154 API rules, 11 jobs, conversion playbooks). The agent reads these at session start. | Your agent reads markdown but cannot call binaries (e.g., a Custom GPT with no actions). |
-| **CLI** (`jaz-clio`) | A `clio` binary: 84 command groups + job tools (bank matcher, outstanding bills, document ingest) + live API access. Humans run it; agents shell out to it. | You're scripting CI / a human is at the terminal. |
-| **MCP server** (`clio mcp`) | The same binary in MCP mode: 572 tools as agent-callable functions with structured envelopes. | This is the default for any agent (Claude / GPT / Gemini / Copilot / Cursor) that takes accounting actions. |
-
-Skills layer on top of either. Most installs (Claude Code plugin, Claude Desktop MCPB, Cursor + MCP, Gemini extension) load Skills + MCP together. The MCP server runs **locally** (stdio, via the CLI binary) or **hosted** (the [remote connector](#remote-connector--no-install) at `mcp.jaz.ai`, no install). **The same operations either way, packaged differently.** See [How many tools is it?](#how-many-tools-is-it).
+Before you retry a request that creates something, read [Safe Retries](src/skills/jaz-api-reference/references/endpoints.md#safe-retries), so that a lost answer does not become a second record.
 
 ## Quick start
 
-Once installed, skills load automatically when an agent works with Jaz. Describe what you need:
+Skills load automatically when an agent works with Jaz. Describe what you need:
 
 ```
 Close the books for Acme for January. Bank-recon DBS Current first.
@@ -232,7 +234,7 @@ clio modules list --json
 clio navigate reports.profit-and-loss
 ```
 
-The full command-group list is in [README-cli.md](README-cli.md#cli).
+The full command-group list is in the [CLI README](https://github.com/teamtinvio/jaz-ai/blob/main/cli/README.md#cli).
 
 Or via MCP from any agent:
 
@@ -243,36 +245,54 @@ execute_tool("download_export", { exportType: "analysis-anomalous-bills" })
   → { fileName, fileUrl }
 ```
 
-## Token economics + speed
+## What you get
 
-Built so any model sees the right tool fast and calls it once.
+### Skills, CLI, MCP
 
-| What | How |
-|------|-----|
-| **MCP delivery: local, plugin, `.mcpb`** | 3 meta-tools (~360 tokens) instead of schemas for all 572 operations (~78KB). The agent searches into the catalog only when needed. |
-| **MCP delivery: hosted connector** | 65 namespace tools (~28.6k tokens) with every operation documented inline. No discovery round-trip. ChatGPT gets one tool per operation for the areas its listing names. |
-| **Discovery ranker** | In-memory, no network round-trip. Scans tool name + description + searchHint + namespace. |
-| **Disambiguation** | Every tricky pair (`download_export` vs `export_records`, `view_auto_reconciliation` vs `quick_reconcile`, `validate_drafts` vs per-entity validators) has explicit "USE THIS, not X" preambles. Cuts the 1-3 wrong-tool retries. |
-| **Median tool call** | Subsecond for read tools; bounded by the Jaz API + network. |
-| **Errors are structured** | 422 responses carry field-level details so the agent can self-correct without human input. |
+One binary plus markdown skills, in three layers that work together. Most installs (Claude Code plugin, Claude Desktop, Gemini extension) load skills and MCP together.
 
-## For AI agents
+| Layer | What it is | Use it alone when |
+|-------|------------|-------------------|
+| **Skills** | Domain knowledge as markdown: API rules, job playbooks, migration guides | Your agent reads markdown but cannot call tools |
+| **CLI** (`clio`, npm package `jaz-clio`) | 84 command groups, with `--json` for structured output | You write scripts, run CI, or work in a terminal |
+| **MCP server** | The same operations as tools an agent can call. Local (`clio mcp`) or hosted ([remote connector](#remote-connector--no-install)) | Your agent takes accounting actions |
 
-- **Skills load automatically** from `.claude/skills/`, `.agents/skills/`, the Claude Code marketplace, the Gemini CLI extension, or the Claude Desktop MCPB.
-- **Discovery is one-shot.** Canonical-query lock-in tests guarantee the right tool at rank 1 for the queries that matter.
-- **Disambiguation is explicit.** Tools that look similar carry "USE THIS, not X" preambles. No more guessing.
-- **Errors are structured.** Server validation failures return field-level details so the agent can self-correct.
-- **Multi-org is native.** Comma-separated keys (`jk-aaa,jk-bbb`) or PATs unlock cross-org tools (`list_organizations`, per-call `org_id`).
-- **CONTEXT.md** captures runtime rules-of-engagement (load the organization first, search before create, mutate as draft first, never echo API keys).
+### What each skill teaches
+
+| Skill | Content |
+|-------|---------|
+| **jaz-api** | 154 API rules, error catalog, field aliases, response shapes |
+| **jaz-api-reference** | Request/response examples for every core endpoint, the endpoint catalog, search filters, syntax and enums |
+| **jaz-cli** | The `clio` command surface, auth precedence, output formats, pagination |
+| **jaz-conversion** | Xero / QuickBooks / Sage / MYOB / Excel migration, CoA mapping, FX, clearing accounts, TB verification |
+| **jaz-jobs** | 11 job playbooks (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review) |
+| **jaz-pseudo-sql** | Read-only SQL over the curated reporting schema: ad-hoc questions, joins and aggregates, sync preview or async CSV export |
+| **jaz-kit** | Multi-organization operator workspace: per-org context, resumable period closes, draft review queue, policies and rules |
+
+### How many tools is it?
+
+Every install below reaches the **same 572 operations**. Hosts have different context budgets, so the tool list shows 3, 65, or 572 entries. Nothing is missing from the shorter ones.
+
+| Install | `tools/list` shows | Why |
+|---|---|---|
+| Claude Code plugin, `.mcpb`, Gemini, any [local MCP server](#local-mcp-server) | **3** meta-tools | `search_tools` → `describe_tools` → `execute_tool`. About 360 tokens of context instead of about 78KB |
+| Remote connector, Microsoft 365 Copilot, OpenAI Responses API | 65 namespace tools | One tool per accounting area, with its operations documented inline (about 28.6k tokens) and no discovery round trip |
+| `JAZ_MCP_FLAT=1` (either transport) | 572 tools | Every operation listed directly. Heaviest payload; enables per-tool read-only parallelism |
+
+ChatGPT is different: it gets one tool per operation, for the areas its listing names.
+
+Ask the agent **"what can you do?"** on any of them. It answers from the live capability map (`describe_capabilities`), never from the length of its tool list.
+
+Built so that a model picks the right tool on the first call:
+
+- **Tools that look alike say which one to use**, such as `download_export` and `export_records`. Enum values are listed inline.
+- **Hints are honest**: every tool is marked as read-only, write or destructive.
+- **Errors are structured**: a refused request (422) names the fields at fault, so the agent can correct it.
+- **Search is built in**: `search_help_center` answers from the Jaz help center, and record searches take short queries such as `status:unpaid amount:>500 contact:Acme`.
 
 ## For accountants
 
-Run period work conversationally. Describe it to any agent:
-
-> Close March for Acme. Bank-recon DBS Current first.
-> File GST for Q1.
-
-11 job playbooks in the jaz-jobs skill (month-end / quarter-end / year-end close, bank recon, document collection, GST/VAT filing, payment run, credit control, supplier recon, audit prep, FA review), and three job tools (`clio jobs bank-recon match`, `payment-run outstanding`, `document-collection ingest`), all with `--json` for structured output. Leases, loans, prepaid expenses, deferred revenue and fixed assets are kept in their registers (`clio leases`, `clio loans`, `clio deferrals`, `clio fixed-assets`), which build and post the schedule.
+Describe period work to any agent, as in the [Quick start](#quick-start). The agent follows the 11 job playbooks in the **jaz-jobs** skill. Three job tools do the heavy matching and listing: `clio jobs bank-recon match`, `clio jobs payment-run outstanding` and `clio jobs document-collection ingest`. Leases, loans, prepaid expenses, deferred revenue and fixed assets are kept in their registers (`clio leases`, `clio loans`, `clio deferrals`, `clio fixed-assets`), which build and post the schedule.
 
 In Claude Code, nine commands walk the jobs that have real steps to follow:
 
@@ -295,12 +315,12 @@ Every one of them also works by just asking; the commands are a shortcut, not a 
 A close is not one conversation. Month-end runs eighteen steps over one to three days, and an accountant serving eight clients runs it eight times with eight different sets of bank accounts, materiality thresholds, and recurring accruals. Jaz Kit gives each organization a folder that remembers all of it.
 
 ```
-/jk-setup                  set up the kit, connect an organization
-/jk-open acme             load its context, verify the connection
-/jk-close 2026-06         run the close, resumable across sessions
-/jk-review                approve the drafts waiting on you
-/jk-status                every organization, what's due, what's pending
-/jk-exit                  journal the session, sweep scratch
+/jk-setup             set up the kit, connect an organization
+/jk-open acme         load its context, verify the connection
+/jk-close 2026-06     run the close, resumable across sessions
+/jk-review            approve the drafts waiting on you
+/jk-status            every organization, what's due, what's pending
+/jk-exit              journal the session, sweep scratch
 ```
 
 **`/jaz-*` runs a workflow. `/jk-*` runs your practice.** Also `/jk-keys`, `/jk-policy`, `/jk-teach`, `/jk-save`, `/jk-help`.
@@ -327,15 +347,108 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 
 > Slash commands share one global namespace across installed plugins, so `/jk-*` and `/jaz-*` could collide with another plugin using the same names. If that happens, ask for the flow in words instead ("open acme", "close the books for June"); it triggers on intent, not on the command name.
 
+## Troubleshooting
+
+### `command not found: clio`
+
+Node.js is not installed, or npm's global bin directory is not on `PATH`.
+
+```bash
+node --version    # Need v18+. If missing, install LTS from https://nodejs.org
+npm install -g jaz-clio
+npm config get prefix    # e.g. /usr/local or ~/.nvm/versions/node/v22.x.x
+export PATH="$(npm config get prefix)/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc
+```
+
+### Auth error / 401 Unauthorized
+
+Missing, expired, or revoked authentication. Reconnect with `clio auth login`, then restart local MCP. If you use an API key, check in Jaz (**Settings > Access Management > API Keys**) whether it was regenerated, then save the new one with `clio auth add <key>`.
+
+```bash
+clio auth whoami
+clio auth list                     # Confirm the right org is active
+```
+
+If you use env vars, set `JAZ_API_KEY` in the current shell or your MCP config's `env` block.
+
+### Claude Desktop says "Server disconnected"
+
+Jaz Accounting closes a moment after it starts, and turning it off and on or reinstalling it does not help.
+
+1. **Update the extension to 5.60.1 or later.** Claude Desktop 2.110.0 closes any extension that starts a background copy of its Node.js runtime, and earlier versions of Jaz Accounting did that to check for updates.
+2. **If the update has not reached you yet**, switch that check off, then fully quit and reopen Claude Desktop:
+
+   ```bash
+   # macOS
+   mkdir -p ~/.config/configstore && printf '{"optOut":true}' > ~/.config/configstore/update-notifier-jaz-clio.json
+   ```
+
+   On Windows, create the file `%USERPROFILE%\.config\configstore\update-notifier-jaz-clio.json` containing `{"optOut":true}`.
+3. **Still disconnecting?** The extension's own log only says the server closed. The reason is in Claude Desktop's main log:
+
+   ```bash
+   grep -a -E "Jaz Accounting|nodeHost|UtilityProcess" ~/Library/Logs/Claude/main.log | tail -40
+   ```
+
+   Send that output to build.with@jaz.ai.
+
+### MCP not connecting
+
+The config path is wrong, the command is wrong, or the server crashes on startup.
+
+```bash
+npx jaz-clio mcp --org oauth:<resourceId>   # Smoke-test the server (Ctrl+C to stop)
+claude mcp list                    # Confirm Claude Code sees "jaz"
+claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
+```
+
+For Cursor, VS Code and Windsurf, compare the JSON with [Local MCP server](#local-mcp-server). Restart the server after a new sign-in or a configuration change.
+
+### Skills not loading
+
+Files are in the wrong path, or your agent doesn't auto-discover from there.
+
+```bash
+ls .claude/skills/                 # Claude Code
+ls .agents/skills/                 # Agent Skills standard (Cursor, Copilot, etc.)
+npx jaz-clio init                  # Re-install with auto-detection
+```
+
+Each skill folder must contain `SKILL.md` plus its reference files. Manual copies often miss subdirectories.
+
+### `EACCES` permission denied on npm install
+
+npm's global directory needs elevated permissions on macOS/Linux without nvm.
+
+```bash
+# Option A: nvm (recommended)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+nvm install --lts && npm install -g jaz-clio
+
+# Option B: fix npm permissions
+mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
+export PATH="$HOME/.npm-global/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc
+npm install -g jaz-clio
+```
+
+### Stale data after switching organization
+
+You ran `clio auth switch` or `clio auth select`, but the MCP server still uses the previous organization, because it chose one when it started. Restart the server, or [pin the organization or work across several](#choose-the-organization).
+
+```bash
+# In Claude Code: remove and re-add
+claude mcp remove jaz && claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
+
+# In Cursor / VS Code: restart the editor or reload MCP servers
+```
+
 ## Reference
 
-- **[CONTEXT.md](CONTEXT.md)** · runtime rules-of-engagement for agents using the stack
-- **[CHANGELOG.md](CHANGELOG.md)** · release notes
-- **[Skills source](src/skills/)** · all 7 skills (jaz-api / jaz-api-reference / jaz-cli / jaz-conversion / jaz-jobs / jaz-pseudo-sql / jaz-kit)
-- **[OpenAPI spec](spec/openapi.yaml)** · full HTTP surface, synced daily
-- **[README-cli.md](README-cli.md)** · npm-package README, full CLI command catalog
-- **[help.jaz.ai](https://help.jaz.ai)** · Jaz product help center
-- **CLI surface**: 84 command groups across the `clio` binary
+- **[Operating guidance](CONTEXT.md)** · rules for agents at work: load the organization first, search before you create, draft first
+- **[CLI README](https://github.com/teamtinvio/jaz-ai/blob/main/cli/README.md)** · commands, flags, foreign currency
+- **[Skills source](src/skills/)** · every skill as markdown
+- **[OpenAPI spec](spec/openapi.yaml)** · the REST API, updated with releases
+- **[Changelog](CHANGELOG.md)** · release notes
 
 <details>
 <summary><strong>What's inside · skill file catalog</strong></summary>
@@ -361,7 +474,7 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 | Reference | Content |
 |-----------|---------|
 | `SKILL.md` | Entry point: which file answers which lookup, and the pointer back to jaz-api for the rules |
-| `endpoints.md` + `endpoints-*.md` (6 files) | Conventions every endpoint shares, then request/response examples for every core endpoint, one file per domain |
+| `endpoints.md` + `endpoints-*.md` (6 files) | Conventions every endpoint shares, including safe retries, then request/response examples for every core endpoint, one file per domain |
 | `full-api-surface.md` | Endpoint catalog by resource, limits, platform features |
 | `search-reference.md` | Filter fields, sort fields, operators for 25 search endpoints |
 | `search-enums.md` | Valid enum values for every searchable filter field, by entity |
@@ -401,118 +514,11 @@ Start with `/jk-setup`, or just say "set up Jaz Kit for my company"; the skill t
 
 </details>
 
-## Troubleshooting
-
-### `command not found: clio`
-
-Node.js is not installed, or npm's global bin directory is not on `PATH`.
-
-```bash
-node --version    # Need v18+. If missing, install LTS from https://nodejs.org
-npm install -g jaz-clio
-npm config get prefix    # e.g. /usr/local or ~/.nvm/versions/node/v22.x.x
-export PATH="$(npm config get prefix)/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc
-```
-
-### Auth error / 401 Unauthorized
-
-Missing, expired, or revoked authentication. Reconnect OAuth with `clio auth login`, then restart local MCP. For optional API-key access, check whether the key was regenerated in Jaz.
-
-```bash
-clio auth whoami
-clio auth add <your-api-key>       # Get from Settings > API in Jaz
-clio auth list                     # Confirm the right org is active
-```
-
-If you use env vars, set `JAZ_API_KEY` in the current shell or your MCP config's `env` block.
-
-### Claude Desktop says "Server disconnected"
-
-Jaz Accounting closes a moment after it starts, and turning it off and on or reinstalling it does not help.
-
-1. **Update the extension to 5.60.1 or later.** Claude Desktop 2.110.0 closes any extension that starts a background copy of its Node.js runtime, and earlier versions of Jaz Accounting did that to check for updates.
-2. **If the update has not reached you yet**, switch that check off, then fully quit and reopen Claude Desktop:
-
-   ```bash
-   # macOS
-   mkdir -p ~/.config/configstore && printf '{"optOut":true}' > ~/.config/configstore/update-notifier-jaz-clio.json
-   ```
-
-   On Windows, create the file `%USERPROFILE%\.config\configstore\update-notifier-jaz-clio.json` containing `{"optOut":true}`.
-3. **Still disconnecting?** The extension's own log only says the server closed. The reason is in Claude Desktop's main log:
-
-   ```bash
-   grep -a -E "Jaz Accounting|nodeHost|UtilityProcess" ~/Library/Logs/Claude/main.log | tail -40
-   ```
-
-   Send that output to build.with@jaz.ai.
-
-### MCP not connecting
-
-The config path is wrong, the command is wrong, or the server crashes on startup.
-
-```bash
-npx jaz-clio mcp --org oauth:<resourceId>   # Smoke-test the server (Ctrl+C to stop)
-claude mcp list                    # Confirm Claude Code sees "jaz"
-claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
-```
-
-For Cursor / VS Code / Windsurf, validate the JSON and pin the organization. Sign in first with `clio auth login`:
-
-```json
-{
-  "command": "npx",
-  "args": ["-y", "jaz-clio@11.4.1", "mcp", "--org", "oauth:<resourceId>"]
-}
-```
-
-> Pin the intended organization explicitly. Local MCP refreshes OAuth tokens automatically; restart it after a new login or a configuration change. API-key profiles and comma-separated keys remain optional alternatives.
-
-### Skills not loading
-
-Files are in the wrong path, or your agent doesn't auto-discover from there.
-
-```bash
-ls .claude/skills/                 # Claude Code
-ls .agents/skills/                 # Agent Skills standard (Cursor, Copilot, etc.)
-npx jaz-clio init                  # Re-install with auto-detection
-```
-
-Each skill folder must contain `SKILL.md` plus its reference files. Manual copies often miss subdirectories.
-
-### `EACCES` permission denied on npm install
-
-npm's global directory needs elevated permissions on macOS/Linux without nvm.
-
-```bash
-# Option A: nvm (recommended)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-nvm install --lts && npm install -g jaz-clio
-
-# Option B: fix npm permissions
-mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global
-export PATH="$HOME/.npm-global/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc
-npm install -g jaz-clio
-```
-
-### Stale data after org switch
-
-You ran `clio auth switch` or `clio auth select` but the MCP server still uses the previous org (it resolved auth at startup). Pinning `--org` in the MCP config avoids this.
-
-```bash
-# In Claude Code: remove and re-add
-claude mcp remove jaz && claude mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
-
-# In Cursor / VS Code: restart the editor or reload MCP servers
-```
-
-Or use multi-org mode and skip restarts: an OAuth session without `--org` (or comma-separated keys, `jk-aaa,jk-bbb`), and name the organization in conversation.
-
 ## Privacy & security
 
-Runs entirely on your machine. API calls go directly from your machine to the Jaz API over HTTPS. No telemetry. OAuth tokens live in `~/.config/jaz-clio/oauth.json`; optional API-key profiles live in `~/.config/jaz-clio/credentials.json`. Both are private local credential files.
+**On your machine** (CLI, local MCP, Claude Code plugin, Claude Desktop and Gemini extensions): API calls go directly from your machine to the Jaz API over HTTPS. No telemetry. OAuth tokens are kept in `~/.config/jaz-clio/oauth.json` and optional API-key profiles in `~/.config/jaz-clio/credentials.json`, both private to you.
 
-The **hosted remote connector** (`mcp.jaz.ai`) is different by design: you connect over OAuth 2.1 + PKCE (no API key stored anywhere, never your password), requests run server-side over HTTPS, and the connector reaches the organizations your Jaz account belongs to; access is checked on every call.
+**Hosted remote connector** (`mcp.jaz.ai`): requests run on our server over HTTPS. You connect with OAuth 2.1 + PKCE, so the agent holds a scoped, time-limited token tied to your account, never your password or an API key. Access to an organization is checked on every call.
 
 Full policy: [jaz.ai/legal](https://jaz.ai/legal). Vulnerability disclosure: [SECURITY.md](SECURITY.md).
 

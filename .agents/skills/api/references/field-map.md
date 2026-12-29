@@ -356,9 +356,8 @@ DELETE → expects "A" (parentEntityResourceId, via /cash-entries/:id)
 | (flat object) | `{ payments: [...] }` | Must be wrapped in array |
 
 **Cross-currency payments**: `paymentAmount` is the bank account currency amount (actual cash moved), `transactionAmount` is the invoice/bill currency amount (applied to balance). Verified via live FX testing: USD invoice ($1000) paid from SGD bank at 1.35 rate → `paymentAmount: 1350` (SGD), `transactionAmount: 1000` (USD).
-**Bill payments**: Standalone `POST /bills/{id}/payments` was broken (nil pointer dereference), fixed in backend PR #112. Embed-in-creation pattern is still a valid alternative.
-**Invoice payments**: Standalone `POST /invoices/{id}/payments` works fine.
-**TransactionFeeCollected**: NOT supported on bill payments (model field missing). Only invoice payments support collected fees.
+**Paying an invoice or a bill**: `POST /invoices/{id}/payments` or `POST /bills/{id}/payments`, or embed the payment when you create the document.
+**TransactionFeeCollected**: NOT supported on bill payments. Only invoice payments support collected fees.
 
 ---
 
@@ -698,11 +697,9 @@ Battle-tested patterns from production Jaz API clients:
 
 ## Background Jobs
 
-🚨 The single most dangerous trap in background-jobs:
-
 | What You'd Use | Actual API Field | Notes |
 |----------------|-----------------|-------|
-| `jobId` (filter) | `resourceId` | **CRITICAL**: `filter.jobId.eq` is silently ignored, returns ALL jobs. Must use `filter.resourceId.eq`. The RESPONSE field is `jobId` but the FILTER path is `resourceId`. |
+| `jobId` (filter) | `resourceId` | `filter.jobId.eq` is silently ignored and returns ALL jobs. The response field is `jobId`, the filter path `resourceId`. One job over REST: `GET /background-jobs/{jobId}` |
 | `startedAt` (filter) | `createdAt` | `startedAt` filter is silently broken, returns null totalElements. Use `createdAt` for date range filtering. |
 
 ## Export Records

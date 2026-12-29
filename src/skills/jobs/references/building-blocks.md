@@ -206,7 +206,7 @@ Entity A charges Entity B; nothing is computed, each leg posts in its own org:
 |----------|----------|
 | 422 expected (per documented contract) | Per-source recovery in the per-job error table; surface specific fix path |
 | 422 unexpected | Halt; surface to the user with the raw error message |
-| 500 | Retry once with 5s backoff; on second 500 surface "escalate to support with `requestId`" |
+| 500 | On a create or change, look the record up first: it may have gone through. A read: retry once with 5s backoff; on second 500 surface "escalate to support with `requestId`" |
 | 404 (resource gone) | Stale resource id (e.g., a cached `bank_account` resourceId). Re-resolve via search; surface |
 | Async PARTIAL_SUCCESS | Read `data[0].errorDetails[]`; loop back to re-execute failed rows only |
 | NOT idempotent on retry | Confirm state via search before retrying |

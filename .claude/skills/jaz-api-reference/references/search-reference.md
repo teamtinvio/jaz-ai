@@ -736,7 +736,7 @@ Also covers `POST /api/v1/sale-quotes/search`, same filter shape (`SaleOrderFilt
 
 **Sort fields**: `resourceId`, `reference`, `status`, `contactResourceId`, `valueDate`, `dueDate`, `terms`, `currencyCode`, `totalAmount`, `createdAt`, `updatedAt`
 
-> `orderState` (NOT_ORDERED / PARTIALLY_ORDERED / FULLY_INVOICED for quotes, FULLY_BILLED for requests; an order+invoice rollup, arap 2026-06; FULLY_ORDERED retired) appears on responses but is **not** a filter field.
+> `orderState` (NOT_ORDERED / PARTIALLY_ORDERED / FULLY_INVOICED for quotes, FULLY_BILLED for requests; it follows the linked orders and their invoices or bills; FULLY_ORDERED was retired in 2026-06) appears on responses but is **not** a filter field.
 
 ---
 
@@ -768,7 +768,7 @@ Also covers `POST /api/v1/purchase-requests/search`, same filter shape (`Purchas
 
 **Sort fields**: `resourceId`, `reference`, `status`, `contactResourceId`, `valueDate`, `dueDate`, `terms`, `currencyCode`, `totalAmount`, `createdAt`, `updatedAt`
 
-> `orderState` (NOT_ORDERED / PARTIALLY_ORDERED / FULLY_BILLED for requests; an order+invoice rollup, arap 2026-06; FULLY_ORDERED retired) appears on responses but is **not** a filter field.
+> `orderState` (NOT_ORDERED / PARTIALLY_ORDERED / FULLY_BILLED for requests; it follows the linked orders and their invoices or bills; FULLY_ORDERED was retired in 2026-06) appears on responses but is **not** a filter field.
 
 ---
 

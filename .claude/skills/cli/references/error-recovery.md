@@ -66,14 +66,14 @@
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `ECONNREFUSED` | API server unreachable | Check network connection; verify API URL |
-| `ETIMEDOUT` | Request timed out | Retry; check for slow network or large payload |
+| `ETIMEDOUT` | Request timed out | Retry a read; check for slow network or large payload. A create or change may have gone through: look the record up first |
 | `429 Too Many Requests` | Rate limited by API | Wait 30-60 seconds and retry |
 | `API error 422: ...` | Server-side validation failure | Read the error message -- it names the bad field |
 | `API error 400: ...` | Malformed request body | Check JSON syntax in `--lines` or `--input` |
 | `API error 402: ...` | Not in the organization's plan (on Free, every call) | Retrying will not help: subscribe or upgrade at https://app.jaz.ai/home?modal=subscription |
 | `API error 402: ... limit reached for the last 30 days` (`USAGE_CAP_REACHED`) | The organization's 30-day limit on new records of that type | Not a plan restriction, so upgrading will not lift it. Try again on the day in the message (day first: 02/01/27 is 2 Jan 2027); a batch says how many still fit. For a higher limit, contact support@jaz.ai |
 | `API error 404: ...` | Endpoint or resource not found | Verify resourceId exists; check command spelling |
-| `API error 500: ...` | Server-side error | Retry once; if persistent, check API status |
+| `API error 500: ...` | Server-side error | Retry a read once; if persistent, check API status. A create or change may have gone through: look the record up first |
 
 ---
 
