@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.4.4] - 2026-12-29
+
+### Fixed
+- Clio in Jaz: `/for-approval` no longer lists orders that Jaz Magic made and that wait for review. They are not approvals.
+
 ## [11.4.3] - 2026-12-29
 
 ### Fixed
