@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.4.3] - 2026-12-29
+
+### Fixed
+- Clio in Jaz: `/for-approval` finds waiting invoices, bills and credit notes by their approval status, and gives each type's count from its own search.
+- Clio in Jaz: answers to slash commands are told not to add counts of different record types together.
+
 ## [11.4.2] - 2026-12-29
 
 ### Added
