@@ -1,5 +1,15 @@
 # Changelog
 
+## [11.4.0] - 2026-12-29
+
+### Added
+- Reports carry their own totals: `generate_trial_balance`, `generate_cash_balance`, `generate_vat_ledger`, `validate_drafts`, and `generate_general_ledger` for the accounts asked for (opening, debits, credits and closing). Quote them instead of adding up rows.
+- Reading a sales or purchase summary file returns `byContact`: customers or suppliers ranked by net amount, credit notes deducted.
+- Clio in Jaz acts on slash commands, such as `/overdue`, `/cash` and `/close-check`.
+
+### Fixed
+- Reading a file made earlier in the same conversation works when its link was copied with a mistake.
+
 ## [11.3.1] - 2026-12-26
 
 ### Fixed
