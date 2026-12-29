@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.4.8] - 2026-12-29
+
+### Changed
+- Clio in Jaz: `/drafts`, `/close-check` and `/unreconciled` take their counts from one place, as Jaz's own tabs count them, and answer in a third of the time or less.
+- Clio in Jaz: posts an invoice, bill or credit note when asked to. By email, new records stay drafts.
+- `generate_aged_receivables` and `generate_aged_payables` give the bucket totals above the rows per contact.
+
+### Fixed
+- `generate_balance_sheet` without a date uses the organization's own date for today.
+- `clio bank get` no longer prints an empty "Account ID" line.
+
 ## [11.4.7] - 2026-12-29
 
 ### Fixed
