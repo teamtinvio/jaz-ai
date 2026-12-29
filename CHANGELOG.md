@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.4.9] - 2026-12-30
+
+### Fixed
+- The Email Agent is described by its current name and place in Jaz: Agent Suite > Email Agent.
+
 ## [11.4.8] - 2026-12-29
 
 ### Changed
