@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.4.1] - 2026-12-29
+
+### Fixed
+- When you no longer have access to any organization, the connector and `clio auth login` say so and what to do.
+- `clio auth organizations` keeps your saved organizations when Jaz does not return the list.
+
 ## [11.4.0] - 2026-12-29
 
 ### Added
