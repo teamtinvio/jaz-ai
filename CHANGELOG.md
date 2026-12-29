@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.4.7] - 2026-12-29
+
+### Fixed
+- Clio in Jaz: `/drafts` and `/close-check` count drafts apart from records sent back for changes and received e-invoices, as Jaz's own tabs do.
+- Clio in Jaz: `/close-check` counts draft claims, payruns and journals. `/drafts` counts draft claims and payruns.
+
 ## [11.4.6] - 2026-12-29
 
 Documentation tidied. The OpenAPI file now shows `Idempotency-Key` on every create that takes it.
