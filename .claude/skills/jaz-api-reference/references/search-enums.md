@@ -558,31 +558,4 @@ All search endpoints return:
 
 ---
 
-## Provenance and staleness (applies to the search reference files)
-
-**This file is derived, not authoritative.** The enum values live in exactly one place in
-code (`src/core/search/enums.ts`), which is what the entity configs, the MCP tool schemas
-and the CLI flag choices all import. Upstream of that sits the committed `spec/openapi.yaml`.
-Precedence on any disagreement:
-
-```
-spec/openapi.yaml  →  src/core/search/enums.ts  →  this file (and search-reference.md,
-                                                   field-map.md, full-api-surface.md)
-```
-
-If a value here disagrees with `enums.ts`, **this file is wrong**; fix it here and do not
-"fix" the code to match. If `enums.ts` disagrees with the spec, the spec wins and both need
-updating.
-
-**These four reference files are hand-maintained and nothing regenerates them.** The drift
-gate reads only `endpoints.md` and its `endpoints-*.md` domain files, and only their `### METHOD /api/v1/...` headers, so a stale
-enum table here fails silently and forever. Re-derive them on the same cadence as the spec
-refresh. When adding a NEW enum, add it to `enums.ts` first and reference it here rather than
-restating the values; the same enum is currently written out in up to five places, and every
-one of them has to be touched for a single upstream change.
-
----
-
-*Derived from `src/core/search/enums.ts` + the committed OpenAPI specification. Enum tables
-above last re-derived: 2026-03-31; treat any value not confirmed against `enums.ts` as
-unverified.*
+The OpenAPI spec (`spec/openapi.yaml`) is authoritative on any disagreement.

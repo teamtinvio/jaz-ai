@@ -162,9 +162,9 @@ async function createInvoice(key, body, sentBefore = false) {
 
 ---
 
-## Auto-Wrapping (NormalizeToArray)
+## Auto-Wrapping
 
-Middleware on payment, credit, and refund endpoints automatically wraps a flat JSON object into an array. Both formats work:
+Payment, credit, and refund endpoints automatically wrap a flat JSON object into an array. Both formats work:
 
 | Endpoint | Array format (preferred) | Flat format (auto-wrapped) |
 |----------|------------------------|---------------------------|
@@ -183,7 +183,7 @@ Middleware on payment, credit, and refund endpoints automatically wraps a flat J
 
 Every `POST /api/v1/{resource}/search` takes `{ filter, sort, limit, offset }`. The request shape, every operator per field type, and each endpoint's filter and sort fields are in [search-reference.md](./search-reference.md); the `query` string syntax is in [search-syntax.md](./search-syntax.md).
 
-Create and update endpoints accept alias field names (`issueDate` for `valueDate`, `name` for `tagName`, and so on). The complete alias table, with the endpoints each alias applies to, is jaz-api's `field-map.md` → Middleware Alias Table.
+Create and update endpoints accept alias field names (`issueDate` for `valueDate`, `name` for `tagName`, and so on). The complete alias table, with the endpoints each alias applies to, is jaz-api's `field-map.md` → Alias Table.
 
 ---
 

@@ -633,7 +633,7 @@ asset). A missing `depositContactType` key, or a flag without `restrictPaymentOv
 422 too. Fix the named accounts and send the whole request again.
 
 **`/cash-entries` is NOT a 404 path**; an earlier version of this note listed it. A bare
-`POST /cash-entries` has no handler, but the prefix is live:
+`POST /cash-entries` does not exist, but the prefix is live:
 `DELETE /cash-entries/:resourceId`, `POST /cash-entries/bulk-upsert` and
 `POST /cash-entries/bulk-delete` all exist. Single cash entries are created at
 `POST /cash-in-entries` / `POST /cash-out-entries`.
@@ -1103,9 +1103,9 @@ Two of the seven never reach you through this path: a zero `adjustmentValue` and
 
 ---
 
-## Repair Suggestions (W1.3)
+## Repair Suggestions
 
-When a Jaz tool call fails, the MCP `execute_tool` response (and the daemon-side executor return) may now carry a structured `repair` block alongside the existing `error` / `hint` fields. The block is built by the motherboard registry (`src/core/registry/repair-hints.ts`); the API server is unchanged.
+When a Jaz tool call fails, the MCP `execute_tool` response may carry a structured `repair` block alongside the existing `error` / `hint` fields.
 
 ### Shape
 

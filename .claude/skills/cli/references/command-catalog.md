@@ -500,7 +500,7 @@ The register never posts cash: record the drawdown and every installment yoursel
 | `bank-rule` | async | `--input <file>`: apply bank rule action to BSEs (max 500) |
 | `direct-cash-entry` | sync | `--input <file>`: single cash-in/out line; direction inferred from BSE sign |
 | `cash-journal` | sync | `--input <file>`: multi-line cashflow journal (max 200 lines) |
-| `manual-journal` | sync | `--input <file>`: ⚠️ caller provides ONLY offset side; backend auto-adds bank-side leg. Sending both → 422 unbalanced |
+| `manual-journal` | sync | `--input <file>`: ⚠️ caller provides ONLY offset side; Jaz adds the bank-side leg. Sending both → 422 unbalanced |
 | `cash-transfer` | sync | `--input <file>`: inter-account transfer; `accountResourceId` is counterparty |
 | `invoice-receipt` | sync | `--input <file>`: ⚠️ requires BSE from `bank import` (BANK_STATEMENT_ENTRY type). `bank add-records` BSEs (BANK_RECORD type) → 422 "Invalid business transaction type" |
 | `bill-receipt` | sync | `--input <file>`: same BSE-type warning as invoice-receipt |
@@ -540,7 +540,7 @@ Exit 1 carries three meanings here, so **read the JSON, not the number**: a refu
 Claims approve via `clio claims approve` (a different endpoint), not through this group.
 
 ### `clio purchase-items`: Purchase-side catalog (read-only, 3 tools)
-What the organization can be billed for. No create/update/delete upstream; maintain via `clio items`.
+What the organization can be billed for. No create/update/delete; maintain via `clio items`.
 
 | Subcommand | Key flags |
 |------------|-----------|
@@ -548,7 +548,7 @@ What the organization can be billed for. No create/update/delete upstream; maint
 | `get <resourceId>` | none |
 | `search` | `--name`, `--reference`, `--currency-code`: all EXACT plain-string matches |
 
-No free-text `--query`: the endpoint rejects it (`The query field is not supported for this entity`). Filters here are **plain strings, not expression objects**: `PurchaseItemFilter` declares them as bare `string`, so there is no `contains`. `purchaseResourceId` and `resourceId` also exist upstream and are reachable via `--filter`.
+No free-text `--query`: the endpoint rejects it (`The query field is not supported for this entity`). Filters here are **plain strings, not expression objects**: `PurchaseItemFilter` declares them as bare `string`, so there is no `contains`. `purchaseResourceId` and `resourceId` also exist and are reachable via `--filter`.
 
 ### `clio navigate` (alias: `nav`): Dashboard deep links (offline, 1 tool)
 ```
@@ -569,7 +569,7 @@ The `--query` search bridges accounting vocabulary to dashboard vocabulary: `inv
 The URL is the only thing on stdout (the label goes to stderr), so `clio nav <key> | pbcopy` copies a link and nothing else. Links carry no `&org=` unless you pass `--org-id`; without it the link opens in whichever organization the reader is already viewing.
 
 ### `clio modules`: Which features are enabled for the organization (read-only, 2 tools)
-Provisioned upstream; no create/update/delete exists.
+Provisioned by Jaz; no create/update/delete exists.
 
 | Subcommand | Key flags |
 |------------|-----------|
@@ -609,7 +609,7 @@ clio report-templates download-pack "Board pack" --start-date 2026-10-01 --end-d
 clio report-templates set-default "Board P&L"
 ```
 
-`list` and `search` return summaries without layouts (`configurationChars` gives each layout's size); `get` returns the layout as an object without the server-owned `coaSnapshot`. Search runs over the full list, so every filter works, `--name` included (upstream's own search refuses `and` / `or` and sorting by name). A write prints what the server did not keep, if anything (`notSaved`): profit-and-loss and balance-sheet layouts drop keys the server does not model.
+`list` and `search` return summaries without layouts (`configurationChars` gives each layout's size); `get` returns the layout as an object without the server-owned `coaSnapshot`. Search runs over the full list, so every filter works, `--name` included (the API's own search refuses `and` / `or` and sorting by name). A write prints what the server did not keep, if anything (`notSaved`): profit-and-loss and balance-sheet layouts drop keys the server does not model.
 
 ### `clio pdf-templates`: Print layouts of documents (8 tools)
 The PDF layout of each document type (invoice, credit note, receipt, refund, statement, quote, purchase order, delivery slips, sale order, cash in / out, bill payment advice, payment request, payslip), one default per type. Every command that takes `<template>` accepts its resourceId or exact name (`--type` narrows a name several types use). Full reference: the api skill's `references/pdf-templates.md`.
@@ -701,9 +701,9 @@ A restricted SQL subset against Jaz's curated reporting schema, **not** the cust
 
 The query comes from a positional argument, `--input <file>`, or stdin (`cat q.sql | clio sql preview`). Pick one; passing two is refused.
 
-`preview` caps at 100 rows upstream and renders at most 8 columns (use `--json` for all). Its `truncated` flag means MORE ROWS MATCH, not that the returned rows were cut.
+`preview` caps at 100 rows and renders at most 8 columns (use `--json` for all). Its `truncated` flag means MORE ROWS MATCH, not that the returned rows were cut.
 
-`export` waits for the job by default and prints a pre-signed URL that expires in ~15 minutes; `--out` (absolute paths only) or `--download` writes the CSV instead. `--no-wait` returns the jobId for `export-status` and cannot be combined with `--out`/`--download`/`--timeout`, which it would otherwise ignore. Anything other than a delivered file exits non-zero, including a COMPLETED job whose download failed.
+`export` waits for the job by default and prints a download link that expires in ~15 minutes; `--out` (absolute paths only) or `--download` writes the CSV instead. `--no-wait` returns the jobId for `export-status` and cannot be combined with `--out`/`--download`/`--timeout`, which it would otherwise ignore. Anything other than a delivered file exits non-zero, including a COMPLETED job whose download failed.
 
 `schema <table>` scopes the catalog to one table plus the joins touching it, and recomputes its counts. Table and column names come from here, syntax rules from `syntax` (both served by one endpoint).
 
@@ -794,7 +794,7 @@ Also: `clio reports pdf` (generate PDF from a message/document).
 |------------|-----------|
 | `download` | `--type`, `--format XLSX\|PDF`, `--start-date`, `--end-date`, `--currency`, `--tags`, `--contact`, `--template <template>` |
 
-`--template` renders the report with one of the organization's report templates (resourceId or name), for profit-and-loss, balance-sheet, cashflow, equity-movement, trial-balance, general-ledger, tax-ledger, cash-balance, ar-report, ar-details-report, ap-report and ap-details-report. The template must be of that report's type; it is checked before the export is requested, because upstream answers a mismatched or unknown template with an empty 200 and no file. Omit it to use the organization's default template.
+`--template` renders the report with one of the organization's report templates (resourceId or name), for profit-and-loss, balance-sheet, cashflow, equity-movement, trial-balance, general-ledger, tax-ledger, cash-balance, ar-report, ar-details-report, ap-report and ap-details-report. The template must be of that report's type; it is checked before the export is requested, because the API answers a mismatched or unknown template with an empty 200 and no file. Omit it to use the organization's default template.
 
 ---
 
@@ -952,7 +952,7 @@ clio hc "bank recon" --section settings --limit 3
 | `preview <entityType>` | `--query`, `--filter`, `--columns`, `--sort-field`, `--sort-dir`, `--json` |
 | `download <entityType>` | `--query`, `--filter`, `--columns`, `--sort-field`, `--sort-dir`, `--json` |
 
-Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, CHART_OF_ACCOUNT, TAX_PROFILE. `--query` and `--filter` are mutually exclusive. Returns pre-signed URL (expires ~5 min).
+Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, CHART_OF_ACCOUNT, TAX_PROFILE. `--query` and `--filter` are mutually exclusive. Returns a download link (expires ~5 min).
 
 ### `clio background-jobs`: Background job tracking
 | Subcommand | Key flags |

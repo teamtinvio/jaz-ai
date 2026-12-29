@@ -57,22 +57,22 @@
 
 ---
 
-### Middleware Alias Table (Complete)
+### Alias Table (Complete)
 
-These aliases are applied by middleware on POST/PUT endpoints. The alias is only used if the canonical field is absent from the request body.
+These aliases are applied on POST/PUT endpoints. The alias is only used if the canonical field is absent from the request body.
 
-| Alias | Canonical | Middleware | Applied To |
-|-------|-----------|------------|-----------|
-| `issueDate` | `valueDate` | `txnDateAliases` | POST/PUT: invoices, bills, customer-credit-notes, supplier-credit-notes, journals, cash-in-entries, cash-out-entries, cash-transfers, scheduled/invoices, scheduled/bills, scheduled/journals, scheduled/subscriptions |
-| `date` | `valueDate` | `txnDateAliases` | Same as above (all transaction and scheduled create/update endpoints) |
-| `paymentDate` | `valueDate` | `paymentAliases` | POST: invoice payments, bill payments. PUT: payments |
-| `bankAccountResourceId` | `accountResourceId` | `paymentAliases` | Same as above |
-| `paymentAmount` | `refundAmount` | `refundAliases` | POST: customer-credit-notes refunds, supplier-credit-notes refunds |
-| `paymentMethod` | `refundMethod` | `refundAliases` | Same as above |
-| `name` | `tagName` | `tagAliases` | POST/PUT: tags |
-| `name` | `internalName` | `itemAliases` | POST: items, inventory-items |
-| `accountType` | `classificationType` | Code-level alias | POST/PUT: chart-of-accounts, bulk-upsert |
-| `currencyCode` | `currency` | Code-level alias | POST: chart-of-accounts bulk-upsert |
+| Alias | Canonical | Applied To |
+|-------|-----------|-----------|
+| `issueDate` | `valueDate` | POST/PUT: invoices, bills, customer-credit-notes, supplier-credit-notes, journals, cash-in-entries, cash-out-entries, cash-transfers, scheduled/invoices, scheduled/bills, scheduled/journals, scheduled/subscriptions |
+| `date` | `valueDate` | Same as above (all transaction and scheduled create/update endpoints) |
+| `paymentDate` | `valueDate` | POST: invoice payments, bill payments. PUT: payments |
+| `bankAccountResourceId` | `accountResourceId` | Same as above |
+| `paymentAmount` | `refundAmount` | POST: customer-credit-notes refunds, supplier-credit-notes refunds |
+| `paymentMethod` | `refundMethod` | Same as above |
+| `name` | `tagName` | POST/PUT: tags |
+| `name` | `internalName` | POST: items, inventory-items |
+| `accountType` | `classificationType` | POST/PUT: chart-of-accounts, bulk-upsert |
+| `currencyCode` | `currency` | POST: chart-of-accounts bulk-upsert |
 
 Aliases apply only to POST/PUT request bodies. Search filter fields use their canonical names (e.g., `tagName` not `name` in `POST /tags/search`).
 
@@ -420,7 +420,7 @@ DELETE → expects "A" (parentEntityResourceId, via /cash-entries/:id)
 | Response `"BILL"` | Response `"PURCHASE"` | Response maps: `BILL` → `PURCHASE`, `INVOICE` → `SALE` |
 | JSON body | multipart/form-data | FILE mode requires multipart; JSON returns 400 |
 | Sync response | Async extraction | Response = upload confirmation; extraction & autofill run async |
-| `status` field | `subscriptionFBPath` | Firebase path for tracking extraction progress |
+| `status` field | `workflowResourceId` | Follow the extraction with `POST /magic/workflows/search` |
 | email body → save to file first | `html` + `sourceType: "HTML"` | Raw email/document HTML, rendered to PDF server-side, no file step |
 
 **Content-Type depends on sourceType:**
@@ -706,10 +706,10 @@ Battle-tested patterns from production Jaz API clients:
 
 | What You'd Guess | Actual API Field | Notes |
 |------------------|-----------------|-------|
-| `url` / `downloadUrl` | `fileUrl` | Pre-signed S3 URL in export response. Expires ~5 min; download immediately. |
+| `url` / `downloadUrl` | `fileUrl` | Download link in the export response. Expires ~5 min; download immediately. |
 | `description` | `filterDescription` | Human-readable summary in preview response: `"2580 records \| Status in: UNPAID"` |
 | Column name in `previewRows` | Column header string | `previewRows` keys are column **headers** (e.g., `"Invoice Ref #"`), not paths. Use `resolvedColumns` to map headers → paths. |
 
 ---
 
-*Hand-maintained and not regenerated; nothing detects it going stale; provenance and precedence rules: jaz-api-reference `search-enums.md` → Provenance and staleness. Last updated: 2026-04-09. Added: Background Jobs (resourceId vs jobId critical trap, startedAt broken), Export Records (fileUrl, filterDescription, previewRows keying). Previous: 2026-03-13. Payment record fields, scheduler field asymmetry, nano-classifier fields.*
+The OpenAPI spec (`spec/openapi.yaml`) is authoritative on any disagreement.

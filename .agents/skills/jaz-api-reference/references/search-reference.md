@@ -1,8 +1,7 @@
 # Jaz API: Search Endpoint Reference
 
 > Single source of truth for all `POST /*/search` endpoints. Every filter field,
-> sort field, and operator is extracted from the API backend Go structs and validated
-> against the live production API. **Do not guess; look up the exact fields here.**
+> sort field, and operator is checked against the live API. **Do not guess; look up the exact fields here.**
 
 ---
 
@@ -28,7 +27,7 @@ All search endpoints share this identical structure:
 
 **Response shape**: `{ totalElements, totalPages, data: [...] }`; all search/list endpoints return this flat structure directly (no outer `data` wrapper).
 
-> **Exception**: the two halves of this family answer differently upstream. `POST /organization-report-template/search` returns a **bare array** with no envelope; `GET /organization-report-template` returns its rows under a **`reportTemplates`** key with no counts. Measured 2026-09-07: the two halves disagree with each other and with the house style. The tools normalize the list, so you always read `.data`. The report template search tool does not call `/search` at all: upstream still refuses `and` / `or` and sorting by name (measured 2026-10-01), so it filters the full list with the same grammar plus `templateName`. See `references/report-templates.md`.
+> **Exception**: the two halves of this family answer differently. `POST /organization-report-template/search` returns a **bare array** with no envelope; `GET /organization-report-template` returns its rows under a **`reportTemplates`** key with no counts. Measured 2026-09-07: the two halves disagree with each other and with the house style. The tools normalize the list, so you always read `.data`. The report template search tool does not call `/search` at all: that endpoint refuses `and` / `or` and sorting by name (measured 2026-10-01), so it filters the full list with the same grammar plus `templateName`. See `references/report-templates.md`.
 
 ---
 
@@ -853,4 +852,4 @@ POST /api/v1/cashflow-transactions/search
 
 ---
 
-*Derived from Go structs in the API backend (`models/*.go`); filter/sort fields extracted from struct validation tags and verified against the live production API. **Hand-maintained and not regenerated; nothing detects it going stale**; provenance and precedence rules: `search-enums.md` → Provenance and staleness. Last re-derived: 2026-02-14. All search/list responses standardized to flat shape. Capsules/capsuleTypes sort now array. Purchase-items sort fields corrected. Tax-profiles max fixed. Catalogs search returns paginated response.*
+The OpenAPI spec (`spec/openapi.yaml`) is authoritative on any disagreement. Enum values: [search-enums.md](./search-enums.md).

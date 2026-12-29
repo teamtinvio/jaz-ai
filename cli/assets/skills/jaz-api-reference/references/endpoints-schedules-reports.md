@@ -349,14 +349,14 @@ Note: `previewRows` keys are column **headers** (not paths). `filter` and `query
 // Response
 {
   "data": {
-    "fileUrl": "https://s3.amazonaws.com/exports/Invoices.xlsx?X-Amz-Expires=300&...",
+    "fileUrl": "https://files.example.com/Invoices.xlsx",
     "fileName": "Invoices.xlsx",
     "totalRecords": 127
   }
 }
 ```
 
-`fileUrl` is a pre-signed S3 URL expiring in ~5 minutes. Download immediately.
+`fileUrl` is a link that expires in ~5 minutes. Download immediately.
 
 ---
 

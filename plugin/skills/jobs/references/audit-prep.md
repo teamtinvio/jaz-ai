@@ -20,7 +20,7 @@
 - **`generate_vat_ledger(startDate, endDate)`**: step 9. Annual total ties to sum of quarterly F5 returns.
 
 ### Platform tools: XLSX deliverables
-- **`download_export(exportType: '<type>', startDate, endDate)`** (step 10): pre-signed XLSX URL (~5 min expiry). Its `exportType` enum is the full list; supported types include `trial-balance`, `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`, `analysis-anomalous-bills`, `analysis-anomalous-invoices`, `analysis-cashflow-anomalies`, `analysis-gl-journal-audit`, `analysis-exchange-rate-audit`, `analysis-receivables-customer-risk`, `analysis-cash-expense-health`. The audit-analyses are essential pre-emptive flags for the auditor.
+- **`download_export(exportType: '<type>', startDate, endDate)`** (step 10): XLSX download link (~5 min expiry). Its `exportType` enum is the full list; supported types include `trial-balance`, `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`, `analysis-anomalous-bills`, `analysis-anomalous-invoices`, `analysis-cashflow-anomalies`, `analysis-gl-journal-audit`, `analysis-exchange-rate-audit`, `analysis-receivables-customer-risk`, `analysis-cash-expense-health`. The audit-analyses are essential pre-emptive flags for the auditor.
 
 ### Platform tools: completeness gates
 - **`search_journals(filter: {status: {eq: 'DRAFT'}, valueDate: {between: [<FY-start>, <FY-end>]}})`** (step 12): must return zero rows before pack hand-off.
@@ -175,7 +175,7 @@ For each report the auditor needs in their workpapers:
 download_export(exportType: 'trial-balance', startDate: '2025-01-01', endDate: '2025-12-31', currencyCode: <base currency>)
 ```
 
-Returns `{ fileName, fileUrl }` (pre-signed, ~5 min). Download immediately (URL expires fast). Repeat for: `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`.
+Returns `{ fileName, fileUrl }` (link valid ~5 min). Download immediately (URL expires fast). Repeat for: `profit-and-loss`, `balance-sheet`, `general-ledger`, `ar-report`, `ap-report`, `cashflow`.
 
 **Pre-emptive audit analyses** (run BEFORE handing over the pack; fix what they'd find):
 - `download_export(exportType: 'analysis-anomalous-bills', startDate, endDate)`: flag bills with unusual amounts vs supplier history
@@ -238,7 +238,7 @@ The pack is now ready. Jaz does not compute corporate income tax: hand the pack 
 | `generate_*` | 422 `period_not_closed` | Year-end close incomplete. Route to `year-end-close.md` first. |
 | `generate_bank_reconciliation_summary` / `generate_bank_reconciliation_details` | `unreconciledCount > 0` | Route to `bank-recon.md`; do NOT hand pack with this open. |
 | `download_export` | 422 `period_too_long` | GL XLSX rejected for >12 months. Split into per-quarter exports. |
-| `download_export` | 504 timeout | Large org. Re-run with smaller `endDate` range or contact infrastructure team. |
+| `download_export` | 504 timeout | Large org. Re-run with smaller `endDate` range or contact support@jaz.ai. |
 | `update_account` | 422 `lock_date_in_future` | The CoA `lockDate` must be ≤ the period end date. Use today if unsure. |
 | Reconciliation | TB AR ≠ AR aging | Likely a mid-period credit-note application missed. `search_customer_credit_notes(filter: {valueDate: {between: ...}})` and verify each was applied via `apply_credits_to_invoice`. |
 | Reconciliation | TB Cash ≠ bank balance summary | Unposted bank journal or unreconciled item. Re-run step 7. |

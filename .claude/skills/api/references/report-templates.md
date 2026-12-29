@@ -60,7 +60,7 @@ Resolve a name to its id on its own with `clio resolve report-template <name>`.
 `templateConfiguration` is stored as a **JSON-encoded string**. Clio tools and the CLI hand it over as an **object**, and accept an object or a string back.
 
 **`coaSnapshot` is never shown and never sent.**
-- The server adds it to profit-and-loss and balance-sheet layouts on every save: a copy of the organization's whole chart of accounts. It measured 166-324 KB on a sandbox.
+- The server adds it to profit-and-loss and balance-sheet layouts on every save: a copy of the organization's whole chart of accounts. It measured 166-324 KB in one organization.
 - It exists only to detect later chart changes. The server rebuilds it on every write, so sending a layout without it is safe (measured).
 
 **Layouts are large.** A real P&L or balance sheet layout is 16-59 KB even without the snapshot. So:
@@ -77,7 +77,7 @@ Resolve a name to its id on its own with `clio resolve report-template <name>`.
 
 ## Changing layouts: `edits`
 
-Upstream replaces the whole layout on every write. To change part of it, send **`edits`**: Clio applies them to the stored layout and sends the result.
+The API replaces the whole layout on every write. To change part of it, send **`edits`**: Clio applies them to the stored layout and sends the result.
 
 - **All or nothing.** The first edit that cannot apply stops everything, names its position, and nothing is written.
 - **Checked.** An edit is refused if it *introduces* one of these problems:
@@ -244,11 +244,11 @@ Cover and notes text may use `{{OrganizationName}}`, `{{PreparedBy}}`, `{{DateFr
 
 **The API refuses a pack page the app would not write** (422, every problem at once): a type outside the five, a component without its type's config object, a page `title` under 1 character, a `position` other than `left_aligned` / `center_aligned`, contents `dotLeaders` outside `DOTS` / `DASHES` / `NONE`, and `labelLines` that are not 1 to 5 `{ label, enabled }` with at least one enabled and a label on each enabled one. A pack holds 2 to 20 components, pages included. A value the stored layout holds, sent back unchanged, is kept. **Clio adds a page as the app does**: insert `{ type: "COVER_PAGE" }` (or `TABLE_OF_CONTENTS`, `SIGNATURE_PAGE`, `APPENDIX`) and it gets an id and the app's starting settings (cover title "<pack type> Report", "Table of Contents" with dots, "Signature Page" with one "Prepared By" line, "Appendix"); settings sent beside `type` (`title`, `subtitle`, `labelLines`) go under its config key, and `labelLines` may be names (`["Director", "Secretary"]`), written as five `{ label, enabled }`. A page the pack already holds is sent as it is.
 
-**A pack's reports are recorded twice upstream**: in its `TEMPLATE` components and in `packTemplates`. A report missing from either renders as an error page. Clio keeps them in step with one rule:
+**A pack's reports are recorded twice**: in its `TEMPLATE` components and in `packTemplates`. A report missing from either renders as an error page. Clio keeps them in step with one rule:
 - **`packTemplates` decides which reports** are in the pack. Give it names or resourceIds, in order. Clio writes both places from it.
 - **The layout decides everything else**: cover page, contents, signature, styling. Change those with `edits`. Use `insert` (not `set`) to add a component.
 - **Edits that would change the reports are refused** instead of silently dropping one.
-- A new pack starts with its reports and nothing else (upstream has no default pack layout), so a pack of one report needs a page too.
+- A new pack starts with its reports and nothing else (there is no default pack layout), so a pack of one report needs a page too.
 - A pack cannot contain a pack. The first pack an organization creates becomes its default pack.
 
 ```bash
@@ -264,20 +264,20 @@ clio report-templates create --name "Board pack" --type REPORT_PACK \
 |---|---|
 | Name already used by a template of the same type | Refused before sending. Names are unique per report type, ignoring case and treating space and `_` alike. |
 | The same name on another report type | Allowed |
-| Name blank or only spaces | Refused (upstream accepts whitespace; Clio does not) |
+| Name blank or only spaces | Refused (the API accepts whitespace; Clio does not) |
 | `framework` on a type without one | Refused |
 | `framework` GAAP / IND_AS / IFRS_SME on a P&L or cashflow with no layout | `422 NO_TEMPLATE_FOUND`, with a hint to use IAS_1 / IFRS_18 or start from an existing layout |
 | `framework` not one of the five, or on a type without one | Refused before sending, naming the allowed values |
 | A whole replacement layout that leaves out a key the stored one has, or introduces a problem | Refused (the usual cause is a file written from part of a layout) |
 | Update with nothing to change | Refused |
-| Report type or framework on update | Cannot change. Upstream ignores them silently. |
+| Report type or framework on update | Cannot change. The API ignores them silently. |
 | Delete the default of a report type | Refused; set another default first (the error names candidates) |
-| Delete a pack's last report | Refused by Clio. Upstream deletes it whenever the pack has any other component (a cover page, say), leaving a pack with no reports. |
+| Delete a pack's last report | Refused by Clio. The API deletes it whenever the pack has any other component (a cover page, say), leaving a pack with no reports. |
 | Delete a report that is in a pack with others | Allowed. It leaves each pack; the answer lists them in `removedFromPacks`. |
 | Delete the default pack | Refused by Clio, like every default, naming the other packs: make another the default first. (The API would hand the default to the newest remaining pack.) |
 | Set default | Every export and dashboard view of that report changes, org-wide. The answer carries `previousDefault` to undo. Already default: nothing is sent. |
 | A new template straight after create | Can 404 for a moment; the read-back retries briefly |
-| Two edits to the same template at the same moment | The last write wins: upstream has no version check. Clio re-reads just before writing and re-applies its edits on anything changed since it first read, which keeps an earlier change; it cannot protect against one sent in the same instant. |
+| Two edits to the same template at the same moment | The last write wins: the API has no version check. Clio re-reads just before writing and re-applies its edits on anything changed since it first read, which keeps an earlier change; it cannot protect against one sent in the same instant. |
 | A pack whose layout and report list disagree (written by another client) | A styling edit is refused, naming both lists; pass `packTemplates` to set the reports, and both are rewritten from it |
 | A whole layout on create | Must have every top-level key the report type's default has, and no refused value |
 | `--set path=value` on the CLI | The text is read as the kind of value already stored there: a title stays text, a flag becomes true/false, a list or object is parsed as JSON |
@@ -286,7 +286,7 @@ clio report-templates create --name "Board pack" --type REPORT_PACK \
 
 `download_export` / `clio exports download` take `template` (name or resourceId). Clio checks that the template exists and is of that export's report type before asking for the file.
 
-**Upstream answers a template it cannot use with HTTP 200 and an EMPTY body.** That covers a template that doesn't exist, one of another report type, or an unknown `templateName`, and was measured on all 12 exports. If you pass `templateResourceId` directly, Clio turns that empty answer into a named error instead of retrying it.
+**The API answers a template it cannot use with HTTP 200 and an EMPTY body.** That covers a template that doesn't exist, one of another report type, or an unknown `templateName`, and was measured on all 12 exports. If you pass `templateResourceId` directly, Clio turns that empty answer into a named error instead of retrying it.
 
 `fixed-assets-register` accepts a template id and ignores it.
 
@@ -300,7 +300,7 @@ clio report-templates create --name "Board pack" --type REPORT_PACK \
 
 ### Search
 
-Upstream's search endpoint now honours `isDefault`, `reportCategory`, `resourceId`, `reportType`, `reportTypes` and `templateName` (eq, contains), but still refuses `and` / `or` and sorting by `templateName` (measured 2026-10-01), so `search_organization_report_templates` filters the full list instead. That matches because the list is every template at once. It uses the same filter grammar, plus `templateName`:
+The search endpoint honours `isDefault`, `reportCategory`, `resourceId`, `reportType`, `reportTypes` and `templateName` (eq, contains), but still refuses `and` / `or` and sorting by `templateName` (measured 2026-10-01), so `search_organization_report_templates` filters the full list instead. That matches because the list is every template at once. It uses the same filter grammar, plus `templateName`:
 
 ```jsonc
 { "filter": { "or": [ { "templateName": { "contains": "board" } }, { "isDefault": { "eq": true }, "reportType": "REPORT_PACK" } ] } }

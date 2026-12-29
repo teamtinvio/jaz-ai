@@ -158,7 +158,7 @@ ORDER BY type, code
 
 ## Quick joins
 
-The pseudo-SQL validator supports JOIN clauses across curated tables (subject to its own constraints). Example: enrich invoices with contact names.
+JOIN works across the curated tables. Example: enrich invoices with contact names.
 
 ```sql
 SELECT

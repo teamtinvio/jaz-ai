@@ -11,7 +11,7 @@
 
 **When the user starts from an attachment (PDF, JPG, document image), this is the endpoint to use.** Do not manually parse files to construct `POST /invoices` or `POST /bills`; Jaz Magic handles the full extraction-and-autofill pipeline server-side: OCR, line item detection, contact matching, and CoA auto-mapping via ML learning. Creates a complete draft transaction with all fields pre-filled. Use `POST /invoices` or `POST /bills` only when building from structured data where the fields are already known.
 
-Processing is **asynchronous**: the API response confirms file upload immediately. The extraction pipeline runs server-side and pushes status updates via Firebase Realtime Database.
+Processing is **asynchronous**: the API response confirms file upload immediately. Follow the extraction with `POST /magic/workflows/search`.
 
 **Supported document types:**
 - `INVOICE` → creates a draft sale (response type: `SALE`)
@@ -51,13 +51,12 @@ Fields:
     "invalidFiles": [],
     "validFiles": [{
       "workflowResourceId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-      "subscriptionFBPath": "magic_transactions/{orgId}/purchase/{fileId}",
       "errorCode": null,
       "errorMessage": null,
       "fileDetails": {
         "fileId": "6e999313b8b53ccef0757394ee6c7e6a",
         "fileType": "PDF",
-        "fileURL": "https://s3.ap-southeast-1.amazonaws.com/.../{resourceId}.PDF",
+        "fileURL": "https://files.example.com/NB64458.pdf",
         "fileName": "NB64458.pdf"
       }
     }]
@@ -83,7 +82,7 @@ Content-Type: application/json
 
 #### HTML mode (raw email/document body)
 
-Use when you hold the invoice/bill as raw HTML (e.g. an email body) rather than a file. The backend renders the HTML to a PDF, then runs the same extraction pipeline.
+Use when you hold the invoice/bill as raw HTML (e.g. an email body) rather than a file. Jaz renders the HTML to a PDF, then runs the same extraction pipeline.
 
 ```json
 / Request:
@@ -121,7 +120,6 @@ Content-Type: application/json
 - There is no attachment-id source: the sources are `sourceFile`, `sourceURL` and `html` only
 - JSON body with `sourceType: "FILE"` always fails (400); MUST use multipart
 - `workflowResourceId` in `validFiles[]` is for tracking via `POST /magic/workflows/search`
-- `subscriptionFBPath` is the Firebase path for real-time status updates
 - All three fields (the source, `sourceFile`/`sourceURL`/`html`, plus `businessTransactionType` and `sourceType`) are required; omitting any returns 422
 - File types confirmed: PDF, JPG/JPEG, PNG, HEIC, XLS, XLSX, EML (max 10 MB). HTML mode (`sourceType: "HTML"`) takes the raw HTML body instead of a file (max 5 MB); an `.eml` file is still FILE mode, not HTML mode.
 
@@ -157,14 +155,12 @@ Content-Type: application/json
     "status": "COMPLETED",
     "fileName": "invoice.pdf",
     "fileType": "PDF",
-    "fileUrl": "https://s3...",
+    "fileUrl": "https://files.example.com/invoice.pdf",
     "fileId": "6e999313...",
     "createdAt": "2025-01-15",
     "updatedAt": "2025-01-15",
     "businessTransactionDetails": {
-      "businessTransactionResourceId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "ocrJobType": "SYNC",
-      "workflowStatus": "TRANSACTION_CREATED"
+      "businessTransactionResourceId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
     }
   }],
   "totalElements": 1,

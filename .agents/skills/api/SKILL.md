@@ -14,12 +14,12 @@ description: >-
 license: MIT
 compatibility: Uses Jaz OAuth by default; organization API keys remain supported. Works with Claude Code, Google Antigravity, OpenAI Codex, GitHub Copilot, Cursor, and any agent that reads markdown.
 metadata:
-  version: "11.4.4"
+  version: "11.4.6"
 ---
 
 # Jaz API Skill
 
-You are working with the **Jaz REST API**, the accounting platform backend. Also fully compatible with Juan Accounting (same API, same endpoints).
+You are working with the **Jaz REST API**, the API of the Jaz accounting platform. Also fully compatible with Juan Accounting (same API, same endpoints).
 
 Prefer the configured OAuth connection. Local CLI/MCP shares `clio auth login`; hosted MCP uses its host's sign-in. Select the organization explicitly. For a direct integration, follow the repository's OAuth sign-in reference; the API-key header examples below describe the optional key-based route. Never copy a host's tokens into another application.
 
@@ -110,7 +110,7 @@ The numbered rules are split by area into four files under `references/`. Number
 For detailed reference, read these files in this skill directory (the four rule files are indexed above):
 
 - **[references/errors.md](./references/errors.md)**: Complete error catalog: every error, cause, and fix
-- **[references/field-map.md](./references/field-map.md)**: Complete field name mapping (what you'd guess vs actual), date format matrix, middleware aliases
+- **[references/field-map.md](./references/field-map.md)**: Complete field name mapping (what you'd guess vs actual), date format matrix, aliases
 - **[references/dependencies.md](./references/dependencies.md)**: Resource creation dependencies and required order
 - **[references/feature-glossary.md](./references/feature-glossary.md)**: Business context per feature: what each feature does and why, extracted from [help.jaz.ai](https://help.jaz.ai)
 - **[references/orders.md](./references/orders.md)**: Sale quotes, sale orders, purchase requests, purchase orders: lifecycle, linking, conversion, line-item edits

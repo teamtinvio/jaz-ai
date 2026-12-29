@@ -11,7 +11,7 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "11.4.4"
+  version: "11.4.6"
 ---
 
 # Clio CLI Skill
@@ -81,7 +81,7 @@ clio auth unpin              # Unset JAZ_ORG from current shell
 
 **`--json` is the contract; `--format` is an extra.** Every command that talks to the API accepts `--json` (all 398 of them), so a script never needs to special-case a command. `--format` exists only where a MULTI-ROW rendering is meaningful: 31/31 `search` and 33/39 `list` leaves have it, and `get` has it on 0 of 33, because CSV or YAML of a single record is not a table. `clio bills get --format json` is therefore an `unknown option`, by design; use `--json`.
 
-This rule is enforced by `surface-honesty.test.ts`, which also guarantees the flags are HONEST: 58 leaves once declared `--format` and never read it, so `--format csv` printed a human table and exited 0. Those declarations were deleted rather than left lying.
+A command that lists `--format` honours it.
 
 | Flag | Format | Use case |
 |------|--------|----------|

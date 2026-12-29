@@ -170,7 +170,7 @@ Customer-side withholding (CWT) is not a line field: record the customer's BIR F
   by `POST /journals`, `POST /transfer-trial-balance` and `POST /reconciliations/manual-journal` (the
   reconcile path applies it as sent and skips the base-currency check). `PUT /journals/{id}` validates it
   but does not apply it, so an update cannot change a line's rate. Send the top-level `exchangeRate`
-  only: a nested line `currency: { exchangeRate }` spelling is accepted upstream but unpublished, and
+  only: a nested line `currency: { exchangeRate }` spelling is not documented, and
   sending both with different values is a 422.
 
 ---
@@ -621,7 +621,6 @@ reason is recorded.
         "isSuccess": true,
         "status": "DRAFT",
         "approvalStatus": "...",
-        "collaborationThreadPath": "...",
         "errorCode": null,
         "failureReason": null
       }
@@ -643,7 +642,7 @@ reason is recorded.
 
 ```json
 // Response: 202 (async job handle, NOT the outcome)
-{ "data": { "jobId": "...", "status": "...", "totalRecords": 12, "totalChunks": 1, "subscriptionFBPath": "..." } }
+{ "data": { "jobId": "...", "status": "...", "totalRecords": 12 } }
 ```
 Poll the result with `GET /api/v1/background-jobs/{jobId}` (section 23, in endpoints-bulk-edits.md); the 202 only means
 the job was accepted.
@@ -693,8 +692,8 @@ Batch-record judgment entries (1-100 per call). Per-entry independent: acks come
       "tier": "MEDIUM",
       "call": "Posted to 6420 Travel: recurring vendor pattern",
       "why": "Same vendor posted to 6420 in 11 prior bills",
-      "refs": [{ "raw": "BILL:41f626a3-...:CREATE" }],
-      "idempotencyKey": "close-2026-06-bill-41f626a3"
+      "refs": [{ "raw": "BILL:b7a2c3d4-...:CREATE" }],
+      "idempotencyKey": "close-2026-06-bill-b7a2c3d4"
     }
   ]
 }
@@ -705,10 +704,10 @@ Batch-record judgment entries (1-100 per call). Per-entry independent: acks come
 
 `kind`: CLASSIFICATION, MATCH, SCOPE, ASSUMPTION, RISK, METHOD, RECOVERY, DEVIATION, NOTE (the neutral fallback for a judgment logged without a declared type; a missing or blank `kind` defaults to NOTE and is flagged, not rejected; never declare NOTE deliberately). `tier`: LOW, MEDIUM, HIGH, CRITICAL. `refs` entries are OBJECTS: the string grammar `TYPE:resourceId[#field][:RELATION]` travels in `raw` (an unparseable ref is stored with `parsed: false`, never bounced). Optional fields: `ruledOut`, `frame`, `confidence`, `citedRule`, `workflowLabel`, `agentLabel`. `idempotencyKey` makes retries safe: a replay returns the existing entry with `replayed: true`.
 
-**Jot doctrine (fill fields consistently; the server re-scores tier from kind + refs, and declared-vs-computed agreement is a review signal):**
+**Jot doctrine (fill fields consistently):**
 
 - **When**: log a judgment when you chose among real alternatives and a write followed, or when you deliberately decided NOT to write. Skip mechanical actions. Jot AFTER the write succeeds; carry the written record's resourceId in `refs`.
-- **Tier anchors** (mirror the server's rules): CRITICAL = money leaves (`PAY` ref), data destroyed (`DELETE` ref), external send or period lock (`FINALIZE` ref), or a RECOVERY that still drove a write. HIGH = the withheld write (RECOVERY with no mutation ref; it pins via withheld-write, not tier), or RISK/MATCH backed by a write. LOW = a DEVIATION detached from any write. MEDIUM = everything else.
+- **Tier anchors**: CRITICAL = money leaves (`PAY` ref), data destroyed (`DELETE` ref), external send or period lock (`FINALIZE` ref), or a RECOVERY that still drove a write. HIGH = the withheld write (RECOVERY with no mutation ref; it pins via withheld-write, not tier), or RISK/MATCH backed by a write. LOW = a DEVIATION detached from any write. MEDIUM = everything else.
 - **Kind boundaries**: where a value LANDS (account, tax code) = CLASSIFICATION; how it is COMPUTED = METHOD. Filling one missing fact = ASSUMPTION; drawing a set boundary = SCOPE (carry `frame`). A decided omission after failure = RECOVERY, never DEVIATION.
 - **Refs relation** is load-bearing: state what the write did (CREATE/UPDATE/DELETE/FINALIZE/PAY/RECONCILE/TRIGGER); SUBJECT only for no-write entries. PAY/DELETE/FINALIZE pin the jot regardless of declared tier.
 - **confidence**: HIGH = clear rule or precedent; MEDIUM = pattern inference; LOW = a guess a reviewer should check.

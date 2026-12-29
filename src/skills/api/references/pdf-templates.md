@@ -68,7 +68,7 @@ The tools take `settings` (CLI: `--set path=value`, `--settings-file`) as a CHAN
 
 ## Styles
 
-`styleCode` is one of the codes `list_pdf_template_styles` returns for the template type (`STYLE_CODE_CLASSIC`, `STYLE_CODE_SMOOTH`, `STYLE_CODE_OVERLAY`, `STYLE_CODE_FORMAL`, `STYLE_CODE_BENTO`, as the catalog offers them per type). Any other code is a 422 listing the valid ones. The `STYLE_ONE` / `STYLE_TWO` / `STYLE_THREE` values some upstream schema names are not used.
+`styleCode` is one of the codes `list_pdf_template_styles` returns for the template type (`STYLE_CODE_CLASSIC`, `STYLE_CODE_SMOOTH`, `STYLE_CODE_OVERLAY`, `STYLE_CODE_FORMAL`, `STYLE_CODE_BENTO`, as the catalog offers them per type). Any other code is a 422 listing the valid ones. The `STYLE_ONE` / `STYLE_TWO` / `STYLE_THREE` values are not used.
 
 ## Page order and the second document
 
@@ -86,7 +86,7 @@ The tools take `settings` (CLI: `--set path=value`, `--settings-file`) as a CHAN
 - A `COLLECTION_REQUEST` may name the `DIRECT_CASH_IN_RECEIPT` template used once the request is paid. `null` (CLI `--no-parent`) removes it.
 - A receipt printed with its invoice, or a refund printed with its credit note, always names one: `null` on an update is refused (422). Name another template, or leave it out to keep the current one. On a create, `null` is the same as leaving it out: the default template.
 - The voucher page of a cash receipt or payment advice is not a template, so those take none.
-- A named template that does not exist, or is of another type, is a 422 (upstream alone would quietly print the default instead).
+- A named template that does not exist, or is of another type, is a 422 (the tools check it first: the API alone prints the default).
 - An update that leaves page order and parent out keeps both.
 
 ## Refusals

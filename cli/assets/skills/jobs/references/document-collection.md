@@ -176,7 +176,7 @@ Auditor sample-test traces from a posted bill back to the source PDF. Audit trai
 | Step 5 review | Wrong contact assigned | `update_bill(resourceId: <bill id>, ...)` does not take `contactResourceId`: delete the draft and re-create it against the correct contact, then finalize. |
 | Step 5 review | Wrong line-item GL | `update_bill(lineItems: [<corrected>])` before finalize. |
 | Step 6 bank import | 422 `bank_format_unsupported` | Bank format not supported (some niche banks). Manual `add_bank_records(accountResourceId, records: [...])` per statement line. |
-| Step 7 polling | Workflow or import job still pending > 10 minutes | Escalate; usually a Magic backend issue. |
+| Step 7 polling | Workflow or import job still pending > 10 minutes | Escalate; usually an issue in Jaz Magic. |
 
 ---
 

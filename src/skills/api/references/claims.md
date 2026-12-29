@@ -77,7 +77,7 @@ saves without tax; only submit enforces it. A `NO_TAX` profile has no such requi
 ### Bulk actions are ASYNC
 
 `bulk_submit / approve / reject / cancel / delete_claims` (max 500 ids) return **HTTP 202**
-+ a job handle `{ jobId, subscriptionFBPath, status: "QUEUED", totalRecords, totalChunks }`.
++ a job handle `{ jobId, status: "QUEUED", totalRecords }`.
 Per-item processing happens in the background; **poll `search_background_jobs` by `jobId`**
 for results (a queued job doesn't pre-validate item state). bulk_reject/cancel take one
 shared reason for the batch.
@@ -133,8 +133,7 @@ Turn PROCESSED claims into journal entries, and record books-only employee payou
   `payoutReference` (max 255; omitted or blank = generated) is printed on each. Without a
   recorded payout both are ignored, not refused.
 - **Payout flow**: `POST` (journals only) or `POST_AND_RECORD` (+ a books-only
-  reimbursement DCE). The real-money **disburse** path (PayMongo) is **not exposed**; this
-  surface records, it never disburses.
+  reimbursement DCE). Both only **record** the payout in the books. Neither pays the employee.
 - **`record_employee_payout`** (write): a books-only DCE (reimbursement or advance), no
   gateway transfer; `amount` / `paymentAccountResourceId` / `valueDate` required, `reference`
   auto-generated. Its `payoutFor` is `REIMBURSEMENT` / `ADVANCE` only.
@@ -158,8 +157,7 @@ Turn PROCESSED claims into journal entries, and record books-only employee payou
   `employeeResourceId` (claims Manager/Admin only) to file for someone else. CLI:
   `clio claims from-attachment (--file <path> | --source-url <url> | --html @<path>) [--employee <id>]`.
   Response is an async workflow handle; the claim appears in Drafts (no bind step needed).
-  Until upstream classification enrichment is live, an OCR'd draft may carry only minimal
-  extracted data; expect to fill lines via `update_claim`.
+  The draft may carry only minimal extracted data; expect to fill lines via `update_claim`.
 
 ---
 

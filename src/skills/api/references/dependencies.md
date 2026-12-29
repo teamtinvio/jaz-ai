@@ -137,4 +137,4 @@ Resource IDs are the universal identifier, not codes.
 
 ---
 
-*Last updated: 2026-02-08. Extracted from chronology.md, stripped of project-specific seeder logic for portability*
+The OpenAPI spec (`spec/openapi.yaml`) is authoritative on any disagreement.

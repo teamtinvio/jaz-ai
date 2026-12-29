@@ -309,8 +309,7 @@ This is the REST body. The `bulk_upsert_contacts` tool takes its own names (`bil
   "data": {
     "jobId": "job-uuid-abc-123",
     "status": "QUEUED",
-    "totalRecords": 2,
-    "totalChunks": 0
+    "totalRecords": 2
   }
 }
 ```

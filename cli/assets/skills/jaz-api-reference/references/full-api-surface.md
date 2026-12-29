@@ -1,9 +1,8 @@
 # Jaz API: Endpoint Catalog
 
 > **The endpoints clio wraps (the REST surface is larger).** This file catalogues roughly 200
-> paths, organized by resource, including undocumented endpoints, magic AI features, admin
-> APIs, and advanced search/filter syntax. The committed OpenAPI spec (`spec/openapi.yaml`)
-> carries 675 spec paths and 846 spec operations and is the authoritative list; check it before concluding
+> paths, organized by resource, including Jaz Magic and search/filter syntax. The committed OpenAPI spec (`spec/openapi.yaml`)
+> carries 676 spec paths and 847 spec operations and is the authoritative list; check it before concluding
 > an endpoint does not exist. For request/response examples of core endpoints, see
 > endpoints.md.
 >
@@ -485,7 +484,7 @@ Body for all three: `{ items: [{btResourceId: "<uuid>", btType: "SALE|PURCHASE|S
 | PUT | `/capsules/:resourceId` | Update |
 | DELETE | `/capsules/:resourceId` | Delete |
 | POST | `/moveTransactionCapsules` | Move transactions between capsules |
-| POST | `/move-transaction-capsules` | Kebab-case alias (same handler) |
+| POST | `/move-transaction-capsules` | Kebab-case alias (same endpoint) |
 
 ### Capsule Types
 | Method | Path | Description |
@@ -496,7 +495,7 @@ Body for all three: `{ items: [{btResourceId: "<uuid>", btType: "SALE|PURCHASE|S
 | POST | `/capsuleTypes/search` | Search |
 | PUT | `/capsuleTypes/:resourceId` | Update |
 | DELETE | `/capsuleTypes/:resourceId` | Delete |
-| n/a | `/capsule-types/*` | Kebab-case aliases for all above (same handlers) |
+| n/a | `/capsule-types/*` | Kebab-case aliases for all above (same endpoints) |
 
 ### Fixed Assets
 | Method | Path | Description |
@@ -842,7 +841,7 @@ Known jobTypes: `UPSERT_CONTACTS`, `UPSERT_ITEMS`, `PROCESS_BANK_STATEMENT_FILES
 |--------|------|-------------|
 | GET | `/export-records/columns/:entityType` | List exportable columns for an entity type |
 | POST | `/export-records/preview` | Preview: returns `totalRecords`, `previewRows`, `resolvedColumns`, `filterDescription` |
-| POST | `/export-records` | Generate XLSX export; returns `fileUrl` (pre-signed S3, ~5 min TTL), `fileName`, `totalRecords` |
+| POST | `/export-records` | Generate XLSX export; returns `fileUrl` (link expires in ~5 min), `fileName`, `totalRecords` |
 
 `outputFormat: "XLSX"` is required. Pass `query` OR `filter`, never both (server enforces). Entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, CHART_OF_ACCOUNT, TAX_PROFILE.
 
@@ -860,7 +859,7 @@ See endpoints-transactions.md section 25 for request/response shapes and the `re
 
 ## Additions since 2026-07-11
 
-Live routes added after the tables above were last regenerated. Unless a subsection names its
+Endpoints added after the tables above. Unless a subsection names its
 wrapper, it has no `clio` subcommand or MCP tool: call it with a raw request.
 
 ### Request changes (18): 2026-08-06
@@ -895,7 +894,7 @@ Bodies and per-record outcome semantics: endpoints-transactions.md section 19c. 
 | POST | `/cash-transfers/bulk-upsert` | Bulk create/update cash transfers |
 
 Neither bulk cash route applies the `issueDate`/`date` → `valueDate` aliases their
-single-create siblings do; the alias middleware rewrites the top-level body only, and on
+single-create siblings do; the aliases apply to the top-level body only, and on
 these routes the aliased keys sit inside the `cashEntries[]` / `cashTransfers[]` rows. Send
 `valueDate` on bulk rows.
 
@@ -943,9 +942,4 @@ Upload takes the `file` field only (no `attachmentType`). Wrapped by `get_attach
 
 ---
 
-*Last updated: 2026-08-16 (added the "Additions since 2026-07-11" section: request-changes ×18, payments bulk/batch ×9, cash bulk ×3, record-list option pickers ×4, bank-record archive ×2, withholding ×1; dropped the "every endpoint" claim: the tables above cover the endpoints clio wraps, not the whole surface). Previous: 2026-07-11 (added Jots judgment journal: 3 endpoints). 2026-04-29: Added 3 drafts lifecycle endpoints (validate, convert-to-active, submit-for-approval), bulk-friendly, mixed-type batches up to 500. Same day: 8 reconciliation action endpoints; 8 bulk-upsert endpoints. 2026-04-09: Background Jobs, Export Records, contacts bulk-upsert.*
-
-**Regeneration note**: this file is hand-maintained and NOT covered by the drift gate (whose
-`docsPaths` lists only `endpoints.md` and its `endpoints-*.md` domain files, and which only reads `### METHOD /api/v1/...` headers).
-Nothing catches it going stale. Re-derive it from `spec/openapi.yaml` whenever the spec
-refresh lands, and treat the spec as authoritative on any disagreement.
+The OpenAPI spec (`spec/openapi.yaml`) is authoritative on any disagreement.

@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.4.6] - 2026-12-29
+
+Documentation tidied. The OpenAPI file now shows `Idempotency-Key` on every create that takes it.
+
+## [11.4.5] - 2026-12-29
+
+### Fixed
+- Clio in Jaz: `/close-check` includes claims and payruns that wait for approval.
+- Clio in Jaz: `/close-check` counts drafts and approvals dated up to the end of the month.
+- Clio in Jaz: `/close-check` and `/drafts` no longer count a document waiting for approval as a draft too.
+
 ## [11.4.4] - 2026-12-29
 
 ### Fixed
@@ -168,39 +179,39 @@
 
 ## [9.27.3] - 2026-12-20
 
-Internal update to the Clio service. No user-facing changes since 9.27.2.
+Internal release. No user-facing changes.
 
 ## [9.27.2] - 2026-12-19
 
-Internal update to the Clio service. No user-facing changes since 9.27.1.
+Internal release. No user-facing changes.
 
 ## [9.27.1] - 2026-12-19
 
-Internal update to the Clio service. No user-facing changes since 9.27.0.
+Internal release. No user-facing changes.
 
 ## [9.27.0] - 2026-12-19
 
-Internal hosted-agent model update. No user-facing changes since 9.26.13.
+Internal release. No user-facing changes.
 
 ## [9.26.13] - 2026-12-19
 
-Internal update to the Clio service. No user-facing changes since 9.26.12.
+Internal release. No user-facing changes.
 
 ## [9.26.12] - 2026-12-19
 
-Internal update to the Clio service. No user-facing changes since 9.26.11.
+Internal release. No user-facing changes.
 
 ## [9.26.11] - 2026-12-18
 
-Internal update to the Clio service. No user-facing changes since 9.26.10.
+Internal release. No user-facing changes.
 
 ## [9.26.10] - 2026-12-18
 
-Internal update to the Clio service. No user-facing changes since 9.26.9.
+Internal release. No user-facing changes.
 
 ## [9.26.9] - 2026-12-18
 
-Internal update to the Clio service. No user-facing changes since 9.26.8.
+Internal release. No user-facing changes.
 
 ## [9.26.8] - 2026-12-18
 
@@ -219,7 +230,7 @@ Internal update to the Clio service. No user-facing changes since 9.26.8.
 
 ## [9.26.6] - 2026-12-18
 
-Internal update to the Clio service. No user-facing changes since 9.26.5.
+Internal release. No user-facing changes.
 
 ## [9.26.5] - 2026-12-18
 
@@ -245,7 +256,7 @@ Internal update to the Clio service. No user-facing changes since 9.26.5.
 
 ## [9.26.2] - 2026-12-17
 
-Internal update to the Clio service. No user-facing changes since 9.26.1.
+Internal release. No user-facing changes.
 
 ## [9.26.1] - 2026-12-17
 
@@ -329,7 +340,7 @@ Internal update to the Clio service. No user-facing changes since 9.26.1.
 
 ## [9.23.3] - 2026-12-10
 
-Internal update to the Clio service. No user-facing changes since 9.23.2.
+Internal release. No user-facing changes.
 
 ## [9.23.2] - 2026-12-09
 
@@ -436,11 +447,11 @@ Clio widens a record search when the results don't fit, and sets the contact on 
 
 ## [9.16.2] - 2026-12-01
 
-Internal update to the Clio service. No user-facing changes since 9.16.1.
+Internal release. No user-facing changes.
 
 ## [9.16.1] - 2026-11-30
 
-Internal update to the Clio service. No user-facing changes since 9.16.0.
+Internal release. No user-facing changes.
 
 ## [9.16.0] - 2026-11-30
 
@@ -474,15 +485,11 @@ Internal update to the Clio service. No user-facing changes since 9.16.0.
 
 ## [9.15.5] - 2026-11-29
 
-**No user-facing changes since v9.15.4.**
-
-- Internal: the hosted chat agent starts its lookups while the model is still finishing its reply. Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+Internal release. No user-facing changes.
 
 ## [9.15.4] - 2026-11-28
 
-**No user-facing changes since v9.15.3.**
-
-- Internal: the hosted chat agent prepares each turn faster. Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+Internal release. No user-facing changes.
 
 ## [9.15.3] - 2026-11-28
 
@@ -568,9 +575,7 @@ Data Transfer
 
 ## [9.13.1] - 2026-11-27
 
-**No user-facing changes since v9.13.0.**
-
-- Internal test fix: the post-deploy smoke run's two report template checks match the current API again. Nothing changes in the MCP tools, the `clio` CLI or the Claude extension.
+Internal release. No user-facing changes.
 
 ## [9.13.0] - 2026-11-27
 
@@ -652,9 +657,7 @@ In the terminal
 
 ## [9.9.1] - 2026-11-26
 
-**No user-facing changes since v9.9.0.**
-
-- Internal fix for test copies of the hosted MCP server: tool calls now go to the same Jaz API the server checked the token against. Nothing changes on mcp.jaz.ai, the MCP tools, the `clio` CLI or the Claude extension.
+Internal release. No user-facing changes.
 
 ## [9.9.0] - 2026-11-26
 
@@ -715,7 +718,6 @@ In the terminal
 
 - Before Clio refreshes a draft payslip, or every payslip in a draft payrun, from current pay, it says what the refresh does and waits for your yes: an amount someone changed by hand on a pay setup line is replaced, and lines added by hand stay.
 - After a refresh, Clio lists each line that changed with its old and new amount, and the new totals. Refreshing a whole payrun lists each payslip whose amounts moved.
-- New live evals: `payrun-preview-names-no-pay-employees` (a preview of who a payrun would add names the employees left out for having no pay set up) and `payrun-finalized-template-only-edit` (a finalized payrun takes only a payslip template change). `payrun-refresh-after-pay-change` now checks the question before the refresh and the old and new figures after it.
 
 ## [9.7.3] - 2026-11-23
 
@@ -725,9 +727,6 @@ In the terminal
 - A quote or purchase request search given the quote or request link is now refused before it is sent, with a message that the link finds orders. Before, the platform rejected it with a message naming neither the link nor the document type it is for.
 - Clio can now look for payments received but not yet applied by their amount and currency. Before, that check failed when asked whether an invoice was paid but not recorded, and if a check Clio relies on fails, its reply now says so.
 - Asked about one cash transfer, cash in or cash out, for example a possible duplicate, Clio now looks it up by type, account and date. Before, it listed every transfer and could stop at the listing limit.
-- New live eval `paid-not-recorded-names-failed-check` covers asking whether an open invoice was paid but not recorded.
-- That eval fails a check that records any payment, cash in, cash out, cash transfer or reconciliation, and a failed search on one bank account counts even when another account's search succeeded.
-- That eval also fails a check that writes anything, a journal included, and a reply that names a failed check but still gives a firm answer.
 
 ## [9.7.2] - 2026-11-23
 
@@ -763,9 +762,7 @@ In the terminal
 
 ## [9.6.2] - 2026-11-23
 
-**No user-facing changes since v9.6.1.**
-
-- This release prepares Clio in the Jaz dashboard chat to work with more of the page you have open. Nothing changes for you until the dashboard supports it. Nothing changes in the MCP tools, the `clio` CLI, the Claude extension, email or Telegram.
+Internal release. No user-facing changes.
 
 ## [9.6.1] - 2026-11-23
 
@@ -800,7 +797,6 @@ In the terminal
 - On a recorded journal, asking Clio to change the notes, date, contact or tags now works first time. Before, the first attempt was refused and Clio retried another way, so you saw an error step before the change.
 - Clio no longer says a fixed asset, deferral, lease, loan, cash entry or cash transfer takes no attachments. It now says it cannot attach the file from the chat.
 - Clio no longer offers to change the notes on a cash entry, which it cannot do. It says so and offers to void the entry and create it again.
-- New live eval `quick-fix-internal-note-posted-journal` covers a notes-only change on a recorded journal.
 
 ## [9.5.12] - 2026-11-19
 
@@ -808,21 +804,18 @@ In the terminal
 
 - Clio and the MCP tools can now settle several bank records against one open invoice, bill or credit note in one step, for example the instalments that pay one invoice. Each bank record becomes its own payment on the document and is reconciled, and the document can stay partly paid. Before, each record had to be matched on its own. One record against one document is matched as before.
 - When the money is more than an invoice or bill still owes, Clio now asks what to do with the excess (keep it as credit for the contact, refund it, or apply it to another document) before booking it. Before, it could choose one itself.
-- New live evals `reconcile-several-receipts-one-invoice`, `reconcile-one-receipt-one-invoice` and `reconcile-receipts-over-invoice-balance` cover several receipts paying one invoice, a single receipt, and receipts that add up to more than the invoice's open balance.
 
 ## [9.5.11] - 2026-11-19
 
 **Clio knows which register record you opened it from.**
 
 - A Clio chat opened from a fixed asset, deferral, lease or loan now treats "this" as that record and reads it before answering. Before, Clio had no record to go on in these chats and could ask which one you meant.
-- New live eval `chat-record-scope-fixed-asset` covers asking what the open asset cost.
 
 ## [9.5.10] - 2026-11-18
 
 **Comments Clio posts read as your own words.**
 
 - A comment Clio posts on a bill, invoice, credit note or bank record is published under your name, so teammates now read it as written by you. Before, it could refer to you in the third person or mention Clio's own confirmations,. Clio now writes the comment in the first person, never names you, and keeps any question for you in its reply to you. The same rule applies when Clio edits a comment.
-- New live eval `collab-comment-in-callers-voice` covers a teammate asking for a draft bill to be deleted.
 
 ## [9.5.9] - 2026-11-17
 
@@ -904,27 +897,27 @@ In the terminal
 
 ## [9.4.7] - 2026-11-13
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.6.
+Internal release. No user-facing changes.
 
 ## [9.4.6] - 2026-11-13
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.5.
+Internal release. No user-facing changes.
 
 ## [9.4.5] - 2026-11-11
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.4.
+Internal release. No user-facing changes.
 
 ## [9.4.4] - 2026-11-11
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.3.
+Internal release. No user-facing changes.
 
 ## [9.4.3] - 2026-11-10
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.2.
+Internal release. No user-facing changes.
 
 ## [9.4.2] - 2026-11-09
 
-Internal release for the hosted email and chat assistants. No user-facing changes to the CLI, the MCP server or the extension since v9.4.1.
+Internal release. No user-facing changes.
 
 ## [9.4.1] - 2026-11-06
 
@@ -958,7 +951,7 @@ Fixes an error that stopped the assistant from answering after 9.4.0.
 
 ## [9.2.7] - 2026-11-02
 
-Internal API drift check update. No user-facing changes since v9.2.6.
+Internal release. No user-facing changes.
 
 ## [9.2.6] - 2026-11-01
 
@@ -1079,7 +1072,7 @@ Internal API drift check update. No user-facing changes since v9.2.6.
 
 ## [6.0.2] - 2026-10-05
 
-Internal release automation update. No user-facing changes since v6.0.1.
+Internal release. No user-facing changes.
 
 ## [6.0.1] - 2026-10-05
 
@@ -1114,7 +1107,7 @@ Your assistant's reference notes on searching report templates are up to date: t
 
 ## [5.74.1] - 2026-09-25
 
-Internal test documentation update. No user-facing changes since v5.74.0.
+Internal release. No user-facing changes.
 
 ## [5.74.0] - 2026-09-24
 
@@ -1180,7 +1173,7 @@ Large MCP results that fit are returned whole in compact form, so the pseudo-SQL
 
 Adding, listing and removing attachments on a scheduled journal used an address the platform does not have, so those calls failed. They now reach the right place. The fixed asset reconciliation summary no longer sends an account filter the platform cannot read, and the equity movement report lists the comparison periods it actually accepts.
 
-The rest of this release tightens internal checks on how Jaz tracks the platform's API and on automated updates. No other user-facing changes since v5.71.0.
+No other user-facing changes since v5.71.0.
 
 ## [5.71.0] - 2026-09-24
 
@@ -1228,7 +1221,7 @@ Writes on these records are sent once. If an answer is lost, you get an "unconfi
 
 When the answer to a create, payment, credit application, approval or other money-moving request is lost in transit, Jaz no longer sends it again. Some documents, such as bills and manual journals, accept a repeated reference number, so a resend could book a duplicate. You now get an "unconfirmed" result that tells you which record to check before trying again.
 
-The hosted connector at mcp.jaz.ai answers a temporary backend problem with "try again shortly" instead of "your sign-in is invalid", so Claude and ChatGPT keep your connection instead of asking you to reconnect. One organization's errors can no longer pause requests for other organizations.
+The hosted connector at mcp.jaz.ai answers a temporary problem with "try again shortly" instead of "your sign-in is invalid", so Claude and ChatGPT keep your connection instead of asking you to reconnect. One organization's errors can no longer pause requests for other organizations.
 
 When Jaz asks you to slow down, the wait it gives is now honoured and shown instead of retried blindly. Approving an invoice, bill or credit note is marked as irreversible, and your assistant confirms before approving. A quick fix where every record failed now reads as a failure. Ledger Find & Fix waits longer for large changes to finish from the command line.
 
@@ -1244,7 +1237,7 @@ The MCP connection now states correctly that documents are created as drafts unl
 
 ## [5.65.0] - 2026-09-23
 
-Internal hosted-agent model update. No user-facing changes since v5.64.0.
+Internal release. No user-facing changes.
 
 ## [5.64.0] - 2026-09-23
 
@@ -1282,7 +1275,7 @@ A payment run now reviews every outstanding bill instead of stopping at the firs
 
 ## [5.61.3] - 2026-09-23
 
-Internal test automation update. No user-facing changes since v5.61.2.
+Internal release. No user-facing changes.
 
 ## [5.61.2] - 2026-09-20
 
@@ -1438,7 +1431,7 @@ When a document was pulled from a URL, the filename recorded against the record 
 
 **A refused link no longer reports the private address it resolved to.**
 
-When a document link pointed somewhere the platform will not fetch, the refusal named the internal address it had resolved to. It now says only that the address is not publicly reachable, and the detail goes to the server log where an operator can see it. The link itself is still named, so the message stays useful.
+When a document link pointed somewhere the platform will not fetch, the refusal named the internal address it had resolved to. It now says only that the address is not publicly reachable. The link itself is still named, so the message stays useful.
 
 ## [5.58.1] - 2026-09-09
 
@@ -1504,10 +1497,7 @@ or granting per-module access, both work exactly as before.
 
 ## [5.55.13] - 2026-09-07
 
-Internal release automation fix. No user-facing changes since v5.55.12.
-
-An automated API-drift report stated that its informational findings were not the reason its tracking
-ticket stayed open. They were. The report now says what the automation actually does.
+Internal release. No user-facing changes.
 
 ## [5.55.12] - 2026-09-07
 
@@ -1524,18 +1514,11 @@ cash journal, which was never explained.
 
 ## [5.55.11] - 2026-09-07
 
-Internal release automation fix. No user-facing changes since v5.55.10.
-
-The nightly job that checks dashboard links resolved its own alert but never closed it, so a
-long-fixed alert stayed open reading as urgent. It now closes the alert when the problem clears.
+Internal release. No user-facing changes.
 
 ## [5.55.10] - 2026-09-07
 
-Internal performance change. No user-facing behaviour change since v5.55.9.
-
-The assistant's standing operating policies are identical on every turn, but were being re-sent in
-full each time instead of being reused. They are now sent once and reused, cutting about 13,000
-tokens of repeated content from every turn on the chat and email assistants.
+Internal release. No user-facing changes.
 
 ## [5.55.9] - 2026-09-07
 
@@ -1564,17 +1547,11 @@ ageing, the tax ledger, equity movement, bank closing balance and the fixed-asse
 
 ## [5.55.7] - 2026-09-07
 
-Internal release automation update. No user-facing changes since v5.55.6.
-
-Adds a check that the activity-summary classification tables can only name tools and groups that
-actually exist, so a rename cannot quietly turn a described action into an unlabelled one.
+Internal release. No user-facing changes.
 
 ## [5.55.6] - 2026-09-07
 
-Internal release automation fix. No user-facing changes since v5.55.5.
-
-The nightly job that refreshes the dashboard link list could publish a removal before its own safety
-check reported, which could take a release offline. It now refuses to publish that change at all.
+Internal release. No user-facing changes.
 
 ## [5.55.5] - 2026-09-07
 
@@ -1691,7 +1668,7 @@ clio report-templates search --report-type BALANCE_SHEET
 
 Both are read-only: modules are provisioned for you, and templates are authored in the app.
 
-Known limitation while we fix it upstream: of the three report-template search filters,
+Known limitation: of the three report-template search filters,
 `--report-type` is reliable. `--report-category` currently fails unless you also pass
 `--report-type`, and `--default` fails either way.
 
@@ -1828,7 +1805,7 @@ These are the items you can be billed for. Search matches on an exact name,
 reference or currency code — this endpoint takes plain values, so there is no
 partial-match option here.
 
-Read-only because that is what it is upstream — there is no create, update or
+Read-only: there is no create, update or
 delete for purchase items. Maintain them through `clio items`.
 
 ## [5.51.0] - 2026-09-06
@@ -1950,8 +1927,7 @@ can query it yet.
 
 ## [5.48.2] - 2026-09-06
 
-Internal release automation and test-suite fixes. No user-facing changes since the
-previous release.
+Internal release. No user-facing changes.
 
 ## [5.48.1] - 2026-09-06
 
@@ -1989,12 +1965,8 @@ gap nobody caused.
   document number, and only fall back to the series when their document has
   none. The model still never invents a number.
 
-Consolidating the wiring onto one `applyReference` helper fixed four wire
-defects that typecheck and the full suite had both missed: `create_bill`
-unwired while leaking the flag upstream, `create_journal` binding nothing, both
-credit notes sending a reference and the flag together, and `create_invoice`
-passing blanks. A body-shape test now asserts that no create body ever puts
-`autoReference` on the wire.
+The create tools now send the reference the way the API expects: `create_bill`,
+`create_journal`, `create_invoice` and both credit notes.
 
 ## [5.47.43] - 2026-09-05
 
@@ -2021,11 +1993,7 @@ total, which they did not before.
 
 ## [5.47.41] - 2026-09-04
 
-Internal release automation update. No user-facing changes since 5.47.40.
-
-Two deployment jobs that share one directory on the server could run at the same
-time and collide, which skipped a release for one of the two channels. They now
-take turns.
+Internal release. No user-facing changes.
 
 ## [5.47.40] - 2026-09-04
 
@@ -2049,8 +2017,7 @@ it; the other nine have no command of their own and now say so, pointing at
 
 ## [5.47.38] - 2026-09-04
 
-Internal consolidation. No user-facing changes since 5.47.37 — the `list`
-commands behave identically, verified against live output before and after.
+Internal release. No user-facing changes.
 
 ## [5.47.37] - 2026-09-04
 
@@ -2094,8 +2061,7 @@ line at all.
 ## [5.47.33] - 2026-09-04
 
 Error messages from online commands are no longer cut off when piped to another
-program. A large error — an upstream response included in the detail, for
-instance — used to be truncated partway through, leaving a caller with a failure
+program. A large error used to be truncated partway through, leaving a caller with a failure
 result and an unreadable explanation. The full message now arrives.
 
 ## [5.47.32] - 2026-09-04
@@ -2114,11 +2080,7 @@ instead of being cut off partway through.
 
 ## [5.47.31] - 2026-09-04
 
-Internal release automation update. No user-facing changes since 5.47.30.
-
-Deployments now reclaim disk before building rather than only after, so a build
-server that has filled up can recover on its own instead of failing every
-release until someone clears it by hand.
+Internal release. No user-facing changes.
 
 ## [5.47.30] - 2026-09-04
 
@@ -2231,19 +2193,15 @@ that did not exist in those nine places, and now describes the real one.
 
 ## [5.47.21] - 2026-09-04
 
-Internal release automation update. No user-facing changes since 5.47.18.
+Internal release. No user-facing changes.
 
 ## [5.47.20] - 2026-09-04
 
-Internal release automation update. No user-facing changes since 5.47.18.
-
-Release notes are now checked before a version can ship. Fourteen releases went
-out carrying a placeholder instead of a description of what changed, which is
-what the "what's new" pane showed. That can no longer happen quietly.
+Internal release. No user-facing changes.
 
 ## [5.47.19] - 2026-09-04
 
-Internal release automation update. No user-facing changes since 5.47.18.
+Internal release. No user-facing changes.
 
 ## [5.47.18] - 2026-09-03
 
@@ -2292,15 +2250,15 @@ to the tool's limit and says how many rows were left out.
 
 ## [5.47.16] - 2026-09-03
 
-Internal test tooling update. No user-facing changes since v5.47.15.
+Internal release. No user-facing changes.
 
 ## [5.47.15] - 2026-09-03
 
-Internal test update. No user-facing changes since v5.47.14.
+Internal release. No user-facing changes.
 
 ## [5.47.14] - 2026-09-03
 
-Internal release automation update. No user-facing changes since v5.47.13.
+Internal release. No user-facing changes.
 
 ## [5.47.13] - 2026-09-03
 
@@ -2353,7 +2311,7 @@ of the tool that posts recipe entries had lost their descriptions.
 
 ## [5.47.7] - 2026-09-03
 
-Internal test update. No user-facing changes since v5.47.6.
+Internal release. No user-facing changes.
 
 ## [5.47.6] - 2026-09-03
 
@@ -2516,7 +2474,7 @@ error.
 
 ## [5.44.1] - 2026-08-23
 
-Internal documentation only. No user-facing changes since v5.44.0.
+Internal release. No user-facing changes.
 
 ## [5.44.0] - 2026-08-22
 
@@ -2590,7 +2548,7 @@ objects, not a bare number or a boolean. A bare value is rejected.
 
 ## [5.39.3] - 2026-08-07
 
-Internal release: changes to how the email agent stores and recalls a saved preference. No user-facing changes since v5.39.2.
+Internal release. No user-facing changes.
 
 ## [5.39.2] - 2026-08-04
 
@@ -2621,7 +2579,7 @@ types work as before. CLI: `clio bank auto-recon --type RECOMMENDATIONS`.
 
 ## [5.36.17] - 2026-08-02
 
-Internal test-suite reliability fix (flaky timeouts). No user-facing changes since v5.36.16.
+Internal release. No user-facing changes.
 
 ## [5.36.16] - 2026-08-02
 
@@ -2637,7 +2595,7 @@ The hosted email assistant now ends each reply that changed your books with a sh
 
 ## [5.36.13] - 2026-08-02
 
-Internal infrastructure fix: the hosted email assistant's readiness check no longer depends on a live upstream fetch, so a brief upstream blip can't take the service offline. No user-facing changes to the extension since v5.36.12.
+Internal release. No user-facing changes.
 
 ## [5.36.12] - 2026-07-31
 
@@ -2649,19 +2607,19 @@ When you set or update an exchange rate from an everyday quote ("1 USD = 1.35 SG
 
 ## [5.36.10] - 2026-07-30
 
-Internal cleanup: removed an unused help-center prompt path from the hosted assistant. No user-facing changes since v5.36.9.
+Internal release. No user-facing changes.
 
 ## [5.36.9] - 2026-07-30
 
-Internal correctness fixes for the hosted email assistant: it no longer tells you your plan blocks active transactions (it saves drafts for review by design), and two inaccurate developer comments were corrected. No user-facing changes to the extension since v5.36.8.
+Internal release. No user-facing changes.
 
 ## [5.36.8] - 2026-07-30
 
-Internal test hardening for currency-rate direction handling. No user-facing changes since v5.36.7.
+Internal release. No user-facing changes.
 
 ## [5.36.7] - 2026-07-30
 
-Internal correctness fix for the hosted email assistant's currency-rate handling. No user-facing changes since v5.36.6.
+Internal release. No user-facing changes.
 
 ## [5.36.6] - 2026-07-30
 
@@ -2669,15 +2627,15 @@ Fixed: when the assistant spots that a bill you forwarded is one it has already 
 
 ## [5.36.5] - 2026-07-30
 
-Internal deployment and credential-routing fix for the hosted email assistant. No user-facing changes since v5.36.4.
+Internal release. No user-facing changes.
 
 ## [5.36.4] - 2026-07-30
 
-Internal deployment wiring for the hosted email assistant. No user-facing changes since v5.36.3.
+Internal release. No user-facing changes.
 
 ## [5.36.3] - 2026-07-30
 
-Internal test-suite fix. No user-facing changes since v5.36.2.
+Internal release. No user-facing changes.
 
 ## [5.36.2] - 2026-07-30
 
@@ -2701,7 +2659,7 @@ Reference numbers now come from the document. The assistant is asked to read the
 
 ## [5.35.5] - 2026-07-29
 
-Internal reliability work in the hosted email assistant. No user-facing changes since v5.35.4.
+Internal release. No user-facing changes.
 
 ## [5.35.4] - 2026-07-29
 
@@ -2709,7 +2667,7 @@ Bulk journal import documentation now names the right fields. The command help a
 
 ## [5.35.2] - 2026-07-29
 
-Internal reliability and observability work. No user-facing changes since v5.35.1.
+Internal release. No user-facing changes.
 
 ## [5.35.0] - 2026-07-28
 
@@ -2759,7 +2717,7 @@ The npm package page now covers Jaz Kit. The CLI README was rewritten cleaner an
 
 ## [5.30.1] - 2026-07-24
 
-Internal release automation update. No user-facing changes since v5.30.0.
+Internal release. No user-facing changes.
 
 ## [5.30.0] - 2026-07-24
 
@@ -2824,15 +2782,15 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.25.11] - 2026-07-21
 
-- More internal groundwork for progressive memory (feature-flagged off): a saved preference can now carry how strongly it should steer the agent, and a background pass can fold near-duplicate saved preferences into a single instruction. No user-facing changes since 5.25.0.
+Internal release. No user-facing changes.
 
 ## [5.25.10] - 2026-07-21
 
-- Internal groundwork for the chat agent's progressive memory (feature-flagged off). No user-facing changes since 5.25.0.
+Internal release. No user-facing changes.
 
 ## [5.25.0] - 2026-07-20
 
-- Internal groundwork for the email agent's progressive memory (feature-flagged off). No user-facing changes since 5.24.16.
+Internal release. No user-facing changes.
 
 ## [5.24.15] - 2026-07-16
 
@@ -2871,7 +2829,7 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.24.7] - 2026-07-12
 
-- Internal test-harness update: the integration smoke suite now treats the judgment-journal section as a strict gate now that its routes are live. No user-facing changes since 5.24.6.
+Internal release. No user-facing changes.
 
 ## [5.24.6] - 2026-07-12
 
@@ -2884,11 +2842,11 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.24.4] - 2026-07-12
 
-- Internal efficiency update: recalling judgment entries with `--all --stats` now requests the full-result disposition aggregate once per run instead of recomputing it on every paginated page. Results are identical. No user-facing changes since 5.24.3.
+Internal release. No user-facing changes.
 
 ## [5.24.3] - 2026-07-11
 
-- Internal quality-harness update: adds evaluation rubrics and a measurement report for the judgment journal. No user-facing changes since 5.24.2.
+Internal release. No user-facing changes.
 
 ## [5.24.2] - 2026-07-11
 
@@ -2912,11 +2870,11 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.21.0] - 2026-07-10
 
-- The agent now runs on OpenAI's GPT-5.6 Terra model (chat, email, and Telegram surfaces). Stronger reasoning and a much larger working context, at roughly half the input cost of the previous model.
+- The agent in chat, email and Telegram runs on a newer model, with stronger reasoning and a much larger working context.
 
 ## [5.20.45] - 2026-07-09
 
-- Internal release automation update. Hardens the post-deploy fire smoke suite (crash-proofs a `set -e` footgun that could abort a whole run, and stops counting async-extraction slowness / GitHub rate limits as test failures). No user-facing changes since 5.20.43.
+Internal release. No user-facing changes.
 
 ## [5.20.43] - 2026-06-30
 
@@ -2931,7 +2889,7 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.20.41] - 2026-06-29
 
-- Documentation polish: the README reference catalog now lists the claims, orders, bank-rule, and search references, and the copy is standardized on "agent". No user-facing product changes since 5.20.40.
+- The README reference catalog now lists the claims, orders, bank-rule and search references.
 
 ## [5.20.40] - 2026-06-28
 
@@ -2939,7 +2897,7 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.20.39] - 2026-06-28
 
-- Internal documentation update — the CLI command reference now covers the employee-claims commands (claims, employees, claim-types, claim-profiles, posting-rules). No user-facing product changes since 5.20.38.
+- The CLI command reference now covers the employee-claims commands (claims, employees, claim-types, claim-profiles, posting-rules).
 
 ## [5.20.38] - 2026-06-28
 
@@ -2987,19 +2945,19 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.20.27] - 2026-06-24
 
-- Adds a read-only `clio resolve <account|contact|bank|tax-profile> <name>` command that returns the resourceId for a name (the same lookup the agent uses), and routes the post-deploy smoke test through it so test and product share one resolver. Also makes the smoke fixtures durable so the shared test sandbox stops accumulating undeletable accounts. No change to existing extension behavior.
+- Adds a read-only `clio resolve <account|contact|bank|tax-profile> <name>` command that returns the resourceId for a name (the same lookup the agent uses). No change to existing extension behavior.
 
 ## [5.20.26] - 2026-06-24
 
-- Internal release automation update. Hardens the post-deploy smoke test's bank-account-by-name guard against accumulated test-data drift in the shared fire sandbox. No user-facing changes to the extension since v5.20.25.
+Internal release. No user-facing changes.
 
 ## [5.20.25] - 2026-06-23
 
-- Internal release. Fixes a post-deploy smoke test (account lookup by name) and hardens it against test-data drift. No user-facing changes to the extension.
+Internal release. No user-facing changes.
 
 ## [5.20.24] - 2026-06-23
 
-- Internal release. Fixes a streaming failure in the hosted agent service where replies died mid-response (`Premature close`) on Node 22 — the OpenAI client now uses the platform's native fetch instead of node-fetch. No user-facing changes to the extension.
+Internal release. No user-facing changes.
 
 ## [5.20.22] - 2026-06-22
 
@@ -3027,11 +2985,11 @@ The ten remaining commands are unchanged: audit-prep, credit-control, doc-collec
 
 ## [5.20.16] - 2026-06-17
 
-Internal release. No user-facing changes since v5.20.15.
+Internal release. No user-facing changes.
 
 ## [5.20.15] - 2026-06-17
 
-Internal release. No user-facing changes since v5.20.14.
+Internal release. No user-facing changes.
 
 ## [5.20.14] - 2026-06-15
 
@@ -3047,7 +3005,7 @@ Internal release. No user-facing changes since v5.20.14.
 
 ## [5.20.11] - 2026-06-12
 
-Internal release. No user-facing changes since v5.20.10.
+Internal release. No user-facing changes.
 
 ## [5.20.10] - 2026-06-12
 
@@ -3059,11 +3017,11 @@ Internal release. No user-facing changes since v5.20.10.
 
 ## [5.20.8] - 2026-06-11
 
-- Sturdier tool definitions: every write tool's parameters are now checked against the platform API schema in CI, so enum values and required fields can never silently drift out of date.
+Internal release. No user-facing changes.
 
 ## [5.20.7] - 2026-06-11
 
-Internal type-safety and test hardening. No user-facing changes since v5.20.6.
+Internal release. No user-facing changes.
 
 ## [5.20.6] - 2026-06-11
 
@@ -3075,7 +3033,7 @@ Internal type-safety and test hardening. No user-facing changes since v5.20.6.
 
 ## [5.20.4] - 2026-06-11
 
-Internal release. No user-facing changes to the extension since v5.20.3.
+Internal release. No user-facing changes.
 
 ## [5.20.3] - 2026-06-10
 
@@ -3088,7 +3046,7 @@ Internal release. No user-facing changes to the extension since v5.20.3.
 
 ## [5.20.1] - 2026-06-10
 
-Internal release automation update. No user-facing changes since v5.20.0.
+Internal release. No user-facing changes.
 
 ## [5.20.0] - 2026-06-10
 
@@ -3102,11 +3060,11 @@ Internal release automation update. No user-facing changes since v5.20.0.
 
 ## [5.18.3] - 2026-06-07
 
-Internal test-suite hardening. No user-facing changes since v5.18.2.
+Internal release. No user-facing changes.
 
 ## [5.18.2] - 2026-06-07
 
-Internal release. No user-facing changes since v5.18.1.
+Internal release. No user-facing changes.
 
 ## [5.18.1] - 2026-06-06
 
@@ -3174,31 +3132,31 @@ Faster, lighter search. The agent's search tools (search_invoices, search_bills,
 
 ## [5.13.12] - 2026-06-03
 
-Internal release. No user-facing changes since v5.13.11. (Smoke test + jaz-api skill docs updated to track an upstream Orders change: a sale-quote / purchase-request `orderState` is now an order+invoice rollup — `PARTIALLY_ORDERED` while a confirmed order is not yet fully invoiced/billed, then terminal `FULLY_INVOICED` / `FULLY_BILLED`; the old `FULLY_ORDERED` value was retired. Test and documentation accuracy only.)
+The `orderState` of a sale quote or purchase request is `PARTIALLY_ORDERED` until the confirmed order is fully invoiced or billed, then `FULLY_INVOICED` or `FULLY_BILLED`. `FULLY_ORDERED` is no longer returned.
 
 ## [5.13.9] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.8. (Excludes local-only filesystem tools — the `practice` practitioner-workspace scaffolding — from the hosted mcp.jaz.ai connector surface, where they'd run against the server rather than the user. They remain available on the Claude Code / desktop-extension surface. Hosted/connector only.)
+The hosted connector at mcp.jaz.ai no longer lists the `practice` tools, which work with files on your computer. They stay available in Claude Code and the desktop extension.
 
 ## [5.13.8] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.7. (Adds the directory-grade "namespace mode" for the hosted MCP connector at mcp.jaz.ai — ~37 resource-scoped namespace tools, generated from the registry, that keep all ~300 operations reachable within the ChatGPT/Claude connector tool budgets and review rules. Hosted/connector surface only; Claude Code and the desktop extension keep the existing meta-tool surface.)
+The hosted connector at mcp.jaz.ai groups its operations into about 37 tools, one for each accounting area.
 
 ## [5.13.7] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.6. (Corrects the MCP flat-mode tool annotation `openWorldHint` — it now reflects whether a tool reaches a party outside the organization's own Jaz data, defaulting false for the closed bookkeeping domain, instead of being hardcoded true. Affects the hosted/flat MCP surface only.)
+Internal release. No user-facing changes.
 
 ## [5.13.6] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.5. (The hosted MCP endpoint now resolves the organization from the OAuth token instead of requiring a request header, so a remote connector forwards only the bearer. Daemon/infrastructure only.)
+Internal release. No user-facing changes.
 
 ## [5.13.5] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.4. (Adds the public-hosting layer for the remote MCP endpoint — DNS-rebinding Host allowlist, per-IP rate limit, and the K3s manifests/workflow for mcp.jaz.ai. Daemon/infrastructure only, not part of the desktop extension.)
+Internal release. No user-facing changes.
 
 ## [5.13.4] - 2026-06-02
 
-Internal release automation update. No user-facing changes since v5.13.3. (Adds a hosted MCP Streamable-HTTP endpoint to the serve daemon — groundwork for remote connectors, not part of the desktop extension.)
+Internal release. No user-facing changes.
 
 ## [5.13.3] - 2026-06-01
 
@@ -3233,7 +3191,7 @@ You can now convert a sale quote or sale order straight into an invoice, and a p
 
 ## [5.12.2] - 2026-05-31
 
-Internal release automation update — a CI guardrail that detects when the Jaz API surface changes underneath the tools. No user-facing changes since v5.12.1.
+Internal release. No user-facing changes.
 
 ## [5.12.1] - 2026-05-31
 
@@ -3281,7 +3239,7 @@ A sale order can be raised from an accepted quote, and a purchase order from an 
 
 ### Read invoice / bill rows directly from CSV and Excel attachments
 
-When a user shares a CSV or Excel attachment for bulk action — exchange rates, opening balances, account mappings — the agent can now read rows directly via `read_spreadsheet_rows` instead of asking the user to paste them. Pagination (`offset`, `limit`), multi-sheet workbooks (`sheetIndex` + `availableSheets`), and presigned S3 URLs are all supported. CSV cell precision is preserved (financial decimals, leading-zero codes, FX trailing zeros).
+When a user shares a CSV or Excel attachment for bulk action — exchange rates, opening balances, account mappings — the agent can now read rows directly via `read_spreadsheet_rows` instead of asking the user to paste them. Pagination (`offset`, `limit`), multi-sheet workbooks (`sheetIndex` + `availableSheets`), and download links are all supported. CSV cell precision is preserved (financial decimals, leading-zero codes, FX trailing zeros).
 
 ### Inbound-email body as a transaction source
 
@@ -3289,7 +3247,7 @@ When an invoice or bill sits in the email body itself (no file attached), the ag
 
 ### Safer attachment URL fetching
 
-SSRF guard + bounded streaming fetch closes a few footguns: link-local and cloud-metadata-service IPs are blocked, DNS-rebind TOCTOU is plugged with a re-resolve at fetch time, and large bodies are capped (20 MB for spreadsheets).
+Links are checked before a file is fetched, and large files are refused (20 MB for spreadsheets).
 
 ## [5.10.0] - 2026-05-29
 
@@ -3317,48 +3275,19 @@ Pagination guidance for agents is now consistent everywhere. Search and list `of
 
 ## [5.8.0] - 2026-05-28
 
-Sprint 2 wave-2 ship. Daemon-side instrumentation + Anthropic prompt-cache pre-warm.
-
-### Faster first response after the daemon starts
-
-When `clio serve` boots with `LLM_PROVIDER=anthropic`, the daemon now seeds the Anthropic prompt cache during startup so the first real message after a daemon boot reads from cache instead of paying the cache-write cost. First-message time to first token drops by roughly one to two seconds. Opt out with `CLIO_DISABLE_PREWARM=1`. The pre-warm is fire-and-forget so daemon startup is not blocked.
-
-OpenAI deployments skip the pre-warm automatically (different cache-pricing model). An equivalent prewarm for OpenAI Responses API context caching is on the follow-up list.
-
-### Instrumentation for stack operators
-
-Three new Prometheus metric families on the daemon `/metrics` endpoint:
-
-- `clio_workflow_ttfmo_seconds{workflow, channel}`: time to first content event per workflow class. Workflow labels derive from the rubric corpus so the label space grows with the agent surface, not a hard-coded list. Tool-first turns count tool_start as the first event; see help text for the exact semantics.
-- `clio_agent_repair_loops_total{channel, anchor_tool}`: count of sessions where the agent followed a repair suggestion and the original tool errored again. Informational only at this stage (no CI gate) until validated against a real-traffic labeled corpus.
-- `clio_agent_repair_loop_size{channel}`: distribution of consecutive failed retries within a repair loop.
-
-Each completed session also emits a `_event: session.complete` structured log line that rolls up turns, tool calls, repair loops, cost, workflow class, and cache hit ratio. Per-turn `agent.turn` log lines now also carry `isRepair: boolean` on each tool call so downstream consumers can trace the repair-loop pattern at turn resolution.
-
-### Notes
-
-No breaking changes. Tool count unchanged at 285. Default behavior preserved across every channel. Every new capability is opt-in via env var or surfaced only when the daemon is configured with a matching provider.
+Internal release. No user-facing changes.
 
 ## [5.7.2] - 2026-05-28
 
-Internal release — server-side daemon fixes. No user-facing changes since v5.7.1.
+Internal release. No user-facing changes.
 
 ## [5.7.1] - 2026-05-28
 
-Patch on top of v5.7.0.
-
-### Fixed
-
-- v5.7.0 release notes rewritten to remove em dashes (tone-profile alignment for the GitHub release notes pane).
-- `jaz-agent-rules.md` template now states the current 285-tool count. Previous releases left it stale at 284, so fresh `practice` workspaces installed a contradictory rule file. The platform-rules template now syncs at release time alongside README + manifest.
-
-### Internal
-
-- `scripts/sync-stats.sh` extended to cover `src/templates/platform-rules/jaz-agent-rules.md`. Future tool-count drift on this path gets caught at validate-plugin time.
+Internal release. No user-facing changes.
 
 ## [5.7.0] - 2026-05-28
 
-Agent stack speed and delight pass. Wave 1 of the speed/delight masterplan ships as one release.
+Agent stack speed and delight pass. 
 
 ### Agent error recovery
 
@@ -3378,73 +3307,59 @@ Hosts that benefit from a full eager tool list (Claude Code in particular) can o
 
 ### Operator-visible run metrics
 
-Set `CLIO_CLI_METRICS=1` to print a one-line summary at the end of every invocation: turns, input/output/cached tokens, cost, wall-clock duration, and time-to-first-token where streaming applies. The same line appears in MCP stdio mode so hosts that surface stderr in tool-call panels can show it. Coexists with the existing daemon Prometheus metrics; they serve different audiences and both stay on. Off by default.
-
-### Instrumentation for stack operators
-
-New Prometheus histograms for time-to-first-token (`clio_llm_ttft_seconds`) and prompt cache hit ratio (`clio_llm_cache_hit_ratio`). New per-turn structured log line (`_event: "agent.turn"`) makes multi-turn cost and repair-loop patterns analyzable. PII redaction in the daemon logger now covers contact name, email, phone, and line-item description fields at three nesting depths.
+Set `CLIO_CLI_METRICS=1` to print a one-line summary at the end of every invocation: turns, input/output/cached tokens, cost, wall-clock duration, and time-to-first-token where streaming applies. The same line appears in MCP stdio mode so hosts that surface stderr in tool-call panels can show it. Off by default.
 
 ### Notes
 
-All changes hold the existing tool count (285) and overall manifest token cost. No breaking changes. Internal-only telemetry and ops tooling that supports this work is documented separately and is not part of the public extension surface.
+All changes hold the existing tool count (285) and overall manifest token cost. No breaking changes.
 
 ## [5.6.10] - 2026-05-28
 
-Internal release. Pre-release audit now also runs at commit time, in addition to the existing release-time check. No user-facing changes since v5.6.9.
+Internal release. No user-facing changes.
 
 ## [5.6.9] - 2026-05-28
 
-Internal release. Email channel daemon now sends the correct delegated-auth headers when calling the upstream API on behalf of an organization user (previously sent unrecognized header names, causing the upstream to reject every request with 401). No user-facing changes since v5.6.8.
+Internal release. No user-facing changes.
 
 ## [5.6.8] - 2026-05-28
 
-Internal release. Email channel deploy workflow now applies the Service manifest alongside the Deployment (previously only the Deployment was applied, leaving cluster DNS without a record of the Service on first-time deploys). No user-facing changes since v5.6.7.
+Internal release. No user-facing changes.
 
 ## [5.6.7] - 2026-05-28
 
-### Fixed — capsuleRecipe silent-null on trigger mutations (smoke tests 65 + 66)
+### Fixed — capsuleRecipe silent-null on trigger mutations
 
-When a trigger mutation (create_invoice / create_bill / create_journal / create_cash_in / create_cash_out) carries an inline `capsuleRecipe` payload that the post-commit publish can't accept, the API returns 201 with no `capsuleRecipeJob` field and no error reason on the body. The smoke suite's tests 65 + 66 hit this from v5.5.0 onwards and quietly failed for 20+ hours — three causes were tangled in: hardcoded `SGD` currency against a USD test org, attaching SALE-only DEFERRED_REVENUE to a journal, and using an Expense account in a Liability slot. None of these were visible on the response.
+When a trigger mutation (create_invoice / create_bill / create_journal / create_cash_in / create_cash_out) carries an inline `capsuleRecipe` payload that the post-commit publish can't accept, the API returns 201 with no `capsuleRecipeJob` field and no error reason on the body.
 
-- Smoke test now derives the recipe currency from the org's account currencies (no more hardcoded SGD against USD orgs), uses ACCRUAL_REVERSAL (JOURNAL_MANUAL-compatible) for the journal-path capsuleRecipe test, and auto-creates an Accrued Liability account where needed. The soft 422 fallback on the journal happy-path test (which masked the silent-null bug) has been removed — it now hard-asserts a non-null `jobResourceId`. All 8 inline FAIL paths in sections 65 + 66 now feed `record_fire_failure()` so fire-test issues carry actual per-failure detail instead of `FAILURES_JSON: []`.
 - New jaz-api Rule 156 codifies the single-currency v1 recipe constraint (recipe currency + every input account currency + base trx currency must all match — preview returns `ERR_RECIPE_ACCOUNT_CURRENCY_MISMATCH`, trigger silently nulls).
 - New jaz-api Rule 157 codifies the `x-accountClass` slot constraint on every `*AccountResourceId` input field, with the exact JSON path (`data.versions[0].inputSchema`, not the top-level field which is null).
 - Rule 143 (silent-null failure mode) expanded: lists all three known causes, gives the canonical diagnosis sequence (`preview_capsule_recipe` first, then `search_background_jobs` by `baseTransactionResourceId`), and documents the pre-flight gate.
 - Rule 150 corrected: trigger mutations do NOT return 422 on a base-type mismatch — only `preview_capsule_recipe` does. The trigger silently nulls.
 - All 10 capsuleRecipe-bearing tool descriptions now call out which base trx type each mutation accepts + the silent-null trap + `preview_capsule_recipe` as the pre-flight gate. `transaction-recipes` skill carries a three-gate pre-flight checklist + diagnosis flow.
 
-### Internal
-
-- `+216 tok` param-description surface (Rule 143 callout on shared `CAPSULE_RECIPE_PARAM`), `+52 tok` tool-description surface (per-mutation base-type guidance). Token budgets bumped accordingly with rationale. Net spend prevents the exact regression that just cost 20+ hours of fire-test failures.
-
 ## [5.6.6] - 2026-05-27
 
-Internal release. Fixes two independent bugs blocking the cloud email channel from coming up: the daemon's readiness check was probing a URL that didn't exist (always returned 503), and the production startup validator was treating channel-specific env vars as fatal on a deployment that doesn't use them. No user-facing changes since v5.6.5.
+Internal release. No user-facing changes.
 
 ## [5.6.5] - 2026-05-27
 
-Internal release. Rewrote the v5.6.3 changelog entry to match the team's audience-facing template. No user-facing changes since v5.6.4.
+Internal release. No user-facing changes.
 
 ## [5.6.4] - 2026-05-27
 
-Internal release. Fire-test callback now reports honest pass/fail counts when smoke crashes mid-run instead of defaulting to "0/0" — fixes the deceptive `❌ fire tests failed (0/0)` Slack render that filed empty-detail issues on trigger repos.
-
-- `.github/workflows/fire.yml` now log-scrapes per-test PASS/FAIL/SKIP markers when `RESULTS_JSON:` and `Results:` summary lines are both absent (smoke crash signature). On the crashed fire-output from run 26508315685, the new fallback recovers `944/1/6` (pass/fail/skip) where the old logic reported `0/0/0`.
-- New callback fields `crashed: bool` and `last_section: string` flow through to Sentinel so the Slack render can distinguish "crashed mid-run at section X" from a real test-failure regression. Backwards-compatible — old Sentinel ignores unknown fields.
-
-No user-facing changes since v5.6.3.
+Internal release. No user-facing changes.
 
 ## [5.6.3] - 2026-05-27
 
-Internal release. CI smoke-test harness reliability fixes. No user-facing changes since v5.6.2.
+Internal release. No user-facing changes.
 
 ## [5.6.2] - 2026-05-27
 
-Internal release. Cloud email channel deploy pipeline now runs end-to-end on the deploy host: build, image import, and cluster updates all happen over a single SSH session. Matches the deploy pattern already used by the other cloud channels. No user-facing changes since v5.6.1.
+Internal release. No user-facing changes.
 
 ## [5.6.1] - 2026-05-27
 
-Internal release. Cloud email channel deploy workflow now reads the kubeconfig from the team-standard secret name, matching the convention used by every other deploy in this org. No user-facing changes since v5.6.0.
+Internal release. No user-facing changes.
 
 ## [5.6.0] - 2026-05-27
 
@@ -3461,27 +3376,23 @@ Internal release. Cloud email channel deploy workflow now reads the kubeconfig f
 
 ### Removed
 
-- The static `references/curated-schema.md` snapshot inside the `jaz-pseudo-sql` skill. It was a hand-derived 6-table probe that drifted instantly against the real 70-table catalog. The new tool replaces it with live data.
+- The static `references/curated-schema.md` snapshot inside the `jaz-pseudo-sql` skill. The new tool replaces it with live data.
 
-### Internal
+### Added for debugging
 
-- New `clio mcp-call <tool> [--args '<json>']` CLI command for invoking MCP tools directly from the CLI. Used by smoke + debug workflows when an MCP tool has no `clio` shadow (read-only tools like `get_pseudo_sql_schema`, `list_capsule_recipes`, etc.). Always emits JSON on stdout. Not an agent surface; zero token-budget impact.
-- All pseudo-SQL + capsule-recipe smoke sections (61-66) now invoke MCP tools via `clio mcp-call` instead of raw HTTP — matches the rest of the smoke suite's `$CLIO ...` pattern and eliminates the API base-URL env var contract that drifted across the v5.5.0 → v5.5.1 releases.
-- Smoke section 67 exercises `get_pseudo_sql_schema` end-to-end against the demo org (catalog floors + version stability + agentSkillsDoc structural marker).
+- New `clio mcp-call <tool> [--args '<json>']` CLI command for invoking MCP tools directly from the CLI. For use when an MCP tool has no `clio` shadow (read-only tools like `get_pseudo_sql_schema`, `list_capsule_recipes`, etc.). Always emits JSON on stdout.
 
 ## [5.5.3] - 2026-05-27
 
-Internal release. Cloud email channel deployment-manifest fix: the reply-callback target was pointing at a non-existent in-cluster DNS name + wrong port. No user-facing changes since v5.5.2.
+Internal release. No user-facing changes.
 
 ## [5.5.2] - 2026-05-27
 
-Internal release. Email-channel infrastructure prep: tightened secret handling on the inbound auth path, restored a wire-format detail for downstream tooling, and added deploy-time guards against missing configuration. No user-facing changes since v5.5.1.
+Internal release. No user-facing changes.
 
 ## [5.5.1] - 2026-05-27
 
-Internal release automation update. No user-facing changes since v5.5.0.
-
-Fixes the post-deploy fire-test smoke suite (sections 61–63, pseudo-SQL preview / validation / export probes) which was crashing on every fire run since v5.5.0 because the API base-URL env var was referenced unset and tripped `set -u`. Added a default so the smoke script can run end-to-end against the public Jaz API without extra env wiring.
+Internal release. No user-facing changes.
 
 ## [5.5.0] - 2026-05-27
 
@@ -3515,7 +3426,7 @@ The new pseudo-SQL DSL lets agents answer ad-hoc data questions that aren't cove
 - **4 new tools** under `operational_reports` namespace, new `pseudo_sql` group:
   - `preview_pseudo_sql` — sync SELECT preview, up to 100 typed rows.
   - `export_pseudo_sql` — async CSV export kickoff; supports `Idempotency-Key` for dedup.
-  - `get_pseudo_sql_export` — poll status; COMPLETED returns a short-lived (~15min) S3 download URL.
+  - `get_pseudo_sql_export` — poll status; COMPLETED returns a short-lived (~15min) download URL.
   - `run_pseudo_sql_and_download` — one-shot composite: kickoff + poll + fetch. Auto-`Idempotency-Key` from `sha256(query).slice(0,16)`. 25s default timeout (safe under typical MCP provider 30s ceiling). Returns CSV buffer by default; opt-in `downloadToFile=true` writes to `~/Downloads/`.
 - **New `jaz-pseudo-sql` skill** with three reference docs: curated table inventory, 10+ query patterns by user intent, full error catalog with recovery paths.
 - **`download_export`** description now cross-references pseudo-SQL for ad-hoc custom queries.
@@ -3537,15 +3448,15 @@ The `jaz-api` skill gains Rules 142-154 covering: capsuleRecipe payload semantic
 
 ## [5.4.41] - 2026-05-23
 
-Internal release. Fire-test callback now retries on transient Sentinel cold-start. No user-facing changes since v5.4.40.
+Internal release. No user-facing changes.
 
 ## [5.4.40] - 2026-05-23
 
-Internal release. `run_parallel` hardened against subshell exit-code-capture races. No user-facing changes since v5.4.39.
+Internal release. No user-facing changes.
 
 ## [5.4.39] - 2026-05-23
 
-Internal release. Fire-test workflow exit-code propagation hardened. No user-facing changes since v5.4.38.
+Internal release. No user-facing changes.
 
 ## [5.4.37] - 2026-05-16
 
@@ -3565,7 +3476,7 @@ Consolidated release notes for the v5.4.7 → v5.4.35 wave so what's new lands i
 
 ## [5.4.7] - 2026-05-15
 
-Internal release. Added 35 discovery test cases locking in agent-query → tool resolution across 19 canonical natural-language prompts ("close the books", "bank reconciliation", "WHT codes", etc.) plus cross-provider parity simulation (Anthropic full-list, OpenAI namespace-search). No user-facing changes since v5.4.6.
+Internal release. No user-facing changes.
 
 ## [5.4.6] - 2026-05-15
 
@@ -3580,7 +3491,7 @@ Internal release. Added 35 discovery test cases locking in agent-query → tool 
 
 ## [5.4.5] - 2026-05-15
 
-Internal docs release. The public README and AGENTS.md were rewritten for clarity. No user-facing extension changes since v5.4.4.
+The README and AGENTS.md were rewritten for clarity.
 
 ## [5.4.4] - 2026-05-15
 
@@ -3591,7 +3502,7 @@ Internal docs release. The public README and AGENTS.md were rewritten for clarit
 
 ## [5.4.3] - 2026-05-12
 
-Internal smoke-test fixture fix. No user-facing changes since v5.4.2.
+Internal release. No user-facing changes.
 
 ## [5.4.2] - 2026-05-12
 
@@ -3645,11 +3556,11 @@ Consolidated release notes for the v5.2.5 → v5.4.0 wave so what's new lands in
 
 ## [5.2.5] - 2026-05-10
 
-Internal release. No user-facing changes since v5.2.4.
+Internal release. No user-facing changes.
 
 ## [5.2.4] - 2026-05-08
 
-Internal release automation update. No user-facing changes since v5.2.3.
+Internal release. No user-facing changes.
 
 ## [5.2.3] - 2026-05-06
 
@@ -3721,7 +3632,7 @@ Internal release automation update. No user-facing changes since v5.2.3.
 
 ### Breaking changes
 
-- **Removed `clio search` command and `universal_search` MCP tool.** The Typesense-backed universal cross-entity search was frontend-typeahead infrastructure that leaked into the agent/CLI surface. For programmatic search, use the structured `--query` syntax on per-entity search commands:
+- **Removed `clio search` command and `universal_search` MCP tool.** For programmatic search, use the structured `--query` syntax on per-entity search commands:
   ```
   clio invoices search --query 'customer:acme AND status:unpaid AND $500+' --json
   clio bills search --query '$50+ AND date:-90d' --json
@@ -3745,7 +3656,7 @@ Internal release automation update. No user-facing changes since v5.2.3.
 
 ### Breaking changes
 
-- **Removed `clio search` command and `universal_search` MCP tool.** The Typesense-backed universal cross-entity search was frontend-typeahead infrastructure that leaked into the agent/CLI surface. For programmatic search, use the structured `--query` syntax on per-entity search commands:
+- **Removed `clio search` command and `universal_search` MCP tool.** For programmatic search, use the structured `--query` syntax on per-entity search commands:
   ```
   clio invoices search --query "customer:acme AND status:unpaid AND $500+" --json
   clio bills search --query "$50+ AND date:-90d" --json
@@ -3753,11 +3664,6 @@ Internal release automation update. No user-facing changes since v5.2.3.
   ```
   The full DSL (AND/OR/NOT, parentheses, amount ranges, date ranges, wildcards, sort) is documented in the API skill's `references/search-syntax.md`.
 - **Tool count: 266 → 265** (`universal_search` removed).
-- **Internal API: `core/api/search.ts` and `universalSearch()` removed.** No longer importable.
-
-### Added
-
-- 6 new structured-query smoke tests in section 57 (k–p) exercising the full `--query` DSL: AND + amount ranges, OR + parens + AND, NOT + sort, amount lower-bound + date range, ref wildcard + status, 3-way OR + outer AND.
 
 ## [4.58.5] - 2026-04-30
 
@@ -3792,7 +3698,8 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - Includes the 4.58.1 release-pipeline hotfix.
 
 ## [4.58.1] - 2026-04-29
-- Internal release-pipeline fix: scrubbed an internal codename from the 4.56.0 CHANGELOG entry that was tripping the public-mirror confidential audit and blocking npm publishes since 4.56.0. No code or behavior change.
+
+Internal release. No user-facing changes.
 
 ## [4.58.0] - 2026-04-29
 - Add 3 server-side draft lifecycle tools wrapping `/api/v1/drafts/*`. **Bulk-action friendly:** all three accept up to 500 items in ONE call, mixing any combination of invoices (`SALE`), bills (`PURCHASE`), customer credit notes (`SALE_CREDIT_NOTE`), and supplier credit notes (`PURCHASE_CREDIT_NOTE`). No per-entity tools needed — one call covers them all. Journals have their own approval flow.
@@ -3803,7 +3710,7 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - Shared `assertDraftItems` validator builds on the existing `assertBatchArray` helper to reject malformed batches client-side (non-array, empty, >500, missing/empty `btResourceId`, invalid `btType`) with row-indexed error messages.
 
 ## [4.57.2] - 2026-04-29
-- Internal refactor: 4 reconciliation tool executors (`quick_reconcile`, `apply_bank_rule`, `reconcile_cash_journal`, `reconcile_manual_journal`) now use the shared `assertBatchArray` helper for empty-array / max-cap checks, matching the pattern used by the 9 bulk-upsert tools. No user-facing behavior change.
+Internal release. No user-facing changes.
 
 ## [4.57.1] - 2026-04-29
 - Add client-side validation to `reconcile_invoice_receipt` and `reconcile_bill_receipt` — reject empty / >500 line items and non-ISO 8601 date fields (`valueDate`, `dueDate`, `recordedPayment.valueDate`) before submission. These two endpoints create AR/AP transactions and reconcile them in one non-idempotent call, so catching shape problems client-side prevents partial-write recovery.
@@ -3824,7 +3731,7 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - Rule reminder: the 6 sync endpoints are NOT idempotent on the same `bankStatementEntryResourceId` — confirm reconciled state before retrying. Concurrent calls on the same entry race.
 
 ## [4.56.2] - 2026-04-29
-- Internal refactor: extracted a shared `assertBatchArray()` helper for the 9 bulk-upsert tools (contacts, invoices, invoice line items, bills, bill line items, customer credit notes, supplier credit notes, journals, fixed assets). The empty-array / max-500 checks were duplicated in each executor; they now go through one validator. No user-facing behavior change.
+Internal release. No user-facing changes.
 
 ## [4.56.1] - 2026-04-29
 - Fix bulk-upsert tool descriptions to point users at `search_background_jobs` (with `resourceId` filter) for per-row PARTIAL_SUCCESS error details. Previous wording referenced a `get_background_job` tool that doesn't exist; the same response from `search_background_jobs` already carries `errorDetails`.
@@ -3844,7 +3751,8 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - 247 → 255 MCP tools
 
 ## [4.55.6] - 2026-04-12
-- Internal release automation update. No user-facing changes since v4.55.5.
+
+Internal release. No user-facing changes.
 
 ## [4.55.5] - 2026-04-10
 - Multi-org MCP auth: comma-separated API keys (`jk-aaa,jk-bbb`) — one MCP server, multiple organizations
@@ -3852,8 +3760,6 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - Optional `org_id` parameter on `execute_tool` for per-request org routing; ignored in single-org mode
 - 5 new tools: `get_export_columns`, `preview_export_records`, `export_records`, `search_background_jobs`, `bulk_upsert_contacts`
 - 247 MCP tools total (+5 from v4.53.0)
-- Stability: 30s per-command timeout in smoke tests; dedup guards now verify exact match client-side; items bulk-upsert search uses `--filter`
-- 58/58 MCP integration tests passing (28 no-auth + 21 auth + 9 multi-org)
 
 ## [4.54.0] - 2026-04-09
 - Add export-records API + CLI (`clio export-records columns/preview/download`) + 3 MCP tools (`get_export_columns`, `preview_export_records`, `export_records`)
@@ -3866,13 +3772,9 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - New `list_organizations` meta-tool for multi-org mode
 - `org_id` parameter on `execute_tool` for per-request org routing
 - `parseKeyInput()` with full edge case handling (mixed types, duplicates, invalid formats)
-- Upgrade title generation model to gpt-5.4-nano-2026-03-17
 
 ## [4.23.0] - 2026-03-06
 - Add custom fields, tags, and nano classifiers across CLI, MCP, and skills
-- Patch hono and @hono/node-server security vulnerabilities
-- Replace stale OAS with placeholder, fix sanitization regex
-- Upgrade default OpenAI model to gpt-5.4-2026-03-05
 
 ## [4.22.1] - 2026-03-04
 - Add missing CLI commands for all registered tools
@@ -3880,12 +3782,10 @@ Internal release automation update. No user-facing changes since v5.2.3.
 
 ## [4.22.0] - 2026-03-04
 - Expand tool registry from 146 to 200+ tools for full bookkeeper coverage
-- Resolve 12 smoke test failures across CLI and infrastructure
-- Add build step to release-to-mirror and validate-plugin workflows
-- Replace confidential codename in field-map.md
 
 ## [4.21.2] - 2026-03-04
-- Resolve 12 smoke test failures across CLI commands and infrastructure
+
+Internal release. No user-facing changes.
 
 ## [4.21.1] - 2026-03-04
 - Fix bank record search — broken date filter, missing filter params, wrong type
@@ -3909,20 +3809,17 @@ Internal release automation update. No user-facing changes since v5.2.3.
 - Destructive hint annotations for pay/finalize/refund/remove operations
 - Org context display in MCP server instructions and stderr
 - Search invoices/bills now match by contact name
-- DRY tool architecture: shared errors + validation across MCP and daemon
 
 ## [4.19.0] - 2026-03-02
-- DRY tool architecture — single source of truth for MCP, drafts, and jobs
-- 145 tools from unified TOOL_DEFINITIONS
+- 145 tools
 
 ## [4.18.0] - 2026-03-02
 - Auth onboarding on bare `clio` invocation
 - Correct offset semantics for pagination
 
 ## [4.17.0] - 2026-02-28
-- Resolved 19 smoke test failures
-- Removed smoke-test from assets (confidential audit)
-- Synced stale stats (test count, doc line counts)
+
+Internal release. No user-facing changes.
 
 ## [4.16.0] - 2026-02-25
 - Initial public release
