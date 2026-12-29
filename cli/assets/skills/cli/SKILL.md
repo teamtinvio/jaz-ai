@@ -11,7 +11,7 @@ description: >-
 license: MIT
 compatibility: Requires Node.js >= 18.0.0. Install via npm install -g jaz-clio.
 metadata:
-  version: "11.4.9"
+  version: "11.5.0"
 ---
 
 # Clio CLI Skill

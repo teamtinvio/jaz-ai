@@ -7020,6 +7020,14 @@
           ],
           "description": "Filter by approver user resource ID."
         },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the claim was sent back for changes and is waiting to be submitted again: eq true with status DRAFT lists the claims to resubmit. The field is not returned on read."
+        },
         "claimProfileResourceId": {
           "allOf": [
             {
@@ -14240,6 +14248,14 @@
             }
           ],
           "description": "Filter by approver."
+        },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the customer credit note was sent back for changes. Send eq true with status DRAFT to list the customer credit notes to resubmit: one finalized without being submitted again still matches eq true. Send eq false at the top level of filter: nested in another condition (and, or), it can leave out customer credit notes that were never sent back. The field is not returned on read."
         },
         "contact": {
           "allOf": [
@@ -26103,6 +26119,14 @@
           ],
           "description": "Filter by outstanding balance."
         },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the bill was sent back for changes. Send eq true with status DRAFT to list the bills to resubmit: one finalized without being submitted again still matches eq true. Send eq false at the top level of filter: nested in another condition (and, or, andGroup, orGroup), it can leave out bills that were never sent back. The field is not returned on read."
+        },
         "contact": {
           "allOf": [
             {
@@ -26209,6 +26233,14 @@
             }
           ],
           "description": "Filter by bill resource ID."
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by how the bill arrived. PEPPOL_INBOUND is a bill received through the Peppol network. A bill created any other way has no source: find those with isNull \"true\". The field is not returned on read."
         },
         "status": {
           "allOf": [
@@ -30022,6 +30054,14 @@
             }
           ],
           "description": "Filter by outstanding balance."
+        },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the invoice was sent back for changes. Send eq true with status DRAFT to list the invoices to resubmit: one finalized without being submitted again still matches eq true. Send eq false at the top level of filter: nested in another condition (and, or, andGroup, orGroup), it can leave out invoices that were never sent back. The field is not returned on read."
         },
         "contact": {
           "allOf": [
@@ -35440,6 +35480,14 @@
           ],
           "description": "Filter by approver."
         },
+        "changesRequested": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/BooleanExpression"
+            }
+          ],
+          "description": "Filter by whether the supplier credit note was sent back for changes. Send eq true with status DRAFT to list the supplier credit notes to resubmit: one finalized without being submitted again still matches eq true. Send eq false at the top level of filter: nested in another condition (and, or), it can leave out supplier credit notes that were never sent back. The field is not returned on read."
+        },
         "contact": {
           "allOf": [
             {
@@ -35499,6 +35547,14 @@
             }
           ],
           "description": "Filter by supplier credit note resource ID."
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/StringExpression"
+            }
+          ],
+          "description": "Filter by how the supplier credit note arrived. PEPPOL_INBOUND is a supplier credit note received through the Peppol network. A supplier credit note created any other way has no source: find those with isNull \"true\". The field is not returned on read."
         },
         "status": {
           "allOf": [

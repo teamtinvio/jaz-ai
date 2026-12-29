@@ -1,5 +1,15 @@
 # Changelog
 
+## [11.5.0] - 2026-12-30
+
+### Added
+- `export_records` exports payruns, claims, employee balances and payouts, and journal schedules.
+- `export_records` exports sale quotes and orders, purchase requests and orders, deferrals, leases and loans.
+- A voided payrun says who voided it, by name.
+
+### Fixed
+- A payrun step refused for a missing Accounting role names the role it needs: Preparer, or Admin for a payout.
+
 ## [11.4.9] - 2026-12-30
 
 ### Fixed

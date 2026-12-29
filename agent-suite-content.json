@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "11.4.9+3fc60760d",
+  "contentVersion": "11.5.0+92caff678",
   "counts": {
     "tools": 572,
     "namespaces": 65,
@@ -3915,7 +3915,7 @@
     {
       "name": "export_records",
       "namespace": "export_records",
-      "description": "Raw entity-row XLSX export for one entity type (invoices/bills/contacts/items/journals/bank records/cashflow/fixed assets; one row per record, with column selection). Returns pre-signed download URL (~5 min), fileName, totalCount. Pass query OR filter, never both. Use preview_export_records first to confirm scope.",
+      "description": "Raw entity-row XLSX export for one entity type (every entityType value, from invoices and journals to payruns and claims; one row per record, with column selection). Returns pre-signed download URL (~5 min), fileName, totalCount. Pass query OR filter, never both. Use preview_export_records first to confirm scope.",
       "readOnly": true,
       "destructive": false
     },

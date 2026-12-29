@@ -952,7 +952,7 @@ clio hc "bank recon" --section settings --limit 3
 | `preview <entityType>` | `--query`, `--filter`, `--columns`, `--sort-field`, `--sort-dir`, `--json` |
 | `download <entityType>` | `--query`, `--filter`, `--columns`, `--sort-field`, `--sort-dir`, `--json` |
 
-Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, CHART_OF_ACCOUNT, TAX_PROFILE. `--query` and `--filter` are mutually exclusive. Returns a download link (expires ~5 min).
+Valid entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, DEFERRAL, OPERATING_LEASE, LOAN, CHART_OF_ACCOUNT, TAX_PROFILE, CLAIM, EMPLOYEE_BALANCE, EMPLOYEE_PAYOUT, JOURNAL_SCHEDULE, PAYRUN, PURCHASE_ORDER, PURCHASE_REQUEST, SALE_ORDER, SALE_QUOTE. `--query` and `--filter` are mutually exclusive. Returns a download link (expires ~5 min).
 
 ### `clio background-jobs`: Background job tracking
 | Subcommand | Key flags |

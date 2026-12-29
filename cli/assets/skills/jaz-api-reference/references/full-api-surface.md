@@ -843,7 +843,7 @@ Known jobTypes: `UPSERT_CONTACTS`, `UPSERT_ITEMS`, `PROCESS_BANK_STATEMENT_FILES
 | POST | `/export-records/preview` | Preview: returns `totalRecords`, `previewRows`, `resolvedColumns`, `filterDescription` |
 | POST | `/export-records` | Generate XLSX export; returns `fileUrl` (link expires in ~5 min), `fileName`, `totalRecords` |
 
-`outputFormat: "XLSX"` is required. Pass `query` OR `filter`, never both (server enforces). Entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, CHART_OF_ACCOUNT, TAX_PROFILE.
+`outputFormat: "XLSX"` is required. Pass `query` OR `filter`, never both (server enforces). Entity types: INVOICE, BILL, CUSTOMER_CREDIT_NOTE, SUPPLIER_CREDIT_NOTE, SALE_PAYMENT, PURCHASE_PAYMENT, BATCH_PAYMENT, CONTACT, ITEM, CAPSULE, SCHEDULED_TRANSACTION, JOURNAL, BANK_RECORD, CASHFLOW_TRANSACTION, FIXED_ASSET, DEFERRAL, OPERATING_LEASE, LOAN, CHART_OF_ACCOUNT, TAX_PROFILE, CLAIM, EMPLOYEE_BALANCE, EMPLOYEE_PAYOUT, JOURNAL_SCHEDULE, PAYRUN, PURCHASE_ORDER, PURCHASE_REQUEST, SALE_ORDER, SALE_QUOTE.
 
 ### Jots (Judgment Journal)
 

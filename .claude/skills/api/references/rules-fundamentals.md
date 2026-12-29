@@ -52,7 +52,7 @@ Part of the jaz-api skill. [SKILL.md](../SKILL.md) holds the reading order and t
 ### Export Records
 - **`outputFormat: "XLSX"` is always required**; no other format is currently supported. Hardcode it.
 - **`query` + `filter` are mutually exclusive**; the server returns `INVALID_SEARCH_INPUT` if both are provided. Pass `query` (structured search string, same syntax as dashboard) OR `filter` (raw JSON filter object), never both.
-- **Available entity types**: `INVOICE`, `BILL`, `CUSTOMER_CREDIT_NOTE`, `SUPPLIER_CREDIT_NOTE`, `SALE_PAYMENT`, `PURCHASE_PAYMENT`, `BATCH_PAYMENT`, `CONTACT`, `ITEM`, `CAPSULE`, `SCHEDULED_TRANSACTION`, `JOURNAL`, `BANK_RECORD`, `CASHFLOW_TRANSACTION`, `FIXED_ASSET`, `CHART_OF_ACCOUNT`, `TAX_PROFILE`.
+- **Available entity types**: `INVOICE`, `BILL`, `CUSTOMER_CREDIT_NOTE`, `SUPPLIER_CREDIT_NOTE`, `SALE_PAYMENT`, `PURCHASE_PAYMENT`, `BATCH_PAYMENT`, `CONTACT`, `ITEM`, `CAPSULE`, `SCHEDULED_TRANSACTION`, `JOURNAL`, `BANK_RECORD`, `CASHFLOW_TRANSACTION`, `FIXED_ASSET`, `DEFERRAL`, `OPERATING_LEASE`, `LOAN`, `CHART_OF_ACCOUNT`, `TAX_PROFILE`, `CLAIM`, `EMPLOYEE_BALANCE`, `EMPLOYEE_PAYOUT`, `JOURNAL_SCHEDULE`, `PAYRUN`, `PURCHASE_ORDER`, `PURCHASE_REQUEST`, `SALE_ORDER`, `SALE_QUOTE`.
 - **`fileUrl` expires in ~5 minutes**; warn the user to download immediately.
 - **Preview first**: use `preview_export_records` to confirm scope (count + sample rows) before calling `export_records`. The `filterDescription` field gives a human-readable summary like `"2580 records | Status in: UNPAID"`.
 - **Column customization**: use `get_export_columns` to discover available column paths and headers. Pass a `columns` array to select specific fields. Omit for default columns.
