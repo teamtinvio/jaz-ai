@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.5.1] - 2026-12-30
+
+### Fixed
+- The Jaz API reference no longer lists a way to delete a currency. A currency cannot be removed once added.
+
 ## [11.5.0] - 2026-12-30
 
 ### Added
