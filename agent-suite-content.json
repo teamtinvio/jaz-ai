@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "11.5.1+f22ffc2cd",
+  "contentVersion": "11.6.0+46e98b51e",
   "counts": {
     "tools": 572,
     "namespaces": 65,
     "jobs": 11,
     "skills": 7,
-    "commands": 87,
+    "commands": 89,
     "apiRules": 154
   },
   "namespaces": [
@@ -232,7 +232,7 @@
     },
     {
       "name": "collab",
-      "description": "Comment threads on bills, invoices, credit notes and bank records: list threads and comments, add a reply or start a thread, mention a teammate, update or delete your own comment, resolve a thread. Notifications: list unread mentions and comments, mark one read or unread, mark all read."
+      "description": "Comment threads on records (invoices, bills, customer and supplier credit notes, sale quotes, sale and purchase orders, purchase requests, claims, payruns, journals, cash entries, cash transfers, bank records, fixed assets, deferrals, leases, loans): list threads and comments, add a reply or start a thread, mention a teammate, update or delete your own comment, resolve a thread. Notifications: list unread mentions and comments, mark one read or unread, mark all read."
     },
     {
       "name": "help_center",
@@ -1899,7 +1899,7 @@
     {
       "name": "list_comment_threads",
       "namespace": "collab",
-      "description": "List the comment threads on a bill, invoice, supplier credit note, customer credit note or bank record. A record has at most one open thread. Each thread returns its newest commentLimit comments, oldest first: 5 by default, 0 for counts only. commentsTruncated says when older ones exist; read them with list_comments. Times (createdAt, updatedAt, resolvedAt) are epoch milliseconds in UTC. Bank records need bankAccountResourceId.",
+      "description": "List the comment threads on a record: any type entityType lists, such as a bill, claim or journal. A record has at most one open thread. Each thread returns its newest commentLimit comments, oldest first: 5 by default, 0 for counts only. commentsTruncated says when older ones exist; read them with list_comments. Times (createdAt, updatedAt, resolvedAt) are epoch milliseconds in UTC. Bank records need bankAccountResourceId.",
       "readOnly": true,
       "destructive": false
     },
@@ -1913,7 +1913,7 @@
     {
       "name": "add_comment",
       "namespace": "collab",
-      "description": "Post a comment on a bill, invoice, supplier credit note, customer credit note or bank record. The caller is the author, and the text is published under the caller's name as their own words to teammates: write it as the caller would, in the first person, never naming the caller or calling them the user, and never mentioning Clio or its permissions, rules or confirmations. Anything to ask the caller goes in the reply to the caller, not in a comment. A record has one open thread: without threadId the comment joins it or starts one, and a resolved thread accepts none. To mention someone, write <@userResourceId> in content where the name belongs, with the userResourceId from search_org_users (not the org-user record id); the saved text fills in the name. Only members whose own status is ACTIVE can be mentioned (the row's top-level status from search_org_users, not user.status; an invited member who has not joined is PENDING and cannot), at most 20: any other id refuses the whole comment. A plain @Name is just text and notifies no one. Bank records need bankAccountResourceId.",
+      "description": "Post a comment on a record: any type entityType lists, such as a bill, claim or journal. The caller is the author, and the text is published under the caller's name as their own words to teammates: write it as the caller would, in the first person, never naming the caller or calling them the user, and never mentioning Clio or its permissions, rules or confirmations. Anything to ask the caller goes in the reply to the caller, not in a comment. A record has one open thread: without threadId the comment joins it or starts one, and a resolved thread accepts none. To mention someone, write <@userResourceId> in content where the name belongs, with the userResourceId from search_org_users (not the org-user record id); the saved text fills in the name. Only members whose own status is ACTIVE can be mentioned (the row's top-level status from search_org_users, not user.status; an invited member who has not joined is PENDING and cannot), at most 20: any other id refuses the whole comment. A plain @Name is just text and notifies no one. Bank records need bankAccountResourceId.",
       "readOnly": false,
       "destructive": false
     },
@@ -4296,6 +4296,7 @@
     "claim-profiles",
     "claim-types",
     "claims",
+    "comments",
     "completion",
     "contact-groups",
     "contacts",
@@ -4332,6 +4333,7 @@
     "modules",
     "nano-classifiers",
     "navigate",
+    "notifications",
     "org",
     "org-users",
     "pay-profiles",

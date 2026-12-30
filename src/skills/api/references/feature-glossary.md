@@ -275,7 +275,9 @@ A draft posts nothing; activating posts the schedule. Editing terms on an active
 
 ## Collaboration
 
-Threaded comments on transactions for team communication and audit trails. Add comments to invoices, bills, journals, and credit notes. Tag team members with @mentions to trigger notifications.
+Threaded comments on records for team communication and audit trails: invoices, bills, credit notes, quotes, orders, purchase requests, claims, payruns, journals, cash entries, cash transfers, bank records, fixed assets, deferrals, leases, and loans. Tag team members with @mentions to trigger notifications.
+
+**API**: `GET /collaboration/{entityType}/{resourceId}/threads`, `POST /collaboration/{entityType}/{resourceId}/comments`, `GET /collaboration/notifications`
 
 ---
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.6.0] - 2026-12-30
+
+### Added
+- Comments and mentions on claims, payruns, quotes, orders, and purchase requests.
+- Comments and mentions on journals, cash entries, transfers, fixed assets, deferrals, leases, and loans.
+- `clio comments` to list, read, add, update, delete, and resolve comments.
+- `clio notifications` to list your notifications and mark them read or unread.
+
+### Fixed
+- Tables in the terminal leave out hidden control characters in names and descriptions.
+
 ## [11.5.1] - 2026-12-30
 
 ### Fixed

@@ -22790,7 +22790,7 @@
           "type": "string"
         },
         "entityType": {
-          "description": "Type of the record the notification is about, as it appears in the URL: bills, invoices, supplier-credit-notes, customer-credit-notes, or bank-records. Empty when the notification is about a record type this API does not list, or when its details are hidden from the caller.",
+          "description": "Type of the record the notification is about, as it appears in the URL: bills, invoices, supplier-credit-notes, customer-credit-notes, bank-records, sale-quotes, sale-orders, purchase-requests, purchase-orders, claims, payruns, fixed-assets, deferrals, leases, loans, journals, cash-in-entries, cash-out-entries, or cash-transfers. Empty when the notification is about a record type this API does not list, or when its details are hidden from the caller.",
           "example": "bills",
           "type": "string"
         },
@@ -57461,7 +57461,7 @@
     },
     "/api/v1/collaboration/notifications": {
       "get": {
-        "description": "List the caller's notifications about comments on bills, invoices, supplier credit notes, customer credit notes, and bank records, newest first. Only unread notifications are listed unless status is all. Only the newest 500 notifications from the last 365 days are read, and truncated is true when that limit was reached, so an older unread notification may not be listed. The totals cover only those newest notifications. The list holds only the notifications the caller may see: an admin of the sales or purchases module sees every notification about that module's invoices, bills, and credit notes, other users with access to the module see the ones about records they created, and bank record notifications are listed to admins and preparers of the accounting module. The caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "List the caller's notifications about comments on records, newest first. Only unread notifications are listed unless status is all. Only the newest 500 notifications from the last 365 days are read, and truncated is true when that limit was reached, so an older unread notification may not be listed. The totals cover only those newest notifications. The list holds only the notifications the caller may see: an admin of the module a record belongs to sees every notification about that module's records. Preparers also see every notification about bank records, journals, cash entries, cash transfers, fixed assets, deferrals, leases, and loans, and payrun managers every one about payruns. Other users with access to the module see the ones about records they created. An API key lists only what its own roles and those of the member who created it both allow. The caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "default": "unread",
@@ -57786,7 +57786,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Add a comment to a bill, invoice, supplier credit note, customer credit note, or bank record. Without a threadId the comment joins the open thread of the record, or opens a thread when none is open. To mention users, write `<@userResourceId>` in content, using the userResourceId that List Organization Users gives for the user: the name is filled in when the comment is saved. Each mentioned user must be an active member of the organization, and a comment can mention at most 20 different users. A repeated POST posts again: list the threads and look for your text before retrying. A 503 answered after a write may already have committed. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "Add a comment to a record. Without a threadId the comment joins the open thread of the record, or opens a thread when none is open. To mention users, write `<@userResourceId>` in content, using the userResourceId that List Organization Users gives for the user: the name is filled in when the comment is saved. Each mentioned user must be an active member of the organization, and a comment can mention at most 20 different users. A repeated POST posts again: list the threads and look for your text before retrying. A 503 answered after a write may already have committed. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -57795,7 +57795,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -57803,7 +57817,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -57918,7 +57932,7 @@
     },
     "/api/v1/collaboration/{entityType}/{resourceId}/threads": {
       "get": {
-        "description": "List the comment threads on a bill, invoice, supplier credit note, customer credit note, or bank record, newest thread first. Each thread carries its newest comments, oldest first, without deleted ones: commentLimit sets how many (5 by default, 0 for none), commentCount is the full number of comments, and commentsTruncated is true when commentCount is larger than commentLimit, so older comments are not listed. List Comments reads them. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "List the comment threads on a record, newest thread first. Each thread carries its newest comments, oldest first, without deleted ones: commentLimit sets how many (5 by default, 0 for none), commentCount is the full number of comments, and commentsTruncated is true when commentCount is larger than commentLimit, so older comments are not listed. List Comments reads them. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -57927,7 +57941,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -57935,7 +57963,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -58071,7 +58099,7 @@
     },
     "/api/v1/collaboration/{entityType}/{resourceId}/threads/{threadId}/comments": {
       "get": {
-        "description": "List the comments of one comment thread on a bill, invoice, supplier credit note, customer credit note, or bank record, newest comment first, without deleted ones. totalElements is the number of comments in the thread. The thread can be open or resolved. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "List the comments of one comment thread on a record, newest comment first, without deleted ones. totalElements is the number of comments in the thread. The thread can be open or resolved. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -58080,7 +58108,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -58088,7 +58130,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -58222,7 +58264,7 @@
     },
     "/api/v1/collaboration/{entityType}/{resourceId}/threads/{threadId}/comments/{commentId}": {
       "delete": {
-        "description": "Delete your own comment on a bill, invoice, supplier credit note, customer credit note, or bank record. Only the author can delete a comment, and only while its thread is open. A deleted comment is no longer listed. A repeated DELETE returns 404 because the comment is already deleted. A 503 answered after a write may already have committed. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "Delete your own comment on a record. Only the author can delete a comment, and only while its thread is open. A deleted comment is no longer listed. A repeated DELETE returns 404 because the comment is already deleted. A 503 answered after a write may already have committed. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -58231,7 +58273,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -58239,7 +58295,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -58348,7 +58404,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Replace the text of your own comment on a bill, invoice, supplier credit note, customer credit note, or bank record. Only the author can update a comment, and only while its thread is open. The new content can add mentions and remove them, written as in Add Comment: `<@userResourceId>` in the text, with the name filled in when the comment is saved. Each mentioned user must be an active member of the organization, and a comment can mention at most 20 different users. A repeated PUT with the same text returns 200 again. A 503 answered after a write may already have committed. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "Replace the text of your own comment on a record. Only the author can update a comment, and only while its thread is open. The new content can add mentions and remove them, written as in Add Comment: `<@userResourceId>` in the text, with the name filled in when the comment is saved. Each mentioned user must be an active member of the organization, and a comment can mention at most 20 different users. A repeated PUT with the same text returns 200 again. A 503 answered after a write may already have committed. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -58357,7 +58413,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -58365,7 +58435,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -58494,7 +58564,7 @@
     },
     "/api/v1/collaboration/{entityType}/{resourceId}/threads/{threadId}/resolve": {
       "post": {
-        "description": "Resolve a comment thread on a bill, invoice, supplier credit note, customer credit note, or bank record, and return the thread with its newest 5 comments, oldest first: commentsTruncated is true when it has more, and List Comments reads them. Any active member who can open the record can resolve its threads, not only the authors. A thread needs at least one comment to be resolved, and a resolved thread accepts no new, edited, or deleted comments. A repeated resolve returns 422 because the thread is already resolved. A 503 answered after a write may already have committed. The record must be visible to the caller, and the caller must be an active member of the organization. This endpoint acts as a user: an API key acts as the member who created it.",
+        "description": "Resolve a comment thread on a record, and return the thread with its newest 5 comments, oldest first: commentsTruncated is true when it has more, and List Comments reads them. Any active member who can open the record can resolve its threads, not only the authors. A thread needs at least one comment to be resolved, and a resolved thread accepts no new, edited, or deleted comments. A repeated resolve returns 422 because the thread is already resolved. A 503 answered after a write may already have committed. The record must be visible to the caller, who must be an active member of the organization with access to the module the record belongs to. This endpoint acts as a user: an API key acts as the member who created it.",
         "parameters": [
           {
             "description": "Type of the record, as it appears in the URL.",
@@ -58503,7 +58573,21 @@
               "invoices",
               "supplier-credit-notes",
               "customer-credit-notes",
-              "bank-records"
+              "bank-records",
+              "sale-quotes",
+              "sale-orders",
+              "purchase-requests",
+              "purchase-orders",
+              "claims",
+              "payruns",
+              "fixed-assets",
+              "deferrals",
+              "leases",
+              "loans",
+              "journals",
+              "cash-in-entries",
+              "cash-out-entries",
+              "cash-transfers"
             ],
             "in": "path",
             "name": "entityType",
@@ -58511,7 +58595,7 @@
             "type": "string"
           },
           {
-            "description": "Resource ID of the record.",
+            "description": "Resource ID of the record. For a cash-in entry, cash-out entry, or cash transfer, the resource ID that creating it returns, which the list and get endpoints give as parentEntityResourceId.",
             "in": "path",
             "name": "resourceId",
             "required": true,
@@ -121068,7 +121152,7 @@
       "name": "Jots"
     },
     {
-      "description": "List, add, edit, delete, and resolve comments on invoices, bills, credit notes, and bank records, and read and update notifications.",
+      "description": "List, add, edit, delete, and resolve comments on records, such as invoices, bills, claims, and journals, and read and update notifications.",
       "name": "Collaboration"
     }
   ]

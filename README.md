@@ -120,7 +120,7 @@ codex mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.5.1", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.6.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -133,13 +133,13 @@ codex mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.5.1", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.6.0", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Pin `jaz-clio@11.5.1` for stability, or use `jaz-clio@latest` for automatic updates. To work across organizations, see [Choose the organization](#choose-the-organization).
+Pin `jaz-clio@11.6.0` for stability, or use `jaz-clio@latest` for automatic updates. To work across organizations, see [Choose the organization](#choose-the-organization).
 
 ### Skills only
 
@@ -254,7 +254,7 @@ One binary plus markdown skills, in three layers that work together. Most instal
 | Layer | What it is | Use it alone when |
 |-------|------------|-------------------|
 | **Skills** | Domain knowledge as markdown: API rules, job playbooks, migration guides | Your agent reads markdown but cannot call tools |
-| **CLI** (`clio`, npm package `jaz-clio`) | 84 command groups, with `--json` for structured output | You write scripts, run CI, or work in a terminal |
+| **CLI** (`clio`, npm package `jaz-clio`) | 86 command groups, with `--json` for structured output | You write scripts, run CI, or work in a terminal |
 | **MCP server** | The same operations as tools an agent can call. Local (`clio mcp`) or hosted ([remote connector](#remote-connector--no-install)) | Your agent takes accounting actions |
 
 ### What each skill teaches

@@ -1,6 +1,6 @@
 # Clio Command Catalog
 
-Complete reference for all 84 command groups. Organized by domain.
+Complete reference for all 86 command groups. Organized by domain.
 
 ---
 
@@ -538,6 +538,28 @@ The other end of `drafts submit-for-approval`. Approving POSTS THE LEDGER and is
 Exit 1 carries three meanings here, so **read the JSON, not the number**: a refusal or UNCONFIRMED writes an outcome to **stdout** (`{"approved": false}` / `null`), while a rejected input writes `{"error":{"code":"VALIDATION_ERROR"}}` to **stderr** and nothing to stdout. Only the first two mean the request reached the API.
 
 Claims approve via `clio claims approve` (a different endpoint), not through this group.
+
+### `clio comments`: Comment threads on records (6 tools)
+Every subcommand takes the record's id and `-t/--type`: bills, invoices, supplier-credit-notes, customer-credit-notes, bank-records, sale-quotes, sale-orders, purchase-requests, purchase-orders, claims, payruns, fixed-assets, deferrals, leases, loans, journals, cash-in-entries, cash-out-entries, cash-transfers. `bank-records` also needs `--bank-account <id>`. Cash entries and transfers take the `parentEntityResourceId`.
+
+| Subcommand | Key flags |
+|------------|-----------|
+| `list <recordId>` | `--limit`, `--offset`, `--comment-limit` (0-50), `--json` |
+| `read <recordId>` | `--thread` REQUIRED, `--limit`, `--offset`, `--format`, `--json`. Newest first |
+| `add <recordId>` | `--text` REQUIRED, `--thread`, `--json`. Posted under your own name, once: after a lost answer run `list` before sending it again |
+| `update <recordId>` | `--thread`, `--comment`, `--text` REQUIRED. Your own comments only |
+| `delete <recordId>` | `--thread`, `--comment` REQUIRED. Your own comments only |
+| `resolve <recordId>` | `--thread` REQUIRED. A resolved thread takes no new comments |
+
+Mention a teammate with `<@userResourceId>` in `--text` (the `userResourceId` from `clio org-users search --json`). In a shell, put the text in single quotes.
+
+### `clio notifications`: Your comments and mentions (3 tools)
+| Subcommand | Key flags |
+|------------|-----------|
+| `list` | `--status` (unread, the default, or all), `--limit`, `--offset`, `--format`, `--json` |
+| `read <notificationId>` | `--json` |
+| `unread <notificationId>` | `--json` |
+| `read-all` | `--json`. Up to 2000 per run |
 
 ### `clio purchase-items`: Purchase-side catalog (read-only, 3 tools)
 What the organization can be billed for. No create/update/delete; maintain via `clio items`.

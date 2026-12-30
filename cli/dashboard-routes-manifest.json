@@ -2062,6 +2062,24 @@
       "requiresId": false
     },
     {
+      "key": "agent-suite.modal.agent_suite_chatgpt",
+      "resource": "agent-suite",
+      "modalType": "agent_suite_chatgpt",
+      "urlTemplate": "?modal=agent_suite_chatgpt",
+      "mountPath": "/home",
+      "label": "Agent Suite Chatgpt",
+      "requiresId": false
+    },
+    {
+      "key": "agent-suite.modal.agent_suite_claude",
+      "resource": "agent-suite",
+      "modalType": "agent_suite_claude",
+      "urlTemplate": "?modal=agent_suite_claude",
+      "mountPath": "/home",
+      "label": "Agent Suite Claude",
+      "requiresId": false
+    },
+    {
       "key": "agent-suite.modal.agent_suite_clio",
       "resource": "agent-suite",
       "modalType": "agent_suite_clio",
@@ -2110,6 +2128,15 @@
       "urlTemplate": "?modal=agent_suite_memories",
       "mountPath": "/home",
       "label": "Agent Suite Memories",
+      "requiresId": false
+    },
+    {
+      "key": "agent-suite.modal.agent_suite_more_apps",
+      "resource": "agent-suite",
+      "modalType": "agent_suite_more_apps",
+      "urlTemplate": "?modal=agent_suite_more_apps",
+      "mountPath": "/home",
+      "label": "Agent Suite More Apps",
       "requiresId": false
     },
     {

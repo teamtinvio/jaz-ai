@@ -802,7 +802,7 @@ Records an unapplied payment for the bank record and matches the two. Direction,
 
 ## 29. Collaboration (Comments and Notifications)
 
-Comment threads on a record, and the notifications for the caller about them. `{entityType}` is one of `bills`, `invoices`, `supplier-credit-notes`, `customer-credit-notes`, `bank-records`; a bank record also takes `?bankAccountResourceId=` (the bank account it belongs to). Every call acts as a user: an API key acts as the member who created it, and a key with no user is refused 401. Timestamps are epoch milliseconds.
+Comment threads on a record, and the notifications for the caller about them. `{entityType}` is one of `bills`, `invoices`, `supplier-credit-notes`, `customer-credit-notes`, `bank-records`, `sale-quotes`, `sale-orders`, `purchase-requests`, `purchase-orders`, `claims`, `payruns`, `fixed-assets`, `deferrals`, `leases`, `loans`, `journals`, `cash-in-entries`, `cash-out-entries`, `cash-transfers`. A bank record also takes `?bankAccountResourceId=` (the bank account it belongs to). A cash-in entry, cash-out entry or cash transfer is named by the `resourceId` its create returns (`parentEntityResourceId` in a cashflow transaction search). A record the caller cannot open answers 404, or 403 when the caller has no access to sales, purchases, claims or payruns at all. Every call acts as a user: an API key acts as the member who created it, and a key with no user is refused 401. Timestamps are epoch milliseconds.
 
 ### GET /api/v1/collaboration/{entityType}/{resourceId}/threads
 
@@ -830,7 +830,7 @@ Resolves a thread on one record, after which it accepts no new, edited or delete
 
 ### GET /api/v1/collaboration/notifications
 
-Lists the notifications for the caller about comments on bills, invoices, supplier credit notes, customer credit notes and bank records, newest first; unread only unless `status=all`.
+Lists the notifications for the caller about comments on records, newest first; unread only unless `status=all`.
 
 ### PUT /api/v1/collaboration/notifications/{notificationId}
 

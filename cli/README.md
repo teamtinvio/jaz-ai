@@ -9,7 +9,7 @@
 
 <p align="center"><b>Fastest ledger for agents.</b><br>Jaz accounting on the command line, and inside any AI agent.</p>
 
-572 tools · 84 command groups · 17 report types · 7 skills · 11 job playbooks · 154 field-tested API rules.
+572 tools · 86 command groups · 17 report types · 7 skills · 11 job playbooks · 154 field-tested API rules.
 
 ```bash
 npm install -g jaz-clio
