@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.6.1] - 2026-12-31
+
+### Changed
+- `clio reports generate general-ledger --help` names the most rows one response can have: 82,727.
+- The Jaz API skills say what to do when a general ledger is too large, busy, or takes too long.
+- The audit preparation skill gets a full-year general ledger as one file instead of page by page.
+
 ## [11.6.0] - 2026-12-30
 
 ### Added

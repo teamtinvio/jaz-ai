@@ -100,7 +100,7 @@ Cashflow classifies into Operating / Investing / Financing per IAS 7. Equity Mov
 generate_general_ledger(startDate: '2025-01-01', endDate: '2025-12-31', groupBy: 'ACCOUNT')
 ```
 
-The tool returns 50 rows per call by default. Page it at `limit` 50-100: a GL row is about 1KB, so larger pages get cut to the tool's result cap and come back with `_truncated`. The offset is a ROW offset: step it by the rows the call actually returned, which is what `_paging.nextOffset` holds, and stop when `_paging.nextOffset` is absent. Keep the full GL for the pack, since the auditor will sample-test from it. For the whole ledger as one file, `download_export(exportType: 'general-ledger', startDate, endDate)` returns the XLSX instead.
+The tool returns 50 rows per call by default. Page it at `limit` 50-100: a GL row is about 1KB, so larger pages get cut to the tool's result cap and come back with `_truncated`. The offset is a ROW offset: step it by the rows the call actually returned, which is what `_paging.nextOffset` holds, and stop when `_paging.nextOffset` is absent. Keep the full GL for the pack, since the auditor will sample-test from it: get it as one file with `download_export(exportType: 'general-ledger', startDate, endDate)`, which returns the XLSX. Do not page a very large ledger to the end: the highest `offset` is 65536. If the export is refused as too large or takes too long, export one month or quarter at a time.
 
 ## Step 6: AR / AP aging
 
@@ -237,8 +237,8 @@ The pack is now ready. Jaz does not compute corporate income tax: hand the pack 
 |--------|-------|----------|
 | `generate_*` | 422 `period_not_closed` | Year-end close incomplete. Route to `year-end-close.md` first. |
 | `generate_bank_reconciliation_summary` / `generate_bank_reconciliation_details` | `unreconciledCount > 0` | Route to `bank-recon.md`; do NOT hand pack with this open. |
-| `download_export` | 422 `period_too_long` | GL XLSX rejected for >12 months. Split into per-quarter exports. |
-| `download_export` | 504 timeout | Large org. Re-run with smaller `endDate` range or contact support@jaz.ai. |
+| `download_export` | 422 `REPORT_TOO_LARGE` | The general ledger has too many rows for one file. Export one month or quarter at a time. |
+| `download_export` | 500 after about 60 seconds, or a timeout | The report took too long. Export a shorter period, or contact support@jaz.ai. |
 | `update_account` | 422 `lock_date_in_future` | The CoA `lockDate` must be ≤ the period end date. Use today if unsure. |
 | Reconciliation | TB AR ≠ AR aging | Likely a mid-period credit-note application missed. `search_customer_credit_notes(filter: {valueDate: {between: ...}})` and verify each was applied via `apply_credits_to_invoice`. |
 | Reconciliation | TB Cash ≠ bank balance summary | Unposted bank journal or unreconciled item. Re-run step 7. |

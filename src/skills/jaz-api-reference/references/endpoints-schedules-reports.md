@@ -180,7 +180,7 @@ Both `primarySnapshotDate` and `secondarySnapshotDate` required. NOT `startDate`
 
 `groupBy` is required. Valid values: `"ACCOUNT"`, `"CONTACT"`, `"TRANSACTION"`, `"RELATIONSHIP"`, `"CAPSULE"`. Uses `startDate`/`endDate` like trial balance.
 
-**Paging**: `limit` 1-1000; **omit it and the whole report comes back in one response** (630 rows is ~628KB). `offset` is a 0-indexed **ROW** offset, not a page number: the next page is `offset + limit`. Max offset 65536; past that, narrow the dates. Rows sit under `data.searchGeneralLedgersReport.data`, with `totalElements` and `totalPages` beside them.
+**Paging**: `limit` 1-1000; **omit it and the whole report comes back in one response** (630 rows is ~628KB), up to 82,727 rows; a larger one is refused with 422 `REPORT_TOO_LARGE`. `offset` is a 0-indexed **ROW** offset, not a page number: the next page is `offset + limit`. It is ignored without `limit`. Max offset 65536; past that, narrow the dates. **Large ledger**: ask for a month at a time, or add filters. A request still running at 60 seconds ends with a 500, exports included. **Joining periods** grouped by `ACCOUNT`: keep the `RE_OPENING_BALANCE` rows of the first period only, and join periods of one financial year only (across a year end, the profit or loss of the year can be missing or counted twice). Rows sit under `data.searchGeneralLedgersReport.data`, with `totalElements` and `totalPages` beside them.
 
 **Filter**: `filter.account.resourceId` (StringExpression, e.g. `{ "in": [...] }`, max 100) narrows to accounts; `filter.account.accountType`, `contactResourceId.name`, `businessTransactionType`, `businessTransactionReference`, `description`, `tags` and the amount expressions are also accepted.
 

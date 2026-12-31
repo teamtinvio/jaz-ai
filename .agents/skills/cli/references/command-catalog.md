@@ -805,7 +805,7 @@ Types: `trial-balance`, `balance-sheet`, `profit-loss`, `cashflow`, `aged-receiv
 | `--currency` | Currency code override |
 | `--group-by` | GL: ACCOUNT, CONTACT, TRANSACTION, RELATIONSHIP, CAPSULE · FA summary: ACCOUNT, TYPE, CATEGORY, STATUS |
 | `--bank-account` | Bank account ID (for bank-recon-*) |
-| `--limit` / `--offset` | GL only: rows per response (1-1000; omitted = whole report) and a ROW offset (next page = offset + limit) |
+| `--limit` / `--offset` | GL only: rows per response (1-1000; omitted = whole report, up to 82,727 rows) and, with `--limit`, a ROW offset (next page = offset + limit) |
 | `--all` / `--max-rows` | GL only: fetch every row in row-offset pages of `--limit` (default 1000), optionally stopping at `--max-rows` |
 | `--account <id...>` | GL only: only these accounts (repeatable, max 100) |
 

@@ -366,6 +366,18 @@ Fields:
 { "startDate": "2026-01-01", "endDate": "2026-02-28", "groupBy": "ACCOUNT" }
 ```
 
+### REPORT_TOO_LARGE (422): general ledger
+**Cause**: The ledger has more rows than one response can hold: 82,727 without `limit`. The message names the limit that applied.
+**Fix**: Choose a shorter period or add filters. Paging does not reach the end of such a ledger: the highest `offset` is 65536. Do not retry the same request.
+
+### ANALYSIS_BUSY (503): large reports
+**Cause**: Other large reports are running.
+**Fix**: Wait for the `Retry-After` seconds, then send the same request again.
+
+### 500 after 60 seconds: general ledger
+**Cause**: The report or export took longer than 60 seconds to make. `clio reports generate general-ledger` and `generate_general_ledger` stop waiting after 30 seconds, so there it is a timeout, not a 500.
+**Fix**: Choose a shorter period or add filters. The export takes no filters.
+
 ### "primaryStartDate / primaryEndDate is a required field" (422): cashflow
 **Cause**: Using `primarySnapshotDate` or `startDate`/`endDate` for cashflow report.
 **Fix**: Cashflow uses `primaryStartDate`/`primaryEndDate`:
