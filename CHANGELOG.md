@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.6.2] - 2027-01-01
+
+### Fixed
+- `clio magic status` and `wait_for_magic_workflows` no longer fail for a document uploaded seconds ago. Until Jaz lists it, it is not found.
+- `clio magic status --wait` lists the workflow IDs it was still waiting for when time runs out.
+- With `--json`, the `try` hint in an error no longer changes with the digits of an ID.
+
 ## [11.6.1] - 2026-12-31
 
 ### Changed
