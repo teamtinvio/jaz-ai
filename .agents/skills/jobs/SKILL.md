@@ -10,7 +10,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Claude Cowork, Claude.ai, and any agent that reads markdown. For API payloads, read each operation's own parameters (describe_capabilities).
 metadata:
-  version: "11.6.2"
+  version: "11.6.4"
 ---
 
 # Jobs Skill

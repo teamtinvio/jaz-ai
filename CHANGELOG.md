@@ -1,5 +1,10 @@
 # Changelog
 
+## [11.6.4] - 2027-01-02
+
+### Changed
+- Clio in Jaz and by email: the AI usage limit message links to where you upgrade the Agent Suite add-on.
+
 ## [11.6.2] - 2027-01-01
 
 ### Fixed

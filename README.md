@@ -120,7 +120,7 @@ codex mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
   "mcpServers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.6.2", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.6.4", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
@@ -133,13 +133,13 @@ codex mcp add jaz -- npx -y jaz-clio@latest mcp --org oauth:<resourceId>
   "servers": {
     "jaz": {
       "command": "npx",
-      "args": ["-y", "jaz-clio@11.6.2", "mcp", "--org", "oauth:<resourceId>"]
+      "args": ["-y", "jaz-clio@11.6.4", "mcp", "--org", "oauth:<resourceId>"]
     }
   }
 }
 ```
 
-Pin `jaz-clio@11.6.2` for stability, or use `jaz-clio@latest` for automatic updates. To work across organizations, see [Choose the organization](#choose-the-organization).
+Pin `jaz-clio@11.6.4` for stability, or use `jaz-clio@latest` for automatic updates. To work across organizations, see [Choose the organization](#choose-the-organization).
 
 ### Skills only
 
